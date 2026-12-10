@@ -5,77 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CSSD Easy Checkout X</title>
   <style>
-    :root {
-      --bg-app: #eef1f6;
-      --border-thick: 2.5px solid #111111;
-      --border-thin: 1.5px solid #111111;
-      --takeout-green: #b7f596;
-      --takeout-row-bg: #e7fbd8;
-      --return-yellow: #ffff00;
-      --request-purple: #ddd6fe;
-      --request-row-bg: #f5f3ff;
-      --redbox-red: #ff0000;
-      --redbox-header: #dd99a6;
-      --redbox-list-bg: #f3d7dc;
-      --unplaced-header: #fff0b3;
-      --unplaced-left-bg: #faf5dc;
-      --unplaced-right-bg: #e0f2fe;
-      --confirm-teal: #006b6b;
-      --confirm-info-bg: #e5f7fa;
-      --confirm-total-bg: #fff2dc;
-      --confirm-area-bg: #e6e6e6;
-      --header-purple: #7873c4;
-      --emp-pink: #f9b5b5;
-      --dept-cyan: #00ffff;
-    }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 16px 10px 56px;
-      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg-app);
-      color: #111111;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
     }
 
     .device-shell {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       background: #ffffff;
-      border: var(--border-thick);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      position: relative;
+      min-height: 760px;
+      border: 2px solid #cbd5e1;
     }
 
-    .screen { display: none; flex-direction: column; width: 100%; }
+    .screen { display: none; flex-direction: column; flex: 1; }
     .screen.active { display: flex; }
 
-    /* 1. Home Screen */
     .home-top-bar {
-      background: var(--header-purple);
-      border-bottom: var(--border-thick);
-      padding: 8px;
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 12px 14px 8px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
     }
 
     .home-title-pill {
       flex: 1;
-      background: #8782d1;
-      border: 1.5px solid #e5e7eb;
+      background: #0f172a;
       color: #ffffff;
-      font-weight: 700;
-      font-size: 18px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
       text-align: center;
-      padding: 8px 6px;
       cursor: pointer;
       user-select: none;
     }
@@ -83,387 +58,381 @@
     .icon-square-btn {
       width: 38px;
       height: 38px;
-      background: #f8fafc;
-      border: 1.5px solid #111;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      font-size: 18px;
-      font-weight: 700;
       flex-shrink: 0;
-      color: #111;
     }
+
+    .icon-square-btn:active { background: #e2e8f0; }
 
     .emp-bar {
-      background: var(--emp-pink);
-      border-bottom: var(--border-thick);
-      padding: 7px 6px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
     }
 
-    .emp-label { font-weight: 900; font-size: 16px; white-space: nowrap; }
+    .emp-label { font-size: 13px; font-weight: 800; color: #334155; white-space: nowrap; }
 
     .emp-input {
       flex: 1;
-      min-width: 0;
-      height: 36px;
-      background: #ffffff;
-      border: 1.5px solid #111;
-      border-radius: 5px;
-      padding: 0 8px;
-      font-size: 16px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #94a3b8;
+      font-size: 14px;
       font-weight: 700;
-      color: #111;
+      background: #ffffff;
+      color: #0f172a;
     }
 
     .emp-scan-btn {
-      height: 36px;
-      padding: 0 10px;
-      background: #cccccc;
-      border: 1.5px solid #111;
-      font-size: 15px;
-      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1.5px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      color: #111;
     }
 
     .dept-bar {
-      background: var(--dept-cyan);
-      border-bottom: var(--border-thick);
-      padding: 8px 6px;
-      font-size: 16px;
-      font-weight: 900;
-      text-align: center;
+      padding: 9px 14px;
+      background: #eef2ff;
+      border-bottom: 1px solid #c7d2fe;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e1b4b;
       cursor: pointer;
+      text-align: center;
     }
 
     .workday-banner {
+      padding: 7px 12px;
       background: #fef9c3;
-      border-bottom: var(--border-thin);
-      padding: 5px 8px;
+      border-bottom: 1px solid #fde047;
       font-size: 12px;
       font-weight: 800;
-      text-align: center;
       color: #713f12;
+      text-align: center;
+      line-height: 1.35;
     }
 
     .home-4btn-wrap {
-      padding: 9px 8px;
-      background: #ffffff;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 12px;
+      flex: 1;
     }
 
     .reusable-row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 12px;
     }
 
     .half-action-btn {
-      min-height: 94px;
-      border: var(--border-thick);
+      border-radius: 14px;
+      padding: 16px 10px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 8px;
       gap: 8px;
       cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.08s ease;
     }
 
-    .btn-takeout { background: var(--takeout-green); color: #000; }
-    .btn-return  { background: var(--return-yellow); color: #000; }
+    .half-action-btn:active { transform: scale(0.98); }
+
+    .btn-takeout { background: #ecfeff; border-color: #06b6d4; color: #0e7490; }
+    .btn-return { background: #fff7ed; border-color: #fb923c; color: #c2410c; }
 
     .badge-circle-sm {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid #111;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
     }
 
-    .half-action-label {
-      font-size: 21px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
+    .half-action-label { font-size: 16px; font-weight: 900; }
 
     .consumable-banner-btn {
-      width: 100%;
-      min-height: 82px;
-      background: var(--request-purple);
-      color: #111;
-      border: var(--border-thick);
-      font-size: 25px;
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border: 2px solid #8b5cf6;
+      color: #4c1d95;
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: 17px;
       font-weight: 900;
       cursor: pointer;
-      letter-spacing: 1px;
+      text-align: center;
     }
 
     .settle-redbox-btn {
-      width: 100%;
-      min-height: 92px;
-      background: var(--redbox-red);
-      color: #ffffff;
-      border: var(--border-thick);
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border: 2px solid #dc2626;
+      color: #991b1b;
+      border-radius: 14px;
+      padding: 16px 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
     }
 
     .badge-circle-lg {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid #111;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
     }
 
-    .settle-title {
-      font-size: 27px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
+    .settle-title { font-size: 19px; font-weight: 900; }
 
-    /* 首頁下方 5 數 Status 欄 */
     .ward-5num-footer {
-      background: #f1f5f9;
-      border-top: var(--border-thick);
-      padding: 7px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      background: #f8fafc;
+      border-top: 2px solid #cbd5e1;
+      padding: 10px 12px 12px;
     }
 
     .ward-5num-title {
-      font-size: 12px;
-      font-weight: 900;
-      color: #0f172a;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #334155;
+      margin-bottom: 6px;
     }
 
     .ward-5num-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      text-align: center;
+      gap: 5px;
     }
 
     .ward-5num-cell {
       background: #ffffff;
-      border: 1.5px solid #334155;
-      border-radius: 4px;
-      padding: 4px 2px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 3px;
+      text-align: center;
     }
 
-    .ward-5num-lbl {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #475569;
-    }
+    .ward-5num-lbl { font-size: 10px; font-weight: 800; color: #64748b; }
+    .ward-5num-val { font-size: 15px; font-weight: 900; color: #0f172a; margin-top: 2px; }
 
-    .ward-5num-val {
-      font-size: 14px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-
-    /* 2. 拿取 / 歸還操作畫面 */
     .op-header {
-      background: var(--takeout-green);
-      border-bottom: var(--border-thick);
-      padding: 8px 10px;
       display: flex;
       align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #cffafe;
+      border-bottom: 2px solid #06b6d4;
+    }
+
+    .op-header.mode-return { background: #ffedd5; border-bottom-color: #f97316; }
+    .op-header.mode-request { background: #ede9fe; border-bottom-color: #8b5cf6; }
+
+    .op-header-title { flex: 1; font-size: 18px; font-weight: 900; text-align: center; }
+
+    .extra-context-bar {
+      padding: 7px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
-    .op-header.mode-return  { background: var(--return-yellow); }
-    .op-header.mode-request { background: var(--request-purple); }
-
-    .op-header-title { flex: 1; text-align: center; font-size: 23px; font-weight: 900; }
-
-    .extra-context-bar {
-      background: #f8fafc;
-      border-bottom: var(--border-thin);
-      padding: 7px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
     .op-rows-container {
-      padding: 6px 5px 8px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 430px;
+      gap: 10px;
+      flex: 1;
       overflow-y: auto;
     }
 
-    .empty-return-box {
-      margin: 16px 8px;
-      padding: 18px 12px;
-      background: #fffde0;
-      border: 1.5px dashed #854d0e;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 800;
-      color: #713f12;
-      line-height: 1.5;
-    }
-
     .item-card {
-      border: var(--border-thin);
-      background: var(--takeout-row-bg);
-      padding: 6px;
+      border: 2px solid #06b6d4;
+      background: #f0fdfa;
+      border-radius: 10px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 8px;
     }
 
-    .item-card.mode-return { background: #fffde0; }
+    .item-card.mode-return { border-color: #f97316; background: #fff7ed; }
 
-    .item-top-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 5px; }
-    .item-left-col { display: flex; flex-direction: column; gap: 4px; }
+    .item-top-grid { display: grid; grid-template-columns: 1fr 94px; gap: 8px; align-items: stretch; }
+    .item-left-col { display: flex; flex-direction: column; gap: 6px; }
 
     .code-header-box {
-      background: #dcdcdc;
-      border: var(--border-thin);
-      padding: 3px 6px;
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 13.5px;
-      font-weight: 700;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 13px;
+      font-weight: 800;
     }
 
-    .trash-btn { background: transparent; border: none; cursor: pointer; font-size: 15px; padding: 0; }
-    .item-select { width: 100%; height: 30px; border: 1px solid #555; background: #fff; font-size: 13px; font-weight: 700; }
+    .trash-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 0; line-height: 1; }
+
+    .item-select {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
 
     .shelf-box {
-      background: #dcdcdc;
-      border: var(--border-thin);
-      padding: 4px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 5px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.3;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.25;
     }
 
     .bedno-multi-box {
+      background: #f0f9ff;
+      border: 1px dashed #0284c7;
+      border-radius: 6px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      background: #e0f2fe;
-      border: 1px solid #0284c7;
-      padding: 5px 6px;
+      gap: 5px;
       font-size: 12px;
       font-weight: 800;
-      color: #0c4a6e;
+      color: #0369a1;
     }
 
-    .bedno-slot-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
+    .bedno-slot-row { display: flex; align-items: center; gap: 6px; }
     .bedno-slot-row input {
-      width: 110px;
-      padding: 2px 6px;
-      border: 1px solid #0369a1;
-      border-radius: 3px;
+      flex: 1;
+      padding: 5px 7px;
+      border: 1.5px solid #38bdf8;
+      border-radius: 5px;
       font-size: 12.5px;
       font-weight: 700;
       background: #ffffff;
     }
 
-    .qty-stepper-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
+    .qty-stepper-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
 
     .stepper-btn {
-      height: 34px;
-      background: #d3d3d3;
-      border: var(--border-thin);
+      height: 36px;
+      border-radius: 7px;
+      border: 1.5px solid #475569;
+      background: #ffffff;
       font-size: 20px;
       font-weight: 900;
       cursor: pointer;
-      color: #111;
+      color: #0f172a;
     }
 
-    .qty-value { min-width: 36px; text-align: center; font-size: 20px; font-weight: 900; }
+    .qty-value {
+      height: 36px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
 
     .op-footer-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-top: var(--border-thick);
-      background: #e2e8f0;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-top: 1.5px solid #cbd5e1;
     }
 
     .op-foot-btn {
-      padding: 11px 6px;
-      font-size: 15px;
+      padding: 11px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #475569;
+      background: #ffffff;
+      font-size: 14px;
       font-weight: 900;
-      border: none;
       cursor: pointer;
-      color: #111;
+      color: #0f172a;
     }
 
-    .op-foot-btn + .op-foot-btn { border-left: var(--border-thin); }
+    .empty-return-box {
+      background: #fff7ed;
+      border: 1.5px dashed #fb923c;
+      border-radius: 10px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #9a3412;
+      line-height: 1.5;
+    }
 
-    /* 2B. 獨立「申請消耗品」專屬畫面 */
     .req-scroll-body {
-      max-height: 440px;
-      overflow-y: auto;
-      padding: 8px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      background: #faf8ff;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+      background: #faf5ff;
     }
 
-    .req-sec-title {
-      font-size: 13px;
-      font-weight: 900;
-      color: #3b0764;
-      background: #ede9fe;
-      border: 1.5px solid #7c3aed;
-      padding: 5px 8px;
-    }
+    .req-sec-title { font-size: 13px; font-weight: 900; color: #4c1d95; }
 
     .req-today-card {
       background: #ffffff;
-      border: 1.5px solid #5b21b6;
-      padding: 7px 8px;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 9px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -473,662 +442,350 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
       font-size: 13px;
-      font-weight: 900;
-    }
-
-    .req-adjust-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f5f3ff;
-      padding: 5px 6px;
-      border-radius: 4px;
-    }
-
-    .req-mini-btn {
-      width: 36px;
-      height: 30px;
-      background: #ddd6fe;
-      border: 1.5px solid #4c1d95;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
+      font-weight: 800;
       color: #1e1b4b;
     }
 
+    .req-adjust-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    .req-mini-btn {
+      width: 32px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid #7c3aed;
+      background: #ede9fe;
+      color: #4c1d95;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .req-add-card {
-      background: var(--request-row-bg);
-      border: 1.5px solid #6d28d9;
-      padding: 7px 8px;
+      background: #ffffff;
+      border: 2px solid #8b5cf6;
+      border-radius: 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
-    /* 3. 封箱頁面 */
     .redbox-top {
-      background: var(--redbox-red);
-      border-bottom: var(--border-thick);
-      padding: 8px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fee2e2;
+      border-bottom: 2px solid #ef4444;
     }
 
-    .redbox-title {
-      flex: 1;
-      text-align: center;
-      color: #ffffff;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
+    .redbox-title { flex: 1; font-size: 18px; font-weight: 900; text-align: center; color: #991b1b; }
 
     .last-seal-bar {
-      background: #e2e8f0;
-      border-bottom: var(--border-thick);
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
+      padding: 7px 10px;
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7f1d1d;
     }
 
     .view-prev-photo-btn {
-      background: #0f172a;
-      color: #ffffff;
-      border: 1.5px solid #111;
       padding: 4px 8px;
+      border-radius: 5px;
+      border: 1.5px solid #991b1b;
+      background: #ffffff;
+      color: #991b1b;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      border-radius: 4px;
+      white-space: nowrap;
     }
 
     .photo-capture-bar {
-      background: #fef3c7;
-      border-bottom: var(--border-thick);
-      padding: 6px 8px;
+      padding: 7px 12px;
+      background: #fff1f2;
+      border-bottom: 1px solid #fecdd3;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
+      color: #881337;
     }
 
     .photo-btn {
-      background: #1e293b;
-      color: #ffffff;
-      border: 1.5px solid #111;
-      padding: 5px 9px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #be123c;
+      background: #ffffff;
+      color: #be123c;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      border-radius: 4px;
+      white-space: nowrap;
     }
 
     .section-banner-red {
-      background: var(--redbox-header);
-      border-bottom: var(--border-thick);
-      padding: 5px;
-      text-align: center;
-      font-size: 20px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 2px;
+      text-align: center;
+      padding: 6px;
     }
 
     .redbox-items-zone {
-      background: var(--redbox-list-bg);
-      border-bottom: var(--border-thick);
-      min-height: 120px;
+      min-height: 92px;
       max-height: 165px;
       overflow-y: auto;
-      padding: 7px;
+      padding: 8px;
+      background: #fef2f2;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .section-banner-yellow {
-      background: var(--unplaced-header);
-      border-bottom: var(--border-thick);
-      padding: 5px;
-      text-align: center;
-      font-size: 20px;
+      background: #facc15;
+      color: #1e293b;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 2px;
+      text-align: center;
+      padding: 6px;
+      border-top: 1.5px solid #eab308;
+      border-bottom: 1.5px solid #eab308;
     }
 
     .unplaced-subheaders {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border-bottom: var(--border-thick);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 900;
       text-align: center;
+      border-bottom: 1px solid #cbd5e1;
     }
 
-    .unplaced-sub-left {
-      background: #fef08a;
-      padding: 5px 4px;
-      border-right: var(--border-thick);
-    }
+    .unplaced-sub-left { background: #fef9c3; padding: 5px; border-right: 1px solid #cbd5e1; }
+    .unplaced-sub-right { background: #e0f2fe; padding: 5px; color: #0369a1; }
 
-    .unplaced-sub-right {
-      background: #bae6fd;
-      padding: 5px 4px;
-    }
+    .unplaced-split-zone { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 150px; }
 
-    .unplaced-split-zone {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: var(--border-thick);
-      min-height: 165px;
-      max-height: 205px;
+    .unplaced-left-col {
+      padding: 7px;
+      background: #fefce8;
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       overflow-y: auto;
     }
 
-    .unplaced-left-col {
-      background: var(--unplaced-left-bg);
-      border-right: var(--border-thick);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
     .unplaced-right-col {
-      background: var(--unplaced-right-bg);
-      padding: 6px;
+      padding: 7px;
+      background: #f0f9ff;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+      overflow-y: auto;
     }
 
     .rb-chip {
       background: #ffffff;
-      border: 1.5px solid #222;
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
       padding: 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      gap: 4px;
     }
 
     .rb-chip.locked-shiftcheck {
       background: #fff1f2;
-      border-color: #be123c;
+      border: 1.5px dashed #e11d48;
       cursor: pointer;
     }
 
-    .chip-top-line {
+    .bedside-active-chip {
+      background: #ffffff;
+      border: 1.5px solid #0284c7;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 4px;
     }
 
-    .chip-actions-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-    }
-
-    .btn-group-inline {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .chip-top-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .chip-actions-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; }
+    .bedside-tag { background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 900; }
+    .btn-group-inline { display: flex; gap: 4px; }
 
     .mini-put-btn {
       background: #fee2e2;
-      border: 1px solid #991b1b;
-      color: #7f1d1d;
+      border: 1px solid #dc2626;
+      color: #991b1b;
+      border-radius: 4px;
+      padding: 2px 6px;
       font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 3px;
       cursor: pointer;
     }
 
     .mini-lock-btn {
       background: #ffe4e6;
       border: 1px solid #be123c;
-      color: #881337;
+      color: #9f1239;
+      border-radius: 4px;
+      padding: 2px 6px;
       font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 3px;
       cursor: pointer;
     }
-
-    .bedside-active-chip {
-      background: #f0f9ff;
-      border: 1.5px solid #0284c7;
-      padding: 6px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0c4a6e;
-      cursor: pointer;
-    }
-
-    .bedside-tag { font-size: 11px; color: #0369a1; font-weight: 900; }
 
     .redbox-seal-footer {
-      background: #111827;
-      padding: 8px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-top: 1.5px solid #cbd5e1;
     }
 
     .btn-seal-shift {
-      background: #0284c7;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      padding: 9px 6px;
-      font-size: 14px;
+      padding: 11px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #d97706;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 13.5px;
       font-weight: 900;
       cursor: pointer;
     }
 
     .btn-seal-reclaim {
-      background: #dc2626;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      padding: 9px 6px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    /* 4. 確認登記頁面 */
-    .confirm-header {
-      background: var(--confirm-teal);
-      border-bottom: 3px solid #00ff00;
-      padding: 10px 8px;
-      color: #ffffff;
-      font-size: 24px;
-      font-weight: 900;
-      text-align: center;
-    }
-
-    .confirm-meta-row {
-      background: var(--confirm-info-bg);
-      border-bottom: var(--border-thin);
-      padding: 7px 8px;
-      font-size: 16px;
-      font-weight: 900;
-      color: #005b5b;
-    }
-
-    .confirm-total-row {
-      background: var(--confirm-total-bg);
-      border-bottom: var(--border-thick);
-      padding: 8px;
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .confirm-list-area {
-      background: var(--confirm-area-bg);
-      min-height: 240px;
-      max-height: 320px;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .confirm-line-card {
-      background: #ffffff;
-      border: 1.5px solid #333;
-      padding: 7px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 11px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #b91c1c;
+      background: #fee2e2;
+      color: #991b1b;
       font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      border-top: var(--border-thick);
-    }
-
-    .confirm-back-btn {
-      padding: 12px 8px;
-      background: #e2e8f0;
-      border: none;
-      border-right: var(--border-thin);
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      color: #111;
-    }
-
-    .confirm-submit-btn {
-      padding: 12px 8px;
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
-      font-size: 16px;
       font-weight: 900;
       cursor: pointer;
     }
 
-    /* 5. Admin Page */
-    .admin-header {
-      background: #0f172a;
-      color: #ffffff;
-      border-bottom: var(--border-thick);
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .confirm-header { background: #e2e8f0; padding: 14px; text-align: center; font-size: 21px; font-weight: 900; border-bottom: 1.5px solid #cbd5e1; }
+    .confirm-meta-row { padding: 10px 14px; font-size: 16px; font-weight: 800; border-bottom: 1px solid #e2e8f0; }
+    .confirm-total-row { padding: 10px 14px; font-size: 17px; font-weight: 900; text-align: center; background: #f8fafc; border-bottom: 1.5px solid #cbd5e1; }
+    .confirm-list-area { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .confirm-line-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px; border-top: 1.5px solid #cbd5e1; background: #f1f5f9; }
+    .confirm-back-btn { padding: 12px; border-radius: 8px; border: 1.5px solid #64748b; background: #ffffff; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .confirm-submit-btn { padding: 12px; border-radius: 8px; border: 1.5px solid #15803d; background: #dcfce7; color: #166534; font-size: 16px; font-weight: 900; cursor: pointer; }
 
-    .admin-title {
-      font-size: 18px;
-      font-weight: 900;
-      flex: 1;
-      text-align: center;
-    }
+    .admin-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #1e293b; color: #ffffff; }
+    .admin-title { flex: 1; font-size: 16px; font-weight: 900; text-align: center; }
 
     .admin-alert-stack { display: flex; flex-direction: column; }
+    .admin-alert-box { background: #fef2f2; border-bottom: 1.5px solid #fca5a5; padding: 8px 12px; font-size: 12px; font-weight: 800; color: #991b1b; }
+    .admin-alert-box.warn { background: #fffbeb; border-bottom-color: #fcd34d; color: #92400e; }
 
-    .admin-alert-box {
-      background: #fef2f2;
-      border-bottom: 1.5px solid #dc2626;
-      color: #991b1b;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .admin-alert-box.warn {
-      background: #fffbeb;
-      border-bottom: 1.5px solid #d97706;
-      color: #92400e;
-    }
-
-    .admin-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: var(--border-thick);
-      background: #e2e8f0;
-    }
-
-    .admin-tab-btn {
-      padding: 9px 6px;
-      border: none;
-      font-size: 13.5px;
-      font-weight: 900;
-      cursor: pointer;
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .admin-tab-btn.active { background: #1e293b; color: #ffffff; }
-    .admin-tab-btn + .admin-tab-btn { border-left: var(--border-thin); }
+    .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; border-bottom: 1.5px solid #cbd5e1; }
+    .admin-tab-btn { padding: 9px 6px; border: none; background: transparent; font-size: 13px; font-weight: 900; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; }
+    .admin-tab-btn.active { color: #0f172a; background: #ffffff; border-bottom-color: #2563eb; }
 
     .admin-filter-bar {
-      background: #f8fafc;
-      border-bottom: var(--border-thin);
-      padding: 7px 8px;
       display: flex;
-      gap: 6px;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
       font-size: 12px;
       font-weight: 800;
-    }
-
-    .admin-filter-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    .only-need-tick-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #eef2ff;
-      border: 1.5px solid #4338ca;
-      color: #1e1b4b;
-      padding: 3px 7px;
-      border-radius: 4px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .admin-select {
-      padding: 4px 6px;
-      border: 1.5px solid #111;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #ffffff;
-    }
-
-    .admin-scroll-body {
-      max-height: 410px;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #f8fafc;
-    }
-
-    .admin-section-label {
-      font-size: 12.5px;
-      font-weight: 900;
-      padding: 4px 6px;
-      border-left: 4px solid #0f172a;
-      background: #e2e8f0;
-    }
-
-    .admin-card {
-      background: #ffffff;
-      border: 1.5px solid #1e293b;
-      padding: 7px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .admin-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .admin-metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 4px;
-      font-size: 11.5px;
-    }
-
-    .admin-fulfill-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .admin-num-input {
-      width: 64px;
-      padding: 3px 5px;
-      border: 1.5px solid #111;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 900;
-      text-align: center;
-    }
+    .admin-filter-right { display: flex; align-items: center; gap: 8px; }
+    .only-need-tick-label { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #1e293b; font-size: 11.5px; font-weight: 800; }
 
-    .mini-log-btn {
-      background: #e0e7ff;
-      border: 1px solid #3730a3;
-      color: #1e1b4b;
-      font-size: 10.5px;
-      font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
+    .admin-select { padding: 5px 8px; border-radius: 6px; border: 1.5px solid #64748b; font-size: 12.5px; font-weight: 800; background: #ffffff; }
 
-    .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #16a34a; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
-    .badge-short { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
-    .badge-over { background: #fef9c3; color: #854d0e; border: 1px solid #ca8a04; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+    .admin-scroll-body { flex: 1; padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f1f5f9; }
+    .admin-section-label { font-size: 12.5px; font-weight: 900; color: #334155; margin-top: 2px; }
+    .admin-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .admin-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; }
+    .admin-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font-size: 11.5px; font-weight: 700; color: #334155; background: #f8fafc; padding: 6px; border-radius: 6px; }
+    .admin-fulfill-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
+    .admin-num-input { width: 68px; padding: 4px 6px; border: 1.5px solid #2563eb; border-radius: 5px; font-size: 13px; font-weight: 900; text-align: center; }
 
-    .admin-footer-bar {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      border-top: var(--border-thick);
-    }
+    .badge-short { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .badge-over { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
 
-    .admin-btn-secondary {
-      padding: 11px 8px;
-      background: #e2e8f0;
-      color: #111;
-      border: none;
-      border-right: var(--border-thin);
-      font-size: 13.5px;
-      font-weight: 900;
-      cursor: pointer;
-    }
+    .mini-log-btn { padding: 3px 7px; border-radius: 5px; border: 1px solid #475569; background: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .admin-footer-bar { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; padding: 10px 12px; background: #ffffff; border-top: 1.5px solid #cbd5e1; }
+    .admin-btn-secondary { padding: 10px 8px; border-radius: 7px; border: 1.5px solid #475569; background: #f8fafc; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .admin-btn-save { padding: 10px 8px; border-radius: 7px; border: 1.5px solid #1d4ed8; background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 900; cursor: pointer; }
 
-    .admin-btn-save {
-      padding: 11px 8px;
-      background: #1d4ed8;
-      color: #ffffff;
-      border: none;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    /* 彈窗 */
-    .log-modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 60;
-    }
-
+    .log-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; align-items: center; justify-content: center; padding: 14px; }
     .log-modal-backdrop.open { display: flex; }
-
-    .log-modal-box {
-      width: 100%;
-      background: #ffffff;
-      border: var(--border-thick);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      max-height: 88%;
-    }
-
-    .log-modal-header {
-      background: #1e293b;
-      color: #ffffff;
-      padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 900;
-      border-bottom: var(--border-thick);
-    }
-
-    .log-modal-close {
-      background: #ffffff;
-      color: #111;
-      border: 1.5px solid #111;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 2px 8px;
-      cursor: pointer;
-    }
-
-    .log-modal-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow-y: auto;
-      background: #f8fafc;
-    }
-
-    .log-entry-card {
-      background: #ffffff;
-      border: 1.5px solid #334155;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: #0f172a;
-    }
-
-    .photo-preview-img {
-      width: 100%;
-      max-height: 230px;
-      object-fit: contain;
-      border: 1.5px solid #111;
-      background: #000;
-    }
+    .log-modal-box { width: 100%; max-width: 400px; max-height: 82vh; background: #ffffff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 2px solid #334155; }
+    .log-modal-header { padding: 10px 12px; background: #0f172a; color: #ffffff; font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .log-modal-close { background: #334155; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .log-modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+    .log-entry-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px; line-height: 1.4; }
+    .photo-preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; background: #0f172a; }
 
     .prev-shift-adjust-box {
       background: #fff1f2;
-      border: 1.5px solid #be123c;
-      border-radius: 5px;
+      border: 1.5px solid #e11d48;
+      border-radius: 8px;
       padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+
+    .prev-reclaim-box {
+      background: #fefce8;
+      border: 1.5px solid #ca8a04;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-cancel-reclaim-modal {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #7f1d1d;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
     }
 
     .prev-shift-row {
       background: #ffffff;
       border: 1px solid #fda4af;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 6px 8px;
       display: flex;
       align-items: center;
@@ -1138,11 +795,7 @@
       font-weight: 800;
     }
 
-    .prev-adj-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .prev-adj-controls { display: flex; align-items: center; gap: 5px; }
 
     .prev-adj-btn {
       width: 28px;
@@ -1172,6 +825,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 999;
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast-banner.show { opacity: 1; }
@@ -1196,7 +851,7 @@
         所屬病房/部門: <span id="deptName">Ward 3B</span>
       </div>
 
-      <div class="workday-banner" id="workdayBanner">第一天啟用模式 · 從 0 與 Baseline 開始</div>
+      <div class="workday-banner" id="workdayBanner">CSSD 工作天判定中...</div>
 
       <div class="home-4btn-wrap">
         <div class="reusable-row-2">
@@ -1486,37 +1141,91 @@
       "2026-12-26", "2027-01-01", "2027-02-06", "2027-02-08", "2027-02-09",
       "2027-03-26", "2027-03-27", "2027-03-29", "2027-04-05", "2027-05-01",
       "2027-05-13", "2027-06-09", "2027-07-01", "2027-09-16", "2027-10-01",
-      "2027-10-08", "2027-12-25", "2027-12-27"
+      "2027-10-08", "2027-12-25", "2027-12-27",
+      "2026-10-17", "2026-10-18", "2026-10-24", "2026-10-25", "2026-10-31",
+      "2026-11-01", "2026-11-07", "2026-11-08", "2026-11-14", "2026-11-15",
+      "2026-11-21", "2026-11-22", "2026-11-28", "2026-11-29", "2026-12-05",
+      "2026-12-06", "2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20",
+      "2027-01-02", "2027-01-03", "2027-01-09", "2027-01-10", "2027-01-16", "2027-01-17"
     ];
 
     const CACHE_KEYS = {
-      itemDetails: "cssd_item_details_v14",
-      baselineMatrix: "cssd_baseline_matrix_v14",
-      holidays: "cssd_holidays_v14",
-      wardDept: "cssd_current_dept_v14",
-      empId: "cssd_emp_id_v14",
-      records: "cssd_records_v14",
-      photos: "cssd_redbox_photos_v14",
-      lastSeal: "cssd_last_seal_info_v14",
-      adminState: "cssd_admin_state_v14"
+      itemDetails: "cssd_item_details_v16",
+      baselineMatrix: "cssd_baseline_matrix_v16",
+      holidays: "cssd_holidays_v16",
+      wardDept: "cssd_current_dept_v16",
+      empId: "cssd_emp_id_v16",
+      records: "cssd_records_v16",
+      photos: "cssd_redbox_photos_v16",
+      lastSealMap: "cssd_last_seal_map_v16",
+      reclaimWindowMap: "cssd_reclaim_window_map_v16",
+      adminState: "cssd_admin_state_v16"
     };
 
     function formatDateYMD(dateObj) {
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     }
 
-    function getTodayStr() { return formatDateYMD(new Date()); }
-    function getYesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return formatDateYMD(d); }
-    function getTomorrowStr() { const d = new Date(); d.setDate(d.getDate() + 1); return formatDateYMD(d); }
+    function addDaysYMD(ymdStr, deltaDays) {
+      const parts = ymdStr.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      return formatDateYMD(dt);
+    }
 
+    function getTodayStr() { return formatDateYMD(new Date()); }
+    function getYesterdayStr() { return addDaysYMD(getTodayStr(), -1); }
+    function getTomorrowStr() { return addDaysYMD(getTodayStr(), 1); }
+
+    // 下一天 CSSD 會開：非公眾假期 / 非 holiday（亦排除週日）
     function isCssdWorkingDay(ymdStr, holidaySet) {
-      if (holidaySet.has(ymdStr)) return false;
+      if (!ymdStr || holidaySet.has(ymdStr)) return false;
       const parts = ymdStr.split("-").map(Number);
       if (parts.length === 3) {
         const dt = new Date(parts[0], parts[1] - 1, parts[2]);
         if (dt.getDay() === 0) return false;
       }
       return true;
+    }
+
+    // 規則：只有「下一天 CSSD 會開（非公眾假期、不在 holiday）」的「晚上 19:00 至 明天早上（CSSD 工作）09:00」按 Reclaim 才生效；
+    // 否則（包括 19:00 前，或下一天非 CSSD 工作天）按 Reclaim 就當作是 Shiftcheck。
+    // （註：當晚 19:00 起至翌日 08:59:59 均屬該「晚上 19:00 - 明天早上 09:00」窗口；09:00 起至 18:59:59 為 19:00 前）
+    function getCurrentReclaimWindowInfo(nowDate = new Date(), holidaySet = new Set(state.holidays)) {
+      const todayStr = formatDateYMD(nowDate);
+      const yesterdayStr = addDaysYMD(todayStr, -1);
+      const tomorrowStr = addDaysYMD(todayStr, 1);
+      const hour = nowDate.getHours();
+
+      if (hour >= 19) {
+        const nextDayOpen = isCssdWorkingDay(tomorrowStr, holidaySet);
+        return {
+          inEffectiveTimeWindow: nextDayOpen,
+          nextDayOpen,
+          windowKey: `SHIFT_TO_${tomorrowStr}`,
+          windowLabel: `${todayStr} 19:00 → ${tomorrowStr} 09:00`,
+          reason: nextDayOpen ? "" : `明天 (${tomorrowStr}) 為假期/非 CSSD 工作天`
+        };
+      }
+
+      if (hour < 9) {
+        const todayOpen = isCssdWorkingDay(todayStr, holidaySet);
+        return {
+          inEffectiveTimeWindow: todayOpen,
+          nextDayOpen: todayOpen,
+          windowKey: `SHIFT_TO_${todayStr}`,
+          windowLabel: `${yesterdayStr} 19:00 → ${todayStr} 09:00`,
+          reason: todayOpen ? "" : `今日 (${todayStr}) 為假期/非 CSSD 工作天`
+        };
+      }
+
+      const nextDayOpen = isCssdWorkingDay(tomorrowStr, holidaySet);
+      return {
+        inEffectiveTimeWindow: false,
+        nextDayOpen,
+        windowKey: "",
+        windowLabel: `${todayStr} ${String(hour).padStart(2, "0")}:${String(nowDate.getMinutes()).padStart(2, "0")}`,
+        reason: "19:00 前按 Reclaim 當作 Shiftcheck"
+      };
     }
 
     function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
@@ -1542,8 +1251,12 @@
         } else {
           if (ch === '"') { inQuotes = true; }
           else if (ch === ",") { row.push(cell.trim()); cell = ""; }
-          else if (ch === "\n" || ch === "\r") {
-            if (ch === "\r" && next === "\n") i++;
+          else if (ch === "
+" || ch === "
+") {
+            if (ch === "
+" && next === "
+") i++;
             row.push(cell.trim());
             if (row.some((c) => c !== "")) rows.push(row);
             row = []; cell = "";
@@ -1636,7 +1349,8 @@
       const rows = parseCsvRows(csvText);
       const dates = [];
       rows.forEach((r) => {
-        const m = String(r[0] || "").trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        const joined = r.join(" ");
+        const m = joined.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
         if (m) dates.push(`${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`);
       });
       return dates;
@@ -1678,7 +1392,8 @@
       catalog: readLocalCache(CACHE_KEYS.itemDetails) || [],
       records: readLocalCache(CACHE_KEYS.records) || [],
       redboxPhotos: readLocalCache(CACHE_KEYS.photos) || [],
-      lastSealInfo: readLocalCache(CACHE_KEYS.lastSeal) || null,
+      lastSealMap: readLocalCache(CACHE_KEYS.lastSealMap) || {},
+      reclaimWindowMap: readLocalCache(CACHE_KEYS.reclaimWindowMap) || {},
       currentPhotoDataUrl: "",
       currentPhotoRef: "",
       redboxItems: [],
@@ -1702,7 +1417,8 @@
       localStorage.setItem(CACHE_KEYS.wardDept, state.dept);
       writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 300));
       writeLocalCache(CACHE_KEYS.photos, state.redboxPhotos.slice(0, 20));
-      writeLocalCache(CACHE_KEYS.lastSeal, state.lastSealInfo);
+      writeLocalCache(CACHE_KEYS.lastSealMap, state.lastSealMap);
+      writeLocalCache(CACHE_KEYS.reclaimWindowMap, state.reclaimWindowMap);
     }
 
     function saveAdminState() {
@@ -1723,7 +1439,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function computeWard5Numbers(ward = state.dept) {
@@ -1801,15 +1517,21 @@
     }
 
     function refreshWorkdayBanner() {
-      const today = getTodayStr();
+      const now = new Date();
+      const today = formatDateYMD(now);
+      const holidaySet = new Set(state.holidays);
+      const winInfo = getCurrentReclaimWindowInfo(now, holidaySet);
       const info = getUnsealedWardsFromPrevWorkingDay();
       const banner = document.getElementById("workdayBanner");
-      if (!info.isWorkday) {
-        banner.textContent = `今日 (${today}) 為非 CSSD 工作天`;
-      } else if (info.unsealed.length) {
-        banner.textContent = `⚠️ 上一工作天 (${info.prevDay}) 未封箱：${info.unsealed.join(", ")}`;
+
+      const reclaimHint = winInfo.inEffectiveTimeWindow
+        ? `Reclaim 生效時段 (${winInfo.windowLabel})`
+        : `目前非 Reclaim 生效時段（19:00 前或翌非工作日按 Reclaim 當 Shiftcheck）`;
+
+      if (info.isWorkday && info.unsealed.length) {
+        banner.textContent = `⚠️ ${info.prevDay} 未封箱：${info.unsealed.join(", ")} · ${reclaimHint}`;
       } else {
-        banner.textContent = `CSSD 工作天 (${today}) · 從 0 與 Baseline 開始`;
+        banner.textContent = `今日 (${today}) · ${reclaimHint}`;
       }
     }
 
@@ -2281,6 +2003,9 @@
       }
     });
 
+    // =========================================================================
+    // 紅箱 / Shiftcheck（唯一可更改他人/上一更東西） / Reclaim 時段規則 / Cancel Reclaim
+    // =========================================================================
     function addToRedBox(code, name, qtyToMove, origin, fromShiftcheck = false) {
       if (qtyToMove <= 0) return;
       const existing = state.redboxItems.find((r) => r.code === code && r.origin === origin && Boolean(r.fromShiftcheck) === Boolean(fromShiftcheck));
@@ -2323,7 +2048,7 @@
       const item = state.redboxItems[idx];
 
       if (item.fromShiftcheck) {
-        showToast("此項目來自 Shiftcheck，請先按「查看他人相片」核對後再於相片下方調整");
+        showToast("只有 Shiftcheck 才可更改他人/上一更東西，請按「查看相片」核對後於下方調整");
         return;
       }
 
@@ -2345,10 +2070,22 @@
       renderWard5Numbers();
     }
 
+    function getWardLastSeal(ward = state.dept) {
+      return state.lastSealMap[ward] || null;
+    }
+
+    function hasActiveReclaimForWard(ward = state.dept, nowDate = new Date()) {
+      const winInfo = getCurrentReclaimWindowInfo(nowDate, new Set(state.holidays));
+      const lastInfo = getWardLastSeal(ward);
+      if (!lastInfo || lastInfo.action !== "Reclaim") return false;
+      if (winInfo.inEffectiveTimeWindow) {
+        return lastInfo.windowKey === winInfo.windowKey;
+      }
+      return lastInfo.date === formatDateYMD(nowDate);
+    }
+
     function renderRedBoxScreen() {
-      const lastInfo = state.lastSealInfo && state.lastSealInfo.ward === state.dept
-        ? state.lastSealInfo
-        : null;
+      const lastInfo = getWardLastSeal(state.dept);
 
       document.getElementById("lastSealSummaryText").textContent = lastInfo
         ? `上一次 ${lastInfo.action}：${lastInfo.date} ${lastInfo.time}（員工 ${lastInfo.staffId || "-"}）`
@@ -2365,7 +2102,7 @@
                 <div class="rb-chip locked-shiftcheck" data-rb-locked-id="${item.id}">
                   <div class="chip-top-line"><span>🔒 ${item.code} ${item.name}</span><span>×${item.qty}</span></div>
                   <div class="chip-actions-row">
-                    <span style="color:#9f1239;font-weight:900;">上一更 Shiftcheck 項目（需先看相片再調整）</span>
+                    <span style="color:#9f1239;font-weight:900;">Shiftcheck 項目（需看相片調整）</span>
                     <button type="button" class="mini-lock-btn" data-open-shift-adjust="1">看相片調整</button>
                   </div>
                 </div>
@@ -2411,13 +2148,14 @@
         : `<div style="font-size:12px;color:#0369a1;font-weight:700;">目前無 Bedside 項目</div>`;
     }
 
+    // 第一：Shift check 才可以更改別人東西；如果是 Reclaim，下方就可以 Cancel Reclaim。
     function openWardPhotoAndShiftAdjustModal() {
       const wardPhotos = state.redboxPhotos.filter((p) => p.ward === state.dept);
       const latestPhoto = wardPhotos[0] || state.redboxPhotos[0] || null;
-      const shiftItems = state.redboxItems.filter((x) => x.fromShiftcheck);
-      const lastInfo = state.lastSealInfo && state.lastSealInfo.ward === state.dept ? state.lastSealInfo : null;
+      const lastInfo = getWardLastSeal(state.dept);
+      const isLastReclaim = Boolean(lastInfo && lastInfo.action === "Reclaim");
 
-      document.getElementById("itemLogModalTitle").textContent = "查看上一次相片 & 核對調整上一更";
+      document.getElementById("itemLogModalTitle").textContent = "查看上一次相片 & 核對";
 
       const photoHtml = latestPhoto
         ? `<div class="log-entry-card">
@@ -2431,36 +2169,147 @@
             <div>目前尚未拍到上一更紅箱相片${lastInfo ? `（上次 ${lastInfo.action} 時間：${lastInfo.date} ${lastInfo.time}，員工：${lastInfo.staffId || "-"}）` : ""}。</div>
           </div>`;
 
-      const adjustHtml = `
-        <div class="prev-shift-adjust-box">
-          <div style="font-size:13px;font-weight:900;color:#881337;">
-            🔍 相片下方：上一更 Shiftcheck 紅箱項目調整區
-          </div>
-          <div style="font-size:11.5px;font-weight:700;color:#4c0519;">
-            已確認相片後，可在此調減或移除上一更誤入的數量（調減數量會退回「須找回」以便核對）：
-          </div>
-          ${shiftItems.length ? shiftItems.map((it) => `
-            <div class="prev-shift-row">
-              <div>
-                <div>${it.code} · ${it.name}</div>
-                <div style="font-size:11px;color:#9f1239;">目前上一更紅箱數量：${it.qty}</div>
-              </div>
-              <div class="prev-adj-controls">
-                <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
-                <span style="min-width:26px;text-align:center;font-size:14px;">${it.qty}</span>
-                <button type="button" class="prev-adj-btn" data-shift-adj-inc="${it.id}" title="增加 1 件">+</button>
-                <button type="button" class="mini-put-btn" data-shift-adj-remove="${it.id}">全移除</button>
-              </div>
+      let bottomActionHtml = "";
+      if (isLastReclaim) {
+        const sealedListText = (lastInfo.sealedItems && lastInfo.sealedItems.length)
+          ? lastInfo.sealedItems.map((x) => `${x.code}×${x.qty}`).join("、")
+          : "已封箱紅箱物品";
+        bottomActionHtml = `
+          <div class="prev-reclaim-box">
+            <div style="font-size:13px;font-weight:900;color:#854d0e;">
+              📦 相片下方：上一更為 Reclaim（可在此 Cancel Reclaim）
             </div>
-          `).join("") : `<div style="background:#fff;padding:8px;border-radius:4px;font-size:12px;font-weight:700;color:#334155;">目前紅箱中沒有待調整的上一更 Shiftcheck 項目。</div>`}
-        </div>
-      `;
+            <div style="font-size:12px;font-weight:700;color:#713f12;">
+              封箱時間：${lastInfo.date} ${lastInfo.time}（員工 ${lastInfo.staffId || "-"}）<br/>
+              封箱內容：${sealedListText}
+            </div>
+            <button type="button" class="btn-cancel-reclaim-modal" id="btnModalCancelReclaim">
+              Cancel Reclaim（取消 Reclaim）
+            </button>
+          </div>
+        `;
+      } else {
+        const shiftItems = state.redboxItems.filter((x) => x.fromShiftcheck);
+        const canModifyOthers = Boolean(lastInfo && lastInfo.action === "Shiftcheck");
+        bottomActionHtml = `
+          <div class="prev-shift-adjust-box">
+            <div style="font-size:13px;font-weight:900;color:#881337;">
+              🔍 相片下方：Shiftcheck 項目調整區
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:#4c0519;">
+              ${canModifyOthers
+                ? "已確認相片，可在此調減或移除上一更 Shiftcheck 數量（調減數量會退回「須找回」）："
+                : "提示：只有 Shiftcheck 才可更改他人/上一更東西。"}
+            </div>
+            ${shiftItems.length ? shiftItems.map((it) => `
+              <div class="prev-shift-row">
+                <div>
+                  <div>${it.code} · ${it.name}</div>
+                  <div style="font-size:11px;color:#9f1239;">目前紅箱數量：${it.qty}</div>
+                </div>
+                <div class="prev-adj-controls">
+                  <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
+                  <span style="min-width:26px;text-align:center;font-size:14px;">${it.qty}</span>
+                  <button type="button" class="prev-adj-btn" data-shift-adj-inc="${it.id}" title="增加 1 件">+</button>
+                  <button type="button" class="mini-put-btn" data-shift-adj-remove="${it.id}">全移除</button>
+                </div>
+              </div>
+            `).join("") : `<div style="background:#fff;padding:8px;border-radius:4px;font-size:12px;font-weight:700;color:#334155;">目前紅箱中沒有待調整的 Shiftcheck 項目。</div>`}
+          </div>
+        `;
+      }
 
-      document.getElementById("itemLogModalBody").innerHTML = photoHtml + adjustHtml;
+      document.getElementById("itemLogModalBody").innerHTML = photoHtml + bottomActionHtml;
       document.getElementById("itemLogModal").classList.add("open");
     }
 
-    document.getElementById("itemLogModalBody").addEventListener("click", (e) => {
+    async function performCancelReclaim() {
+      const lastInfo = getWardLastSeal(state.dept);
+      if (!lastInfo || lastInfo.action !== "Reclaim") {
+        showToast("目前沒有可取消的 Reclaim 紀錄");
+        return;
+      }
+
+      const dt = getDateTimeParts();
+      const restoredItems = Array.isArray(lastInfo.sealedItems) && lastInfo.sealedItems.length
+        ? lastInfo.sealedItems
+        : [];
+
+      restoredItems.forEach((it) => {
+        addToRedBox(it.code, it.name || it.code, Number(it.qty) || 1, it.origin || "find", false);
+      });
+
+      state.records = state.records.filter(
+        (r) => !(r.department === state.dept && r.action === "Reclaim" && r.recordDate === lastInfo.date && r.recordTime === lastInfo.time)
+      );
+
+      if (lastInfo.windowKey && state.reclaimWindowMap[state.dept] === lastInfo.windowKey) {
+        delete state.reclaimWindowMap[state.dept];
+      }
+
+      const prevShift = state.records.find(
+        (r) => r.department === state.dept && r.action === "Shiftcheck"
+      );
+      if (prevShift) {
+        state.lastSealMap[state.dept] = {
+          ward: state.dept,
+          action: "Shiftcheck",
+          date: prevShift.recordDate,
+          time: prevShift.recordTime,
+          staffId: prevShift.staffId,
+          photoRef: prevShift.photoRef || "",
+          sealedItems: []
+        };
+      } else {
+        delete state.lastSealMap[state.dept];
+      }
+
+      const cancelSummary = restoredItems.length
+        ? restoredItems.map((x) => `${x.code}×${x.qty}`).join(", ")
+        : "Cancel Reclaim";
+
+      await postToGoogleForm("Cancel Reclaim", {
+        record_date: dt.recordDate,
+        record_time: dt.recordTime,
+        staff_id: state.empId || "",
+        department: state.dept,
+        item_code: restoredItems[0] ? restoredItems[0].code : "ALL",
+        quantity: restoredItems.reduce((s, x) => s + (Number(x.qty) || 0), 0),
+        remark: `取消 Reclaim (${cancelSummary})`
+      });
+
+      state.records.unshift({
+        action: "Cancel Reclaim",
+        recordDate: dt.recordDate,
+        recordTime: dt.recordTime,
+        staffId: state.empId || "",
+        department: state.dept,
+        itemCode: restoredItems[0] ? restoredItems[0].code : "ALL",
+        quantity: restoredItems.reduce((s, x) => s + (Number(x.qty) || 0), 0),
+        remark: cancelSummary
+      });
+
+      saveLocalState();
+      renderRedBoxScreen();
+      renderWard5Numbers();
+      showToast("已取消 Reclaim");
+      openWardPhotoAndShiftAdjustModal();
+    }
+
+    document.getElementById("itemLogModalBody").addEventListener("click", async (e) => {
+      if (e.target.closest("#btnModalCancelReclaim")) {
+        await performCancelReclaim();
+        return;
+      }
+
+      const lastInfo = getWardLastSeal(state.dept);
+      if (!lastInfo || lastInfo.action !== "Shiftcheck") {
+        if (e.target.closest("[data-shift-adj-dec]") || e.target.closest("[data-shift-adj-inc]") || e.target.closest("[data-shift-adj-remove]")) {
+          showToast("只有 Shiftcheck 才可更改他人/上一更東西");
+        }
+        return;
+      }
+
       const decBtn = e.target.closest("[data-shift-adj-dec]");
       const incBtn = e.target.closest("[data-shift-adj-inc]");
       const remBtn = e.target.closest("[data-shift-adj-remove]");
@@ -2472,20 +2321,20 @@
 
         if (mode === "inc") {
           item.qty += 1;
-          showToast(`已將上一更 ${item.code} 紅箱數量調為 ${item.qty}`);
+          showToast(`已將 ${item.code} 紅箱數量調為 ${item.qty}`);
         } else if (mode === "dec") {
           if (item.qty <= 1) {
             const f = state.findItems.find((x) => x.code === item.code);
             if (f) f.qty += 1;
             else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: 1 });
             state.redboxItems.splice(idx, 1);
-            showToast(`已移除上一更 ${item.code}（退回須找回 1 件）`);
+            showToast(`已移除 ${item.code}（退回須找回 1 件）`);
           } else {
             item.qty -= 1;
             const f = state.findItems.find((x) => x.code === item.code);
             if (f) f.qty += 1;
             else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: 1 });
-            showToast(`已調減上一更 ${item.code} 為 ${item.qty} 件（1 件退回須找回）`);
+            showToast(`已調減 ${item.code} 為 ${item.qty} 件（1 件退回須找回）`);
           }
         } else if (mode === "remove") {
           const removedQty = item.qty;
@@ -2493,7 +2342,7 @@
           if (f) f.qty += removedQty;
           else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: removedQty });
           state.redboxItems.splice(idx, 1);
-          showToast(`已移除上一更 ${item.code} 共 ${removedQty} 件（已退回須找回）`);
+          showToast(`已移除 ${item.code} 共 ${removedQty} 件（已退回須找回）`);
         }
 
         saveLocalState();
@@ -2580,13 +2429,26 @@
 
     async function submitRedBoxAction(requestedAction) {
       if (!state.empId) { showToast("請先輸入員工編號"); return; }
+      const now = new Date();
       const dt = getDateTimeParts();
       const holidaySet = new Set(state.holidays);
+      const winInfo = getCurrentReclaimWindowInfo(now, holidaySet);
+
       let effectiveAction = requestedAction;
-      let autoDowngraded = false;
-      if (requestedAction === "Reclaim" && !isCssdWorkingDay(dt.recordDate, holidaySet)) {
-        effectiveAction = "Shiftcheck";
-        autoDowngraded = true;
+      let remarkNote = requestedAction;
+
+      if (requestedAction === "Reclaim") {
+        // 若已經做了 Reclaim，提醒已經 Reclaim 了，引導查看相片並 Cancel Reclaim
+        if (hasActiveReclaimForWard(state.dept, now)) {
+          showToast("已經 Reclaim 了！如想更改，請先查看相片並 Cancel Reclaim");
+          return;
+        }
+        // 只有「下一天 CSSD 會開（非公眾假期、不在 holiday）」的「19:00 至 翌日 09:00」按 Reclaim 才生效；
+        // 否則（包括 19:00 前，或下一天非 CSSD 工作天）就當作是 Shiftcheck
+        if (!winInfo.inEffectiveTimeWindow) {
+          effectiveAction = "Shiftcheck";
+          remarkNote = `非Reclaim生效時段當作Shiftcheck (${winInfo.reason})`;
+        }
       }
 
       const currentRedboxTotal = state.redboxItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
@@ -2594,6 +2456,12 @@
       const unplacedFindQty = state.findItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
       const unplacedFindSummary = state.findItems.map((x) => `${x.code}×${x.qty}`).join(", ");
       const photoRef = state.currentPhotoRef || `NO_PHOTO_${dt.recordDate}_${dt.recordTime.replace(/:/g, "")}`;
+      const sealedItemsSnapshot = state.redboxItems.map((x) => ({
+        code: x.code,
+        name: x.name,
+        qty: Number(x.qty) || 0,
+        origin: x.origin || "find"
+      }));
 
       if (state.currentPhotoDataUrl) {
         state.redboxPhotos.unshift({
@@ -2608,14 +2476,20 @@
         });
       }
 
-      state.lastSealInfo = {
+      state.lastSealMap[state.dept] = {
         ward: state.dept,
         action: effectiveAction,
         date: dt.recordDate,
         time: dt.recordTime,
         staffId: state.empId,
-        photoRef
+        photoRef,
+        windowKey: winInfo.windowKey || "",
+        sealedItems: sealedItemsSnapshot
       };
+
+      if (effectiveAction === "Reclaim" && winInfo.windowKey) {
+        state.reclaimWindowMap[state.dept] = winInfo.windowKey;
+      }
 
       const targets = state.redboxItems.length ? state.redboxItems : state.findItems;
       for (const item of targets) {
@@ -2624,7 +2498,7 @@
           staffId: state.empId, department: state.dept, itemCode: item.code, quantity: item.qty,
           redboxQty: effectiveAction === "Reclaim" ? item.qty : currentRedboxTotal,
           bedsideQty: currentBedsideTotal, unplacedFindQty, unplacedBedsideQty: currentBedsideTotal,
-          unplacedFindSummary, photoRef, remark: autoDowngraded ? "非工作天封箱自動轉Shiftcheck" : effectiveAction
+          unplacedFindSummary, photoRef, remark: remarkNote
         };
         await postToGoogleForm(effectiveAction, {
           record_date: rec.recordDate, record_time: rec.recordTime, staff_id: rec.staffId,
@@ -2646,7 +2520,12 @@
       saveLocalState();
       renderRedBoxScreen();
       renderWard5Numbers();
-      showToast(autoDowngraded ? "今日非 CSSD 工作天，已自動轉為 Shiftcheck" : `已送出 ${effectiveAction}`);
+
+      if (requestedAction === "Reclaim" && effectiveAction === "Shiftcheck") {
+        showToast(`未符 Reclaim 生效時段（${winInfo.reason}），已當作 Shiftcheck 記錄`);
+      } else {
+        showToast(`已送出 ${effectiveAction}`);
+      }
     }
 
     function wardItemKey(ward, code) { return `${ward}::${code}`; }
@@ -3164,7 +3043,7 @@
       if (openAdjustBtn) { e.stopPropagation(); openWardPhotoAndShiftAdjustModal(); return; }
       const lockedChip = e.target.closest("[data-rb-locked-id]");
       if (lockedChip) {
-        showToast("此為上一更 Shiftcheck 項目，請先按「查看他人相片」核對後再於相片下方調整");
+        showToast("只有 Shiftcheck 才可更改他人/上一更東西，請按「查看相片」核對後於下方調整");
         return;
       }
       const moveAllBtn = e.target.closest("[data-move-all-source]");
@@ -3184,6 +3063,7 @@
     document.getElementById("btnSubmitReclaim").addEventListener("click", () => submitRedBoxAction("Reclaim"));
 
     renderHomeScreen();
+    refreshWorkdayBanner();
     fetchAndCacheWardData(state.dept, false);
   </script>
 </body>
