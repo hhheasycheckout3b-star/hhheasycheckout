@@ -305,7 +305,7 @@
       background: #dcdcdc;
       border: var(--border-thin);
       padding: 4px 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: center;
       display: flex;
@@ -1029,7 +1029,6 @@
       return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    // 支援雙引號與逗號的 CSV 解析器
     function parseCsvRows(csvText) {
       const rows = [];
       let row = [];
@@ -1082,7 +1081,6 @@
       const idxReusable = header.findIndex((h) => h.includes("reusable"));
       const idxName = header.findIndex((h) => h.includes("全名") || h.includes("name"));
       const idxBedside = header.findIndex((h) => h.includes("bedside"));
-      const idxSupplies = header.findIndex((h) => h.includes("supplies"));
       const idxRequest = header.findIndex((h) => h.includes("request"));
 
       const startRow = idxCode >= 0 ? 1 : 0;
@@ -1091,11 +1089,11 @@
         const r = rows[i];
         const code = (r[idxCode >= 0 ? idxCode : 0] || "").trim();
         if (!code) continue;
-        const reusableVal = String(r[idxReusable >= 0 ? idxReusable : 2] || "").toUpperCase();
+        const reusableVal = String(r[idxReusable >= 0 ? idxReusable : 2] || "").trim().toUpperCase();
         const isReusable = reusableVal === "YES" || reusableVal === "TRUE" || reusableVal === "Y";
-        const bedsideVal = String(r[idxBedside >= 0 ? idxBedside : 4] || "").toUpperCase();
+        const bedsideVal = String(r[idxBedside >= 0 ? idxBedside : 4] || "").trim().toUpperCase();
         const isBedside = bedsideVal === "YES" || bedsideVal === "TRUE" || bedsideVal === "Y";
-        const reqVal = String(r[idxRequest >= 0 ? idxRequest : 6] || "").toUpperCase();
+        const reqVal = String(r[idxRequest >= 0 ? idxRequest : 6] || "").trim().toUpperCase();
         const byRequest = reqVal === "YES" || reqVal === "TRUE" || reqVal === "Y";
 
         list.push({
@@ -1106,6 +1104,7 @@
           reusable: isReusable,
           bedside: isBedside,
           byRequest,
+          baselineQty: 0,
           shelfQty: 0
         });
       }
@@ -1114,9 +1113,8 @@
 
     function parseBaselineCsv(csvText) {
       const rows = parseCsvRows(csvText);
-      // 尋找包含 Ward 名稱（如 1A, 3B...）的列
       let wardHeaderRowIdx = -1;
-      let wardColMap = {}; // wardLabel -> colIndex
+      let wardColMap = {};
       const wardOrder = [];
 
       for (let r = 0; r < Math.min(rows.length, 10); r++) {
@@ -1138,7 +1136,7 @@
         }
       }
 
-      const matrix = {}; // { [dept]: { [code]: qty } }
+      const matrix = {};
       wardOrder.forEach((w) => { matrix[w] = {}; });
 
       const startRow = wardHeaderRowIdx >= 0 ? wardHeaderRowIdx + 1 : 0;
@@ -1222,7 +1220,6 @@
       showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    // 僅在「轉 Ward」或「首次／手動重新載入」時抓取 CSV 並存入 localStorage
     async function fetchAndCacheWardData(targetDept, forceNetwork = false) {
       const cachedItems = readLocalCache(CACHE_KEYS.itemDetails);
       const cachedMatrix = readLocalCache(CACHE_KEYS.baselineMatrix);
@@ -1278,6 +1275,31 @@
       };
     }
 
+    // 計算今天目前病房某品項已 Takeout（含 Bedside）的總數量，供 Return 上限防呆使用
+    function getTodayTakeoutQty(code) {
+      const today = getTodayStr();
+      return state.records
+        .filter((r) =>
+          r.itemCode === code &&
+          (!r.recordDate || r.recordDate === today) &&
+          (!r.department || r.department === state.dept) &&
+          (r.action === "Takeout" || r.action === "Bedside")
+        )
+        .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+    }
+
+    function getItemMaxAllowedQty(code) {
+      if (!code) return 9999;
+      const item = state.catalog.find((c) => c.code === code);
+      const baseline = Number(item ? (item.baselineQty ?? 0) : 0);
+
+      if (state.opMode === "Return") {
+        return Math.max(0, getTodayTakeoutQty(code));
+      }
+      // Takeout 與 Request 均不得超過該病房 Baseline
+      return Math.max(0, baseline);
+    }
+
     function navigateTo(screenId) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === screenId));
       if (screenId === "screen-home") renderHomeScreen();
@@ -1292,6 +1314,10 @@
 
     function openOperation(mode) {
       state.opMode = mode;
+      state.opRows = [
+        { uid: state.nextUid++, code: "", qty: 1 },
+        { uid: state.nextUid++, code: "", qty: 1 }
+      ];
       const header = document.getElementById("opHeader");
       const title = document.getElementById("opHeaderTitle");
       header.className = "op-header";
@@ -1323,18 +1349,42 @@
       navigateTo("screen-op");
     }
 
+    // 依模式篩選：
+    // 1. Takeout / Return：只收 Reusable = YES 且 baseline > 0
+    // 2. Request：只收 Reusable = NO 且 baseline > 0
+    function getFilteredModePool() {
+      return state.catalog.filter((c) => {
+        const baseQty = Number(c.baselineQty ?? 0);
+        if (baseQty <= 0) return false;
+        if (state.opMode === "Request") {
+          return c.reusable === false;
+        }
+        return c.reusable === true;
+      });
+    }
+
     function renderOpScreen() {
       const container = document.getElementById("opRowsContainer");
       const rowCls = state.opMode === "Return" ? "mode-return" : (state.opMode === "Request" ? "mode-request" : "");
       container.innerHTML = "";
 
-      const listPool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable" || c.byRequest)
-        : state.catalog;
+      const listPool = getFilteredModePool();
 
       state.opRows.forEach((row, idx) => {
         const matched = state.catalog.find((c) => c.code === row.code);
-        const shelfText = matched ? `基準/貨架: ${matched.shelfQty}` : "基準/貨架: 0";
+        const baseQty = matched ? Number(matched.baselineQty ?? 0) : 0;
+        const maxQty = row.code ? getItemMaxAllowedQty(row.code) : null;
+        if (row.code && maxQty !== null && row.qty > maxQty) {
+          row.qty = maxQty;
+        }
+
+        let infoText = matched ? `Baseline: ${baseQty}` : "Baseline: 0";
+        if (matched && state.opMode === "Return") {
+          infoText = `Baseline: ${baseQty} / 可還: ${maxQty}`;
+        } else if (matched) {
+          infoText = `Baseline: ${baseQty} (上限 ${maxQty})`;
+        }
+
         const codeLabel = matched ? `[${idx + 1}]: ${matched.code}` : `[${idx + 1}]: (Code)`;
 
         const card = document.createElement("div");
@@ -1351,7 +1401,7 @@
                 ${listPool.map((c) => `<option value="${c.code}" ${row.code === c.code ? "selected" : ""}>${c.code} - ${c.name}</option>`).join("")}
               </select>
             </div>
-            <div class="shelf-box">${shelfText}</div>
+            <div class="shelf-box">${infoText}</div>
           </div>
           <div class="qty-stepper-row">
             <button class="stepper-btn" data-action="inc" data-idx="${idx}">+</button>
@@ -1673,7 +1723,6 @@
       showToast(`已帶入員工編號：${state.empId}`);
     });
 
-    // 轉 Ward 時才讀存快取
     document.getElementById("deptBar").addEventListener("click", async () => {
       const list = state.depts.length ? state.depts : FALLBACK_DEPTS;
       const curIdx = Math.max(0, list.indexOf(state.dept));
@@ -1694,14 +1743,20 @@
 
     document.getElementById("btnOpBack").addEventListener("click", () => navigateTo("screen-home"));
     document.getElementById("btnOpBarcodeScan").addEventListener("click", () => {
-      const pool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable" || c.byRequest)
-        : state.catalog;
-      if (!pool.length) return;
+      const pool = getFilteredModePool();
+      if (!pool.length) {
+        showToast("目前病房無符合此模式且 baseline > 0 的物品");
+        return;
+      }
       const pick = pool[Math.floor(Math.random() * pool.length)];
+      const maxQty = getItemMaxAllowedQty(pick.code);
+      if (maxQty <= 0) {
+        showToast(`${pick.code} 目前可操作數量為 0`);
+        return;
+      }
       const row = state.opRows.find((r) => !r.code) || state.opRows[0];
       row.code = pick.code;
-      row.qty = Math.max(row.qty, 1);
+      row.qty = Math.min(Math.max(row.qty, 1), maxQty);
       renderOpScreen();
       showToast(`已掃描 ${pick.code} (${pick.name})`);
     });
@@ -1717,16 +1772,48 @@
       const idx = Number(btn.dataset.idx);
       const row = state.opRows[idx];
       if (!row) return;
-      if (btn.dataset.action === "inc") row.qty += 1;
-      if (btn.dataset.action === "dec") row.qty = Math.max(0, row.qty - 1);
-      if (btn.dataset.action === "clear") { row.code = ""; row.qty = 1; }
+
+      if (btn.dataset.action === "inc") {
+        if (!row.code) {
+          row.qty += 1;
+        } else {
+          const maxQty = getItemMaxAllowedQty(row.code);
+          if (row.qty >= maxQty) {
+            showToast(state.opMode === "Return"
+              ? `歸還數量不能超過今日拿取數（上限 ${maxQty}）`
+              : `數量不能超過病房 Baseline（上限 ${maxQty}）`);
+            return;
+          }
+          row.qty += 1;
+        }
+      }
+
+      if (btn.dataset.action === "dec") {
+        row.qty = Math.max(0, row.qty - 1);
+      }
+
+      if (btn.dataset.action === "clear") {
+        row.code = "";
+        row.qty = 1;
+      }
+
       renderOpScreen();
     });
 
     document.getElementById("opRowsContainer").addEventListener("change", (e) => {
       const sel = e.target.closest('select[data-action="select"]');
       if (!sel) return;
-      state.opRows[Number(sel.dataset.idx)].code = sel.value;
+      const idx = Number(sel.dataset.idx);
+      const row = state.opRows[idx];
+      if (!row) return;
+      row.code = sel.value;
+      if (row.code) {
+        const maxQty = getItemMaxAllowedQty(row.code);
+        row.qty = maxQty > 0 ? Math.min(Math.max(row.qty, 1), maxQty) : 0;
+        if (maxQty <= 0 && state.opMode === "Return") {
+          showToast(`${row.code} 今日尚無拿取記錄，可歸還上限為 0`);
+        }
+      }
       renderOpScreen();
     });
 
@@ -1737,6 +1824,15 @@
       const items = getActiveOpItems();
       if (!state.empId) { showToast("請先輸入員工編號"); return; }
       if (!items.length) { showToast("請至少選擇一項物品與數量"); return; }
+
+      // 送出前再做一次防呆檢查
+      for (const it of items) {
+        const maxQty = getItemMaxAllowedQty(it.code);
+        if (it.qty > maxQty) {
+          showToast(`${it.code} 數量 ${it.qty} 超過上限 ${maxQty}，請返回修改`);
+          return;
+        }
+      }
 
       const btn = document.getElementById("btnConfirmSubmit");
       btn.disabled = true;
@@ -1877,7 +1973,6 @@
     document.getElementById("btnSubmitShiftcheck").addEventListener("click", () => submitRedBoxAction("Shiftcheck"));
     document.getElementById("btnSubmitReclaim").addEventListener("click", () => submitRedBoxAction("Reclaim"));
 
-    // 首次進入：先出本機快取畫面，若尚無快取則讀取一次並存入 localStorage
     renderHomeScreen();
     fetchAndCacheWardData(state.dept, false);
   </script>
