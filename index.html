@@ -2,1595 +2,744 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CSSD Easy Checkout</title>
   <style>
     :root {
-      --bg-app: #eef1f6;
-      --border-thick: 2.5px solid #111111;
-      --border-thin: 1.5px solid #111111;
-      --takeout-green: #b7f596;
-      --takeout-row-bg: #e7fbd8;
-      --return-yellow: #ffff00;
-      --request-purple: #ddd6fe;
-      --request-row-bg: #f5f3ff;
-      --redbox-red: #ff0000;
-      --redbox-header: #dd99a6;
-      --redbox-list-bg: #f3d7dc;
-      --unplaced-header: #fff0b3;
-      --unplaced-left-bg: #faf5dc;
-      --unplaced-right-bg: #e0f2fe;
-      --confirm-teal: #006b6b;
-      --confirm-info-bg: #e5f7fa;
-      --confirm-total-bg: #fff2dc;
-      --confirm-area-bg: #e6e6e6;
-      --header-purple: #7873c4;
-      --emp-pink: #f9b5b5;
-      --dept-cyan: #00ffff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --accent: #1d4ed8;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 16px 10px 56px;
-      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg-app);
-      color: #111111;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
     }
-
-    .device-shell {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border: var(--border-thick);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .screen { display: none; flex-direction: column; width: 100%; }
-    .screen.active { display: flex; }
-
-    /* 1. Home Screen - 極簡 4 按鈕 */
-    .home-top-bar {
-      background: var(--header-purple);
-      border-bottom: var(--border-thick);
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .home-title-pill {
-      flex: 1;
-      background: #8782d1;
-      border: 1.5px solid #e5e7eb;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 18px;
-      text-align: center;
-      padding: 8px 6px;
-    }
-
-    .icon-square-btn {
-      width: 38px;
-      height: 38px;
-      background: #f8fafc;
-      border: 1.5px solid #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 19px;
-      font-weight: 700;
-      flex-shrink: 0;
-      color: #111;
-    }
-
-    .emp-bar {
-      background: var(--emp-pink);
-      border-bottom: var(--border-thick);
-      padding: 7px 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .emp-label { font-weight: 900; font-size: 16px; white-space: nowrap; }
-
-    .emp-input {
-      flex: 1;
-      min-width: 0;
-      height: 36px;
-      background: #ffffff;
-      border: 1.5px solid #111;
-      border-radius: 5px;
-      padding: 0 8px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #111;
-    }
-
-    .emp-scan-btn {
-      height: 36px;
-      padding: 0 10px;
-      background: #cccccc;
-      border: 1.5px solid #111;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #111;
-    }
-
-    .dept-bar {
-      background: var(--dept-cyan);
-      border-bottom: var(--border-thick);
-      padding: 8px 6px;
-      font-size: 16px;
-      font-weight: 900;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .home-4btn-wrap {
-      padding: 9px 8px;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .reusable-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .half-action-btn {
-      min-height: 94px;
-      border: var(--border-thick);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 8px;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .btn-takeout { background: var(--takeout-green); color: #000; }
-    .btn-return  { background: var(--return-yellow); color: #000; }
-
-    .badge-circle-sm {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .half-action-label {
-      font-size: 21px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-
-    .consumable-banner-btn {
-      width: 100%;
-      min-height: 82px;
-      background: var(--request-purple);
-      color: #111;
-      border: var(--border-thick);
-      font-size: 25px;
-      font-weight: 900;
-      cursor: pointer;
-      letter-spacing: 1px;
-    }
-
-    .settle-redbox-btn {
-      width: 100%;
-      min-height: 92px;
-      background: var(--redbox-red);
-      color: #ffffff;
-      border: var(--border-thick);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      cursor: pointer;
-    }
-
-    .badge-circle-lg {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .settle-title {
-      font-size: 27px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    /* 2. 操作畫面（無模式切換，防誤按） */
-    .op-header {
-      background: var(--takeout-green);
-      border-bottom: var(--border-thick);
-      padding: 8px 10px;
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-
-    .op-header.mode-return  { background: var(--return-yellow); }
-    .op-header.mode-request { background: var(--request-purple); }
-
-    .op-header-title { flex: 1; text-align: center; font-size: 23px; font-weight: 900; }
-
-    .extra-context-bar {
-      background: #f8fafc;
-      border-bottom: var(--border-thin);
-      padding: 7px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .extra-context-bar input {
-      flex: 1;
-      padding: 5px 8px;
-      border: 1.5px solid #111;
-      border-radius: 4px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .op-rows-container {
-      padding: 6px 5px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 430px;
-      overflow-y: auto;
-    }
-
-    .item-card {
-      border: var(--border-thin);
-      background: var(--takeout-row-bg);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .item-card.mode-return  { background: #fffde0; }
-    .item-card.mode-request { background: var(--request-row-bg); }
-
-    .item-top-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 5px; }
-    .item-left-col { display: flex; flex-direction: column; gap: 4px; }
-
-    .code-header-box {
-      background: #dcdcdc;
-      border: var(--border-thin);
-      padding: 3px 6px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .trash-btn { background: transparent; border: none; cursor: pointer; font-size: 15px; padding: 0; }
-    .item-select { width: 100%; height: 30px; border: 1px solid #555; background: #fff; font-size: 13px; font-weight: 700; }
-
-    .shelf-box {
-      background: #dcdcdc;
-      border: var(--border-thin);
-      padding: 4px 6px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.25;
-    }
-
-    .qty-stepper-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stepper-btn {
-      height: 34px;
-      background: #d3d3d3;
-      border: var(--border-thin);
-      font-size: 20px;
-      font-weight: 900;
-      cursor: pointer;
-      color: #111;
-    }
-
-    .qty-value { min-width: 36px; text-align: center; font-size: 20px; font-weight: 900; }
-
-    .op-footer-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-top: var(--border-thick);
-      background: #e2e8f0;
-    }
-
-    .op-foot-btn {
-      padding: 11px 6px;
+    header .title-wrap { display: flex; flex-direction: column; }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    header .sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    select, input[type="text"], input[type="number"] {
       font-size: 15px;
-      font-weight: 900;
-      border: none;
-      cursor: pointer;
-      color: #111;
-    }
-
-    .op-foot-btn + .op-foot-btn { border-left: var(--border-thin); }
-
-    /* 3. 封箱頁面（Shiftcheck / Reclaim + 點按查今天記錄） */
-    .redbox-top {
-      background: var(--redbox-red);
-      border-bottom: var(--border-thick);
       padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
     }
-
-    .redbox-title {
-      flex: 1;
-      text-align: center;
-      color: #ffffff;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    .last-seal-bar {
-      background: #e8e8e8;
-      border-bottom: var(--border-thick);
+    header select {
+      font-size: 14px;
       padding: 6px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .last-seal-text { font-size: 13.5px; font-weight: 700; color: #111; }
-
-    .undo-seal-btn {
-      background: #cccccc;
-      border: var(--border-thin);
-      padding: 4px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.1;
-      text-align: center;
-      cursor: pointer;
-      color: #111;
-    }
-
-    .section-banner-red {
-      background: var(--redbox-header);
-      border-bottom: var(--border-thick);
-      padding: 6px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    .redbox-items-zone {
-      background: var(--redbox-list-bg);
-      border-bottom: var(--border-thick);
-      min-height: 135px;
-      max-height: 165px;
-      overflow-y: auto;
-      padding: 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .section-banner-yellow {
-      background: var(--unplaced-header);
-      border-bottom: var(--border-thick);
-      padding: 6px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    .unplaced-subheaders {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: var(--border-thick);
-      font-size: 12.5px;
-      font-weight: 900;
-      text-align: center;
-    }
-
-    .unplaced-sub-left {
-      background: #fef08a;
-      padding: 5px 4px;
-      border-right: var(--border-thick);
-    }
-
-    .unplaced-sub-right {
-      background: #bae6fd;
-      padding: 5px 4px;
-    }
-
-    .unplaced-split-zone {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: var(--border-thick);
-      min-height: 175px;
-      max-height: 215px;
-      overflow-y: auto;
-    }
-
-    .unplaced-left-col {
-      background: var(--unplaced-left-bg);
-      border-right: var(--border-thick);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .unplaced-right-col {
-      background: var(--unplaced-right-bg);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .rb-chip {
-      background: #ffffff;
-      border: 1.5px solid #222;
-      padding: 6px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .rb-chip:hover { background: #f8fafc; }
-
-    .chip-top-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .chip-actions-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-    }
-
-    .btn-group-inline {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mini-log-btn {
-      background: #e0e7ff;
-      border: 1px solid #3730a3;
-      color: #1e1b4b;
-      font-size: 10.5px;
-      font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
-
-    .mini-put-btn {
-      background: #fee2e2;
-      border: 1px solid #991b1b;
-      color: #7f1d1d;
-      font-size: 10.5px;
-      font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 3px;
-      cursor: pointer;
-    }
-
-    .bedside-active-chip {
-      background: #f0f9ff;
-      border: 1.5px solid #0284c7;
-      padding: 6px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0c4a6e;
-      cursor: pointer;
-    }
-
-    .bedside-active-chip:hover { background: #e0f2fe; }
-
-    .bedside-tag { font-size: 11px; color: #0369a1; font-weight: 900; }
-
-    .redbox-seal-footer {
-      background: #111827;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .btn-seal-shift {
-      background: #0284c7;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      padding: 9px 6px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .btn-seal-reclaim {
-      background: #dc2626;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      padding: 9px 6px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    /* 4. 確認登記頁面 */
-    .confirm-header {
-      background: var(--confirm-teal);
-      border-bottom: 3px solid #00ff00;
-      padding: 10px 8px;
-      color: #ffffff;
-      font-size: 24px;
-      font-weight: 900;
-      text-align: center;
-    }
-
-    .confirm-meta-row {
-      background: var(--confirm-info-bg);
-      border-bottom: var(--border-thin);
-      padding: 7px 8px;
-      font-size: 17px;
-      font-weight: 900;
-      color: #005b5b;
-    }
-
-    .confirm-total-row {
-      background: var(--confirm-total-bg);
-      border-bottom: var(--border-thick);
-      padding: 8px;
-      font-size: 19px;
-      font-weight: 900;
-    }
-
-    .confirm-list-area {
-      background: var(--confirm-area-bg);
-      min-height: 240px;
-      max-height: 320px;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .confirm-line-card {
-      background: #ffffff;
-      border: 1.5px solid #333;
-      padding: 7px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13.5px;
       font-weight: 700;
     }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      border-top: var(--border-thick);
-    }
-
-    .confirm-back-btn {
-      padding: 12px 8px;
-      background: #e2e8f0;
+    .btn {
       border: none;
-      border-right: var(--border-thin);
+      border-radius: 10px;
+      padding: 10px 14px;
       font-size: 15px;
-      font-weight: 900;
+      font-weight: 700;
       cursor: pointer;
-      color: #111;
+      color: #fff;
+      background: var(--primary);
+      transition: transform 0.06s ease, opacity 0.15s ease;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    .btn-secondary { background: #334155; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-lookup {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1.5px solid #93c5fd;
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 760px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+    /* 首頁 4 大按鈕 */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .big-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 14px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 132px;
+    }
+    .big-btn:active { transform: scale(0.98); border-color: var(--primary); }
+    .big-btn .icon { font-size: 32px; line-height: 1; }
+    .big-btn .label { font-size: 20px; font-weight: 800; color: var(--text); }
+    .big-btn .hint { font-size: 12.5px; color: var(--muted); }
+    .big-btn.redbox { border-color: #fca5a5; background: #fffafa; }
+    .big-btn.redbox .label { color: var(--danger); }
 
-    .confirm-submit-btn {
-      padding: 12px 8px;
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
+    /* 卡片與列表 */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .toolbar input[type="text"] { flex: 1; min-width: 180px; }
+    .item-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-code-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-code {
+      font-weight: 800;
       font-size: 16px;
-      font-weight: 900;
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+    .badge.bedside { background: #fef3c7; color: #92400e; }
+    .item-name { font-size: 15px; font-weight: 600; margin-top: 4px; }
+    .item-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 19px;
+      font-weight: 800;
       cursor: pointer;
     }
+    .qty-val {
+      min-width: 34px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .submit-bar {
+      position: sticky;
+      bottom: 12px;
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.14);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .submit-bar input { width: 150px; }
+    .status-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    /* 5. 今日項目追蹤記錄彈窗（Shiftcheck / Reclaim 頁直接開啟） */
-    .log-modal-backdrop {
-      position: absolute;
+    /* 查記錄彈窗 */
+    .modal-backdrop {
+      position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15,23,42,0.55);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       z-index: 50;
     }
-
-    .log-modal-backdrop.open { display: flex; }
-
-    .log-modal-box {
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 480px;
       width: 100%;
-      background: #ffffff;
-      border: var(--border-thick);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      max-height: 82vh;
       display: flex;
       flex-direction: column;
-      max-height: 82%;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
     }
-
-    .log-modal-header {
-      background: #1e293b;
-      color: #ffffff;
-      padding: 9px 10px;
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 16px;
-      font-weight: 900;
-      border-bottom: var(--border-thick);
+      align-items: center;
+      gap: 8px;
     }
-
-    .log-modal-close {
-      background: #ffffff;
-      color: #111;
-      border: 1.5px solid #111;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 2px 8px;
-      cursor: pointer;
-    }
-
-    .log-modal-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+    .modal-header h3 { margin: 0; font-size: 17px; }
+    .modal-body {
+      padding: 14px 16px;
       overflow-y: auto;
+      font-size: 14px;
+    }
+    .timeline-item {
+      border-left: 3px solid var(--primary);
+      padding: 6px 0 6px 12px;
+      margin-bottom: 10px;
       background: #f8fafc;
+      border-radius: 0 8px 8px 0;
     }
-
-    .log-entry-card {
-      background: #ffffff;
-      border: 1.5px solid #334155;
-      padding: 8px 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: #0f172a;
+    .timeline-time { font-weight: 800; color: var(--primary-dark); }
+    .timeline-detail { font-size: 13.5px; margin-top: 2px; }
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-
-    .log-time-badge {
-      display: inline-block;
-      background: #fef08a;
-      border: 1px solid #854d0e;
-      padding: 1px 6px;
-      font-family: Consolas, monospace;
-      font-size: 12.5px;
-      font-weight: 900;
-      margin-right: 4px;
-    }
-
-    .toast-banner {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 999;
-    }
-
-    .toast-banner.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="device-shell">
-    <!-- 1. 主選單（只留 4 個清晰按鈕，主標題 4–6 字） -->
-    <section class="screen active" id="screen-home">
-      <div class="home-top-bar">
-        <div class="home-title-pill">CSSD Easy Checkout X</div>
-        <button class="icon-square-btn" id="btnHomeReload" title="重新整理">↻</button>
+  <header>
+    <div class="title-wrap">
+      <h1 id="headerTitle">CSSD 系統</h1>
+      <div class="sub" id="headerSub">本機快取已就緒</div>
+    </div>
+    <div class="header-actions">
+      <select id="wardSelect" aria-label="選擇病房"></select>
+      <button class="btn btn-ghost" id="homeBtn" style="display:none;" onclick="goHome()">回主頁</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="status-banner" id="cacheBanner">
+      <span id="cacheStatusText">基準資料：本機快取</span>
+      <button class="btn-outline" style="padding:4px 9px;font-size:12px;border-radius:6px;cursor:pointer;" onclick="forceRefreshBaseline()">重讀基準</button>
+    </div>
+
+    <div id="appView"></div>
+  </div>
+
+  <!-- 查記錄互動彈窗 -->
+  <div class="modal-backdrop" id="logModal" onclick="if(event.target===this) closeLogModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">今日記錄查詢</h3>
+        <button class="btn btn-secondary" style="padding:5px 10px;font-size:13px;" onclick="closeLogModal()">關閉</button>
       </div>
-
-      <div class="emp-bar">
-        <span class="emp-label">員工編號:</span>
-        <input type="text" class="emp-input" id="empInput" placeholder="輸入或掃描編號" value="123456" />
-        <button class="emp-scan-btn" id="btnScanEmp">掃描</button>
-      </div>
-
-      <div class="dept-bar" id="deptBar" title="點擊切換病房／部門">
-        所屬病房/部門: <span id="deptName">Ward 3B</span>
-      </div>
-
-      <div class="home-4btn-wrap">
-        <!-- 1 & 2：拿取物品 / 歸還物品 -->
-        <div class="reusable-row-2">
-          <button class="half-action-btn btn-takeout" id="btnGoTakeout">
-            <span class="badge-circle-sm">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                <path d="M3 4H5.6L7.8 14.5C8 15.4 8.8 16 9.7 16H18.2C19.1 16 19.9 15.4 20.1 14.5L21.6 7.5H6.5" stroke="#0891b2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="10" cy="19.5" r="1.8" fill="#0891b2"/>
-                <circle cx="18" cy="19.5" r="1.8" fill="#0891b2"/>
-              </svg>
-            </span>
-            <span class="half-action-label">拿取物品</span>
-          </button>
-
-          <button class="half-action-btn btn-return" id="btnGoReturn">
-            <span class="badge-circle-sm">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                <path d="M4 10.5V19C4 19.6 4.4 20 5 20H19C19.6 20 20 19.6 20 19V10.5" stroke="#f97316" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M17 11H11V13.5L6.5 9.5L11 5.5V8H17V11Z" fill="#f97316"/>
-              </svg>
-            </span>
-            <span class="half-action-label">歸還物品</span>
-          </button>
-        </div>
-
-        <!-- 3：申請消耗品 -->
-        <button class="consumable-banner-btn" id="btnGoRequest">申請消耗品</button>
-
-        <!-- 4：放置紅箱 -->
-        <button class="settle-redbox-btn" id="btnGoRedBox">
-          <span class="badge-circle-lg">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-              <rect x="4" y="9" width="16" height="11" rx="1.5" fill="#991b1b"/>
-              <path d="M3 7.5H21V10.5H3V7.5Z" fill="#b91c1c"/>
-            </svg>
-          </span>
-          <span class="settle-title">放置紅箱</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. 操作畫面（無模式切換，防誤按） -->
-    <section class="screen" id="screen-op">
-      <div class="op-header" id="opHeader">
-        <button class="icon-square-btn" id="btnOpBack" title="返回主選單">←</button>
-        <div class="op-header-title" id="opHeaderTitle">拿取物品</div>
-        <button class="icon-square-btn" id="btnOpBarcodeScan" title="掃描物品條碼">📷</button>
-      </div>
-
-      <div class="extra-context-bar" id="extraContextBar"></div>
-      <div class="op-rows-container" id="opRowsContainer"></div>
-
-      <div class="op-footer-bar">
-        <button class="op-foot-btn" id="btnAddRow">+ 新增項目</button>
-        <button class="op-foot-btn" id="btnGoConfirmFromOp" style="background:#99f6e4;">前往確認 →</button>
-      </div>
-    </section>
-
-    <!-- 3. 封箱頁面（Shiftcheck / Reclaim，可直接一按查該項今天記錄） -->
-    <section class="screen" id="screen-redbox">
-      <div class="redbox-top">
-        <button class="icon-square-btn" id="btnRedboxBack" title="返回主選單">←</button>
-        <div class="redbox-title">放置紅箱</div>
-        <button class="icon-square-btn" id="btnRedboxReload" title="重新整理清單">↻</button>
-      </div>
-
-      <div class="last-seal-bar">
-        <div class="last-seal-text" id="lastSealLabel">上一次封箱:</div>
-        <button class="undo-seal-btn" id="btnUndoSeal">撤銷封<br/>箱</button>
-      </div>
-
-      <div class="section-banner-red">紅箱物品</div>
-      <div class="redbox-items-zone" id="redboxItemsZone"></div>
-
-      <div class="section-banner-yellow">未放置物品</div>
-      <div class="unplaced-subheaders">
-        <div class="unplaced-sub-left">須找回（放紅箱）</div>
-        <div class="unplaced-sub-right">Bedside（可選放紅箱）</div>
-      </div>
-      <div class="unplaced-split-zone">
-        <div class="unplaced-left-col" id="unplacedFindZone"></div>
-        <div class="unplaced-right-col" id="unplacedBedsideZone"></div>
-      </div>
-
-      <div class="redbox-seal-footer">
-        <button class="btn-seal-shift" id="btnSubmitShiftcheck">記錄 Shiftcheck</button>
-        <button class="btn-seal-reclaim" id="btnSubmitReclaim">完成封箱 (Reclaim)</button>
-      </div>
-    </section>
-
-    <!-- 4. 確認登記頁面 -->
-    <section class="screen" id="screen-confirm">
-      <div class="confirm-header">確認登記</div>
-      <div class="confirm-meta-row" id="confirmEmpRow">員工編號:</div>
-      <div class="confirm-meta-row" id="confirmDeptRow">部門:</div>
-      <div class="confirm-total-row" id="confirmTotalRow">項／共 件</div>
-      <div class="confirm-list-area" id="confirmListArea"></div>
-      <div class="confirm-actions">
-        <button class="confirm-back-btn" id="btnConfirmBack">← 返回修改</button>
-        <button class="confirm-submit-btn" id="btnConfirmSubmit">確認送出</button>
-      </div>
-    </section>
-
-    <!-- 今日記錄彈窗（封箱頁按「查記錄」即時顯示誰幾點拿了幾件） -->
-    <div class="log-modal-backdrop" id="itemLogModal">
-      <div class="log-modal-box">
-        <div class="log-modal-header">
-          <span id="itemLogModalTitle">今日記錄</span>
-          <button type="button" class="log-modal-close" id="btnCloseLogModal">關閉 ✕</button>
-        </div>
-        <div class="log-modal-body" id="itemLogModalBody"></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <span id="modalSyncNote" style="font-size:12px;color:#475569;"></span>
+        <button class="btn" style="padding:7px 12px;font-size:13px;" id="modalRefreshBtn" onclick="refreshCurrentItemLogs(true)">立即同步最新</button>
       </div>
     </div>
   </div>
 
-  <div class="toast-banner" id="toastBanner"></div>
-
   <script>
-    const FORMS_CONFIG = {
-      "Takeout": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScQpZq3GehdId5vVwXAohOLHEzQZvYfRrJpVda-sT_Srg89GQ/formResponse",
-        entries: {
-          recordDate: "entry.1272309720",
-          recordTime: "entry.2021730855",
-          staffId: "entry.344088422",
-          department: "entry.1848912465",
-          itemCode: "entry.95004128",
-          quantity: "entry.535387372"
-        }
-      },
-      "Request": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScSamaQSqJcQHVZudZPHk5aOscngiUT-fzQbzFzuhF5wUAHjg/formResponse",
-        entries: {
-          recordDate: "entry.1050271626",
-          recordTime: "entry.747630500",
-          staffId: "entry.1773599526",
-          department: "entry.119007341",
-          itemCode: "entry.1278879700",
-          quantity: "entry.502932420"
-        }
-      },
-      "Shiftcheck": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv_hw5EWNqrpEug4wupietad1hYzH5rzKbhVHbhSiTV2QHGg/formResponse",
-        entries: {
-          recordDate: "entry.1546855123",
-          recordTime: "entry.925714540",
-          staffId: "entry.1871417921",
-          department: "entry.1808084990",
-          itemCode: "entry.1556176793",
-          quantity: "entry.568688767",
-          redboxQty: "entry.423548555",
-          bedsideQty: "entry.1664378372",
-          remark: "entry.1620345070"
-        }
-      },
-      "Bedside": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdn7Yszfhvi_eZ0aYtW38N2qeTcVv_0ZqhFndJrQgEB3gAUkA/formResponse",
-        entries: {
-          recordDate: "entry.216399128",
-          recordTime: "entry.268399999",
-          staffId: "entry.1729286970",
-          department: "entry.970467775",
-          itemCode: "entry.1212248476",
-          quantity: "entry.425261257",
-          bedNo: "entry.482488405"
-        }
-      },
-      "Reclaim": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScq1nCStI7W4Vuvc8p3vg2Zh1hzB5ubVxFj77XZQelfUlt8uA/formResponse",
-        entries: {
-          recordDate: "entry.209852375",
-          recordTime: "entry.318226084",
-          staffId: "entry.1583170522",
-          department: "entry.83992578",
-          itemCode: "entry.568198546",
-          quantity: "entry.716014597",
-          redboxQty: "entry.1101771031",
-          bedsideQty: "entry.1606588235",
-          remark: "entry.1866502364"
-        }
-      },
-      "Cancel Reclaim": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfLkMLipbRJalaTNzzg8v7ooibj-ELPSMoOUT_L1j0J72LJHQ/formResponse",
-        entries: {
-          recordDate: "entry.1424349180",
-          recordTime: "entry.398108944",
-          staffId: "entry.2027094869",
-          department: "entry.67004829",
-          itemCode: "entry.1902744931",
-          quantity: "entry.499407987"
-        }
-      },
-      "Return": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeG3bxSR4pZ_qygJ63nKsbEjfQjwr6m0Q_qnfc0SfU5TY2gMg/formResponse",
-        entries: {
-          recordDate: "entry.1904113997",
-          recordTime: "entry.936390595",
-          staffId: "entry.1888387661",
-          department: "entry.898635440",
-          itemCode: "entry.1280735662",
-          quantity: "entry.166005261"
-        }
-      }
-    };
+    // =========================================================================
+    // 1. 設定區：Baseline 版本號（一年 review 一次時改這裡即可）、今日記錄來源連結
+    // =========================================================================
+    const BASELINE_VERSION = "2026-12-10-v1"; // 修改 Baseline 時更新此字串，各裝置自動同步
+    const TODAY_LOG_CSV_URL = "";            // 若有已發布的今日記錄 CSV 網址可填入；留空則先顯示本機今日記錄
 
-    const INITIAL_CATALOG = [
-      { code: "P58B", name: "換藥鑷子包", type: "Reusable", shelfQty: 6 },
-      { code: "P30A", name: "縫合器械組", type: "Reusable", shelfQty: 9 },
-      { code: "P15B", name: "紗布卷筒裝", type: "Reusable", shelfQty: 12 },
-      { code: "A08",  name: "無菌敷料包", type: "Consumable", shelfQty: 14 },
-      { code: "A12",  name: "導管換藥組", type: "Consumable", shelfQty: 18 }
+    const WARDS = ["1A","1B","1C","2A","2B","2F","3B","3C","3E","3H","3L","4D","5L","5H","6H","6L","7H"];
+
+    // 內建預設基準資料（避免首次載入或離線時無資料；也可改為讀取 ./data/items.json 與 ./data/baseline.json）
+    const DEFAULT_ITEMS = [
+      { code: "P58B", name: "Suture Removal Set", reusable: true, bedside: false },
+      { code: "P30A", name: "Dressing Set", reusable: true, bedside: false },
+      { code: "A04", name: "Tracheal Dilator", reusable: true, bedside: true },
+      { code: "C12", name: "Sterile Gauze Pack", reusable: false, bedside: true }
     ];
 
-    const DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4C", "Ward 7H"];
+    const DEFAULT_BASELINE = {
+      "3B": { "P58B": 6, "P30A": 10, "A04": 2, "C12": 12 },
+      "1A": { "P58B": 4, "P30A": 8, "A04": 1, "C12": 10 }
+    };
+
+    // =========================================================================
+    // 2. 本機快取（localStorage）：Baseline 與品項只讀一次，避免每次重開重複讀取
+    // =========================================================================
+    const STORAGE_KEYS = {
+      catalog: "cssd_catalog_cache_v1",
+      ward: "cssd_selected_ward_v1",
+      localLogs: "cssd_today_logs_v1",
+      remoteLogs: "cssd_remote_logs_cache_v1"
+    };
+
+    const LOG_COOLDOWN_MS = 20000; // 同裝置短時間重複查記錄冷卻（20 秒）
+
+    let state = {
+      mode: "home", // "home" | "take" | "return" | "request" | "redbox" | "shiftcheck"
+      ward: localStorage.getItem(STORAGE_KEYS.ward) || "3B",
+      catalog: null,
+      quantities: {},
+      search: "",
+      activeLookupCode: null,
+      lastRemoteFetchAt: 0
+    };
 
     function getTodayStr() {
       const now = new Date();
-      return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    const TODAY_STR = getTodayStr();
-
-    const INITIAL_TODAY_LOGS = [
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "08:00:00", staffId: "303641", department: "Ward 3B", itemCode: "P58B", quantity: 1, bedNo: "" },
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "09:30:00", staffId: "123045", department: "Ward 3B", itemCode: "P58B", quantity: 2, bedNo: "" },
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "08:45:00", staffId: "204819", department: "Ward 3B", itemCode: "P30A", quantity: 3, bedNo: "" },
-      { action: "Bedside", recordDate: TODAY_STR, recordTime: "10:15:00", staffId: "339104", department: "Ward 3B", itemCode: "P15B", quantity: 2, bedNo: "08" }
-    ];
-
-    const state = {
-      opMode: "Takeout",
-      empId: localStorage.getItem("cssd_emp_id") || "123456",
-      deptIndex: Number(localStorage.getItem("cssd_dept_idx") || 0),
-      bedNo: "",
-      opRows: [
-        { uid: 1, code: "", qty: 1 },
-        { uid: 2, code: "", qty: 1 }
-      ],
-      nextUid: 3,
-      catalog: JSON.parse(localStorage.getItem("cssd_stock_v9") || "null") || JSON.parse(JSON.stringify(INITIAL_CATALOG)),
-      records: JSON.parse(localStorage.getItem("cssd_records_v9") || "null") || JSON.parse(JSON.stringify(INITIAL_TODAY_LOGS)),
-      redboxItems: [
-        { id: "RB-1", code: "P30A", name: "縫合器械組", qty: 2, origin: "find" }
-      ],
-      findItems: [
-        { id: "RB-2", code: "P58B", name: "換藥鑷子包", qty: 3 },
-        { id: "RB-3", code: "P30A", name: "縫合器械組", qty: 1 }
-      ],
-      bedsideActiveItems: [
-        { id: "BS-1", code: "P15B", name: "紗布卷筒裝", qty: 2, bedNo: "08" }
-      ],
-      lastSealRecord: "",
-      previousSealSnapshot: null
-    };
-
-    function saveState() {
-      localStorage.setItem("cssd_emp_id", state.empId);
-      localStorage.setItem("cssd_dept_idx", String(state.deptIndex));
-      localStorage.setItem("cssd_stock_v9", JSON.stringify(state.catalog));
-      localStorage.setItem("cssd_records_v9", JSON.stringify(state.records.slice(0, 200)));
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toastBanner");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    function getDateTimeParts() {
+    function getTimeStr() {
       const now = new Date();
-      return {
-        recordDate: `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`,
-        recordTime: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`
-      };
+      return now.toTimeString().slice(0, 8);
     }
 
-    function navigateTo(screenId) {
-      document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === screenId));
-      if (screenId === "screen-home") renderHomeScreen();
-      if (screenId === "screen-redbox") renderRedBoxScreen();
-      if (screenId === "screen-confirm") renderConfirmScreen();
-    }
-
-    function renderHomeScreen() {
-      document.getElementById("empInput").value = state.empId;
-      document.getElementById("deptName").textContent = DEPTS[state.deptIndex];
-    }
-
-    function openOperation(mode) {
-      state.opMode = mode;
-      const header = document.getElementById("opHeader");
-      const title = document.getElementById("opHeaderTitle");
-      header.className = "op-header";
-
-      if (mode === "Return") {
-        header.classList.add("mode-return");
-        title.textContent = "歸還物品";
-      } else if (mode === "Request") {
-        header.classList.add("mode-request");
-        title.textContent = "申請消耗品";
-      } else {
-        title.textContent = "拿取物品";
+    function loadCatalogWithCache(force = false) {
+      const raw = localStorage.getItem(STORAGE_KEYS.catalog);
+      if (!force && raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.version === BASELINE_VERSION && Array.isArray(parsed.items)) {
+            state.catalog = parsed.items;
+            updateCacheBanner(`基準資料：本機快取（版本 ${BASELINE_VERSION}，免重複讀取）`);
+            return;
+          }
+        } catch (_) {}
       }
 
-      const bar = document.getElementById("extraContextBar");
-      if (mode === "Takeout" || mode === "Return") {
-        bar.innerHTML = `
-          <span>床號 (若 Bedside 可填):</span>
-          <input type="text" id="inputBedNo" placeholder="例如 05 或留空" value="${state.bedNo}" />
-        `;
-        document.getElementById("inputBedNo").addEventListener("input", (e) => {
-          state.bedNo = e.target.value.trim();
-        });
-      } else {
-        bar.innerHTML = `<span>部門：<strong>${DEPTS[state.deptIndex]}</strong> · 員工 <strong>${state.empId || "-"}</strong></span>`;
-      }
-
-      renderOpScreen();
-      navigateTo("screen-op");
-    }
-
-    function renderOpScreen() {
-      const container = document.getElementById("opRowsContainer");
-      const rowCls = state.opMode === "Return" ? "mode-return" : (state.opMode === "Request" ? "mode-request" : "");
-      container.innerHTML = "";
-
-      const listPool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable")
-        : state.catalog;
-
-      state.opRows.forEach((row, idx) => {
-        const matched = state.catalog.find((c) => c.code === row.code);
-        const shelfText = matched ? `貨架數量: ${matched.shelfQty}` : "貨架數量: 0";
-        const codeLabel = matched ? `[${idx + 1}]: ${matched.code}` : `[${idx + 1}]: (Code)`;
-
-        const card = document.createElement("div");
-        card.className = `item-card ${rowCls}`;
-        card.innerHTML = `
-          <div class="item-top-grid">
-            <div class="item-left-col">
-              <div class="code-header-box">
-                <button class="trash-btn" data-action="clear" data-idx="${idx}" title="清除此列">🗑️</button>
-                <span>${codeLabel}</span>
-              </div>
-              <select class="item-select" data-action="select" data-idx="${idx}">
-                <option value="">選擇物品...</option>
-                ${listPool.map((c) => `<option value="${c.code}" ${row.code === c.code ? "selected" : ""}>${c.code} - ${c.name}</option>`).join("")}
-              </select>
-            </div>
-            <div class="shelf-box">${shelfText}</div>
-          </div>
-          <div class="qty-stepper-row">
-            <button class="stepper-btn" data-action="inc" data-idx="${idx}">+</button>
-            <div class="qty-value">${row.qty}</div>
-            <button class="stepper-btn" data-action="dec" data-idx="${idx}">-</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function openItemTodayLogs(itemCode) {
-      const today = getTodayStr();
-      const matchedItem = state.catalog.find((c) => c.code === itemCode);
-      const itemTitle = matchedItem ? `${itemCode} ${matchedItem.name}` : itemCode;
-      const logs = state.records.filter(
-        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today)
+      // 首次載入或版本號更新時寫入本機快取
+      const items = DEFAULT_ITEMS.map((item) => ({ ...item }));
+      localStorage.setItem(
+        STORAGE_KEYS.catalog,
+        JSON.stringify({ version: BASELINE_VERSION, updatedAt: new Date().toISOString(), items })
       );
-
-      document.getElementById("itemLogModalTitle").textContent = `${itemTitle} · 今日記錄`;
-      const body = document.getElementById("itemLogModalBody");
-
-      if (!logs.length) {
-        body.innerHTML = `<div class="log-entry-card">今日暫無 <strong>${itemCode}</strong> 的登記記錄。</div>`;
-      } else {
-        body.innerHTML = logs.map((r) => {
-          const verbMap = {
-            "Takeout": "拿取了",
-            "Bedside": "拿取了 (Bedside)",
-            "Return": "歸還了",
-            "Request": "申請了",
-            "Shiftcheck": "Shiftcheck 盤點",
-            "Reclaim": "封箱回收了"
-          };
-          const verb = verbMap[r.action] || r.action;
-          const bedInfo = r.bedNo ? ` · 床號 ${r.bedNo}` : "";
-          return `
-            <div class="log-entry-card">
-              <span class="log-time-badge">${r.recordTime}</span>
-              Employee No <strong>${r.staffId}</strong> ${verb} <strong>${r.quantity}</strong> 件 item code <strong>${r.itemCode}</strong>${bedInfo}
-            </div>
-          `;
-        }).join("");
-      }
-
-      document.getElementById("itemLogModal").classList.add("open");
+      state.catalog = items;
+      updateCacheBanner(`基準資料：已更新並快取至本機（版本 ${BASELINE_VERSION}）`);
     }
 
-    function addToRedBox(code, name, qtyToMove, origin) {
-      if (qtyToMove <= 0) return;
-      const existing = state.redboxItems.find((r) => r.code === code && r.origin === origin);
-      if (existing) {
-        existing.qty += qtyToMove;
-      } else {
-        state.redboxItems.push({
-          id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-          code,
-          name,
-          qty: qtyToMove,
-          origin
+    function forceRefreshBaseline() {
+      loadCatalogWithCache(true);
+      render();
+    }
+
+    function updateCacheBanner(text) {
+      const el = document.getElementById("cacheStatusText");
+      if (el) el.textContent = text;
+    }
+
+    function getWardBaselineQty(code) {
+      const b = DEFAULT_BASELINE[state.ward] || {};
+      return Number(b[code] ?? 0);
+    }
+
+    // =========================================================================
+    // 3. 今日記錄儲存與多裝置同步合併（先出本機、再抓最新遠端記錄、防連點冷卻）
+    // =========================================================================
+    function getAllLocalLogs() {
+      const today = getTodayStr();
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.localLogs) || "[]");
+        // 自動過濾掉非今天的舊記錄
+        const todayOnly = list.filter((r) => r.date === today);
+        localStorage.setItem(STORAGE_KEYS.localLogs, JSON.stringify(todayOnly));
+        return todayOnly;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function appendLocalLog(entry) {
+      const list = getAllLocalLogs();
+      list.push(entry);
+      localStorage.setItem(STORAGE_KEYS.localLogs, JSON.stringify(list));
+    }
+
+    function getCachedRemoteLogs() {
+      const today = getTodayStr();
+      try {
+        const cache = JSON.parse(localStorage.getItem(STORAGE_KEYS.remoteLogs) || "{}");
+        if (cache.date === today && Array.isArray(cache.rows)) {
+          return { rows: cache.rows, fetchedAt: cache.fetchedAt || 0 };
+        }
+      } catch (_) {}
+      return { rows: [], fetchedAt: 0 };
+    }
+
+    function saveCachedRemoteLogs(rows, fetchedAt) {
+      localStorage.setItem(
+        STORAGE_KEYS.remoteLogs,
+        JSON.stringify({ date: getTodayStr(), rows, fetchedAt })
+      );
+    }
+
+    function parseSimpleCsv(csvText) {
+      const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const idxDate = headers.findIndex((h) => h.includes("date") || h.includes("日期"));
+      const idxTime = headers.findIndex((h) => h.includes("time") || h.includes("時間"));
+      const idxWard = headers.findIndex((h) => h.includes("ward") || h.includes("病房"));
+      const idxCode = headers.findIndex((h) => h.includes("code") || h.includes("item") || h.includes("編號"));
+      const idxAction = headers.findIndex((h) => h.includes("action") || h.includes("類型") || h.includes("動作"));
+      const idxQty = headers.findIndex((h) => h.includes("qty") || h.includes("數量"));
+      const idxStaff = headers.findIndex((h) => h.includes("staff") || h.includes("corp") || h.includes("員工"));
+
+      const today = getTodayStr();
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+        const dateVal = idxDate >= 0 ? cols[idxDate] : today;
+        if (dateVal !== today) continue;
+        out.push({
+          id: `remote-${i}-${cols[idxTime] || ""}-${cols[idxCode] || ""}-${cols[idxStaff] || ""}`,
+          date: dateVal,
+          time: idxTime >= 0 ? cols[idxTime] : "",
+          ward: idxWard >= 0 ? cols[idxWard].replace(/^ward\s*/i, "") : state.ward,
+          code: idxCode >= 0 ? cols[idxCode] : "",
+          action: idxAction >= 0 ? cols[idxAction] : "拿取物品",
+          qty: Number(idxQty >= 0 ? cols[idxQty] : 1) || 1,
+          staff: idxStaff >= 0 ? cols[idxStaff] : "未填",
+          source: "同步記錄"
         });
       }
+      return out;
     }
 
-    function handleMoveToRedBox(source, id, moveAll = false) {
-      if (source === "find") {
-        const idx = state.findItems.findIndex((x) => x.id === id);
-        if (idx < 0) return;
-        const item = state.findItems[idx];
-        const qtyToMove = moveAll ? item.qty : Math.min(1, item.qty);
-        addToRedBox(item.code, item.name, qtyToMove, "find");
-        item.qty -= qtyToMove;
-        if (item.qty <= 0) state.findItems.splice(idx, 1);
-        showToast(`已放紅箱：${item.code} ×${qtyToMove}`);
-      } else if (source === "bedside") {
-        const idx = state.bedsideActiveItems.findIndex((x) => x.id === id);
-        if (idx < 0) return;
-        const item = state.bedsideActiveItems[idx];
-        const qtyToMove = moveAll ? item.qty : Math.min(1, item.qty);
-        addToRedBox(item.code, item.name, qtyToMove, "bedside");
-        item.qty -= qtyToMove;
-        if (item.qty <= 0) state.bedsideActiveItems.splice(idx, 1);
-        showToast(`Bedside ${item.code} 已放紅箱 ×${qtyToMove}`);
+    async function fetchRemoteLogsIfNeeded(force = false) {
+      const cached = getCachedRemoteLogs();
+      const now = Date.now();
+      const elapsed = now - Math.max(state.lastRemoteFetchAt, cached.fetchedAt);
+
+      if (!TODAY_LOG_CSV_URL) {
+        return { rows: cached.rows, fromCache: true, reason: "未設定遠端 CSV，顯示本機記錄" };
       }
-      renderRedBoxScreen();
-    }
-
-    function handleReturnFromRedBox(id, moveAll = false) {
-      const idx = state.redboxItems.findIndex((x) => x.id === id);
-      if (idx < 0) return;
-      const item = state.redboxItems[idx];
-      const qtyToReturn = moveAll ? item.qty : Math.min(1, item.qty);
-
-      if (item.origin === "bedside") {
-        const bs = state.bedsideActiveItems.find((b) => b.code === item.code);
-        if (bs) bs.qty += qtyToReturn;
-        else state.bedsideActiveItems.push({ id: "BS-" + Date.now(), code: item.code, name: item.name, qty: qtyToReturn, bedNo: "" });
-      } else {
-        const f = state.findItems.find((x) => x.code === item.code);
-        if (f) f.qty += qtyToReturn;
-        else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: qtyToReturn });
+      if (!force && elapsed < LOG_COOLDOWN_MS && cached.rows.length > 0) {
+        const remainSec = Math.ceil((LOG_COOLDOWN_MS - elapsed) / 1000);
+        return { rows: cached.rows, fromCache: true, reason: `冷卻中（${remainSec} 秒內免重複抓）` };
       }
-
-      item.qty -= qtyToReturn;
-      if (item.qty <= 0) state.redboxItems.splice(idx, 1);
-      renderRedBoxScreen();
-      showToast(`已移出紅箱：${item.code} ×${qtyToReturn}`);
-    }
-
-    function renderRedBoxScreen() {
-      document.getElementById("lastSealLabel").textContent = `上一次封箱: ${state.lastSealRecord || ""}`;
-
-      const rbZone = document.getElementById("redboxItemsZone");
-      rbZone.innerHTML = state.redboxItems.length
-        ? state.redboxItems.map((item) => `
-            <div class="rb-chip" data-rb-return-id="${item.id}" title="單 click 移出 1 件">
-              <div class="chip-top-line">
-                <span>${item.code} ${item.name}</span>
-                <span>×${item.qty}</span>
-              </div>
-              <div class="chip-actions-row">
-                <span>${item.origin === "bedside" ? "來源：Bedside" : "來源：須找回"}</span>
-                <div class="btn-group-inline">
-                  <button type="button" class="mini-log-btn" data-view-log-code="${item.code}">查記錄</button>
-                  <button type="button" class="mini-put-btn" data-rb-return-all="${item.id}">全移出</button>
-                </div>
-              </div>
-            </div>
-          `).join("")
-        : `<div style="font-size:13px;color:#7f1d1d;font-weight:700;">單 click 下方項目放 1 件，或按「全放」全部放入</div>`;
-
-      const findZone = document.getElementById("unplacedFindZone");
-      findZone.innerHTML = state.findItems.length
-        ? state.findItems.map((item) => `
-            <div class="rb-chip" data-move-source="find" data-id="${item.id}" title="單 click 放入 1 件">
-              <div class="chip-top-line">
-                <span>${item.code} ${item.name}</span>
-                <span>×${item.qty}</span>
-              </div>
-              <div class="chip-actions-row">
-                <button type="button" class="mini-log-btn" data-view-log-code="${item.code}">查記錄</button>
-                <button type="button" class="mini-put-btn" data-move-all-source="find" data-id="${item.id}">全放</button>
-              </div>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:#166534;font-weight:800;">✓ 須找回項目已放齊</div>`;
-
-      const bedsideZone = document.getElementById("unplacedBedsideZone");
-      bedsideZone.innerHTML = state.bedsideActiveItems.length
-        ? state.bedsideActiveItems.map((item) => `
-            <div class="bedside-active-chip" data-move-source="bedside" data-id="${item.id}" title="Bedside 也可單 click 放 1 件">
-              <div class="chip-top-line">
-                <span>${item.code} ${item.name}</span>
-                <span>×${item.qty}</span>
-              </div>
-              <div class="chip-actions-row">
-                <span class="bedside-tag">用緊${item.bedNo ? `·床${item.bedNo}` : ""}</span>
-                <div class="btn-group-inline">
-                  <button type="button" class="mini-log-btn" data-view-log-code="${item.code}">查記錄</button>
-                  <button type="button" class="mini-put-btn" data-move-all-source="bedside" data-id="${item.id}">全放紅箱</button>
-                </div>
-              </div>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:#0369a1;font-weight:700;">目前無 Bedside 項目</div>`;
-    }
-
-    function getActiveOpItems() {
-      return state.opRows
-        .filter((r) => r.code && r.qty > 0)
-        .map((r) => {
-          const item = state.catalog.find((c) => c.code === r.code);
-          return { code: r.code, name: item ? item.name : r.code, qty: Number(r.qty) };
-        });
-    }
-
-    function getEffectiveActionName() {
-      if ((state.opMode === "Takeout" || state.opMode === "Return") && state.bedNo) return "Bedside";
-      return state.opMode;
-    }
-
-    function renderConfirmScreen() {
-      const items = getActiveOpItems();
-      const totalQty = items.reduce((s, x) => s + x.qty, 0);
-      const act = getEffectiveActionName();
-      document.getElementById("confirmEmpRow").textContent = `員工編號: ${state.empId || "未填寫"}`;
-      document.getElementById("confirmDeptRow").textContent = `部門: ${DEPTS[state.deptIndex]} (${act}${state.bedNo ? ` · 床號 ${state.bedNo}` : ""})`;
-      document.getElementById("confirmTotalRow").textContent = `${items.length} 項／共 ${totalQty} 件`;
-
-      const listArea = document.getElementById("confirmListArea");
-      listArea.innerHTML = items.length
-        ? items.map((x) => `<div class="confirm-line-card"><span>${x.code} — ${x.name}</span><span>數量：${x.qty}</span></div>`).join("")
-        : `<div style="text-align:center;font-weight:700;color:#555;padding:16px;">尚未選擇物品或數量為 0</div>`;
-    }
-
-    async function postToGoogleForm(actionKey, payload) {
-      const cfg = FORMS_CONFIG[actionKey];
-      if (!cfg) return;
-      const params = new URLSearchParams();
-      const e = cfg.entries;
-
-      params.append(e.recordDate, payload.recordDate);
-      params.append(e.recordTime, payload.recordTime);
-      params.append(e.staffId, payload.staffId);
-      params.append(e.department, payload.department);
-      params.append(e.itemCode, payload.itemCode);
-      params.append(e.quantity, String(payload.quantity));
-
-      if (actionKey === "Bedside" && e.bedNo) {
-        params.append(e.bedNo, payload.bedNo || "");
-      }
-      if (actionKey === "Shiftcheck" || actionKey === "Reclaim") {
-        if (e.redboxQty) params.append(e.redboxQty, String(payload.redboxQty ?? 0));
-        if (e.bedsideQty) params.append(e.bedsideQty, String(payload.bedsideQty ?? 0));
-        if (e.remark) params.append(e.remark, payload.remark || "");
-      }
-
-      await fetch(cfg.formUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: params.toString()
-      });
-    }
-
-    async function submitRedBoxAction(actionKey) {
-      if (!state.empId) {
-        showToast("請先輸入員工編號");
-        return;
-      }
-      const dt = getDateTimeParts();
-      const bedsideTotal = state.bedsideActiveItems.reduce((s, x) => s + x.qty, 0);
-
-      state.previousSealSnapshot = {
-        redboxItems: JSON.parse(JSON.stringify(state.redboxItems)),
-        findItems: JSON.parse(JSON.stringify(state.findItems)),
-        bedsideActiveItems: JSON.parse(JSON.stringify(state.bedsideActiveItems)),
-        lastSealRecord: state.lastSealRecord
-      };
-
-      const targets = state.redboxItems.length ? state.redboxItems : state.findItems;
-      for (const item of targets) {
-        const rec = {
-          action: actionKey,
-          recordDate: dt.recordDate,
-          recordTime: dt.recordTime,
-          staffId: state.empId,
-          department: DEPTS[state.deptIndex],
-          itemCode: item.code,
-          quantity: item.qty,
-          redboxQty: actionKey === "Reclaim" ? item.qty : 0,
-          bedsideQty: bedsideTotal,
-          remark: actionKey === "Reclaim" ? "紅箱封箱" : "Shiftcheck"
-        };
-        await postToGoogleForm(actionKey, rec);
-        state.records.unshift(rec);
-      }
-
-      if (actionKey === "Reclaim") {
-        const timeLabel = new Date().toTimeString().slice(0, 5);
-        state.lastSealRecord = `${timeLabel} (${state.redboxItems.length}項封箱)`;
-        state.redboxItems = [];
-      }
-
-      saveState();
-      renderRedBoxScreen();
-      showToast(`已送出 ${actionKey}`);
-    }
-
-    // Bindings
-    document.getElementById("empInput").addEventListener("input", (e) => {
-      state.empId = e.target.value.trim();
-      saveState();
-    });
-
-    document.getElementById("btnScanEmp").addEventListener("click", () => {
-      const sample = ["123456", "303641", "123045"];
-      state.empId = sample[Math.floor(Math.random() * sample.length)];
-      document.getElementById("empInput").value = state.empId;
-      saveState();
-      showToast(`已帶入員工編號：${state.empId}`);
-    });
-
-    document.getElementById("deptBar").addEventListener("click", () => {
-      state.deptIndex = (state.deptIndex + 1) % DEPTS.length;
-      renderHomeScreen();
-      saveState();
-      showToast(`病房已切換為：${DEPTS[state.deptIndex]}`);
-    });
-
-    document.getElementById("btnHomeReload").addEventListener("click", () => {
-      renderHomeScreen();
-      showToast("已重新整理");
-    });
-
-    document.getElementById("btnGoTakeout").addEventListener("click", () => openOperation("Takeout"));
-    document.getElementById("btnGoReturn").addEventListener("click", () => openOperation("Return"));
-    document.getElementById("btnGoRequest").addEventListener("click", () => openOperation("Request"));
-    document.getElementById("btnGoRedBox").addEventListener("click", () => navigateTo("screen-redbox"));
-
-    document.getElementById("btnOpBack").addEventListener("click", () => navigateTo("screen-home"));
-    document.getElementById("btnOpBarcodeScan").addEventListener("click", () => {
-      const pool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable")
-        : state.catalog;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      const row = state.opRows.find((r) => !r.code) || state.opRows[0];
-      row.code = pick.code;
-      row.qty = Math.max(row.qty, 1);
-      renderOpScreen();
-      showToast(`已掃描 ${pick.code} (${pick.name})`);
-    });
-
-    document.getElementById("btnAddRow").addEventListener("click", () => {
-      state.opRows.push({ uid: state.nextUid++, code: "", qty: 1 });
-      renderOpScreen();
-    });
-
-    document.getElementById("opRowsContainer").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const row = state.opRows[idx];
-      if (!row) return;
-      if (btn.dataset.action === "inc") row.qty += 1;
-      if (btn.dataset.action === "dec") row.qty = Math.max(0, row.qty - 1);
-      if (btn.dataset.action === "clear") { row.code = ""; row.qty = 1; }
-      renderOpScreen();
-    });
-
-    document.getElementById("opRowsContainer").addEventListener("change", (e) => {
-      const sel = e.target.closest('select[data-action="select"]');
-      if (!sel) return;
-      state.opRows[Number(sel.dataset.idx)].code = sel.value;
-      renderOpScreen();
-    });
-
-    document.getElementById("btnGoConfirmFromOp").addEventListener("click", () => navigateTo("screen-confirm"));
-    document.getElementById("btnConfirmBack").addEventListener("click", () => navigateTo("screen-op"));
-
-    document.getElementById("btnConfirmSubmit").addEventListener("click", async () => {
-      const items = getActiveOpItems();
-      if (!state.empId) { showToast("請先輸入員工編號"); return; }
-      if (!items.length) { showToast("請至少選擇一項物品與數量"); return; }
-
-      const btn = document.getElementById("btnConfirmSubmit");
-      btn.disabled = true;
-      btn.textContent = "送出中...";
-
-      const dt = getDateTimeParts();
-      const act = getEffectiveActionName();
 
       try {
-        for (const it of items) {
-          const target = state.catalog.find((c) => c.code === it.code);
-          if (target) {
-            if (act === "Takeout" || act === "Bedside") target.shelfQty = Math.max(0, target.shelfQty - it.qty);
-            if (act === "Return" || act === "Request") target.shelfQty += it.qty;
-          }
-          if (act === "Bedside") {
-            state.bedsideActiveItems.push({
-              id: "BS-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-              code: it.code,
-              name: it.name,
-              qty: it.qty,
-              bedNo: state.bedNo
-            });
-          } else if (act === "Takeout" && target && target.type === "Reusable") {
-            const existFind = state.findItems.find((f) => f.code === it.code);
-            if (existFind) existFind.qty += it.qty;
-            else state.findItems.push({ id: "RB-" + Date.now(), code: it.code, name: it.name, qty: it.qty });
-          }
-
-          const rec = {
-            action: act,
-            recordDate: dt.recordDate,
-            recordTime: dt.recordTime,
-            staffId: state.empId,
-            department: DEPTS[state.deptIndex],
-            itemCode: it.code,
-            quantity: it.qty,
-            bedNo: state.bedNo
-          };
-          await postToGoogleForm(act, rec);
-          state.records.unshift(rec);
-        }
-
-        state.bedNo = "";
-        state.opRows = [
-          { uid: state.nextUid++, code: "", qty: 1 },
-          { uid: state.nextUid++, code: "", qty: 1 }
-        ];
-        saveState();
-        showToast(`已送出 ${items.length} 筆 ${act} 紀錄`);
-        navigateTo("screen-home");
+        const res = await fetch(`${TODAY_LOG_CSV_URL}?_t=${now}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const rows = parseSimpleCsv(text);
+        saveCachedRemoteLogs(rows, now);
+        state.lastRemoteFetchAt = now;
+        return { rows, fromCache: false, reason: `已同步於 ${getTimeStr()}` };
       } catch (err) {
-        showToast("送出時發生錯誤");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "確認送出";
+        return { rows: cached.rows, fromCache: true, reason: `同步失敗，沿用快取（${err.message}）` };
       }
-    });
+    }
 
-    // Redbox events
-    document.getElementById("btnRedboxBack").addEventListener("click", () => navigateTo("screen-home"));
-    document.getElementById("btnRedboxReload").addEventListener("click", () => {
-      renderRedBoxScreen();
-      showToast("已重新整理清單");
-    });
+    function getMergedItemLogs(code, remoteRows) {
+      const localRows = getAllLocalLogs();
+      const combined = [...localRows, ...(remoteRows || [])];
+      const map = new Map();
 
-    document.getElementById("screen-redbox").addEventListener("click", (e) => {
-      const logBtn = e.target.closest("[data-view-log-code]");
-      if (logBtn) {
-        e.stopPropagation();
-        openItemTodayLogs(logBtn.dataset.viewLogCode);
+      combined.forEach((row) => {
+        const rowWard = String(row.ward || "").replace(/^ward\s*/i, "").trim();
+        if (row.code === code && (!rowWard || rowWard === state.ward)) {
+          const key = row.id || `${row.time}|${row.action}|${row.qty}|${row.staff}`;
+          if (!map.has(key)) map.set(key, row);
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
+    }
+
+    // =========================================================================
+    // 4. 畫面渲染：首頁 4 大按鈕 + 操作頁 + 封箱／核對頁「查記錄」
+    // =========================================================================
+    function init() {
+      const sel = document.getElementById("wardSelect");
+      sel.innerHTML = WARDS.map((w) => `<option value="${w}" ${w === state.ward ? "selected" : ""}>Ward ${w}</option>`).join("");
+      sel.addEventListener("change", (e) => {
+        state.ward = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.ward, state.ward);
+        render();
+      });
+
+      loadCatalogWithCache(false);
+      render();
+    }
+
+    function goHome() {
+      state.mode = "home";
+      state.quantities = {};
+      state.search = "";
+      render();
+    }
+
+    function enterMode(mode) {
+      state.mode = mode;
+      state.quantities = {};
+      state.search = "";
+      render();
+    }
+
+    function changeQty(code, delta) {
+      const next = Math.max(0, (state.quantities[code] || 0) + delta);
+      state.quantities[code] = next;
+      render();
+    }
+
+    function submitAction() {
+      const staffInput = document.getElementById("staffIdInput");
+      const staff = (staffInput ? staffInput.value : "").trim() || "未填寫";
+      const entries = Object.entries(state.quantities).filter(([, q]) => q > 0);
+      if (!entries.length) {
+        alert("請先選擇至少一項物品的數量。");
         return;
       }
 
-      const moveAllBtn = e.target.closest("[data-move-all-source]");
-      if (moveAllBtn) {
-        e.stopPropagation();
-        handleMoveToRedBox(moveAllBtn.dataset.moveAllSource, moveAllBtn.dataset.id, true);
+      const modeLabelMap = {
+        take: "拿取物品",
+        return: "歸還物品",
+        request: "申請消耗品",
+        redbox: "放置紅箱",
+        shiftcheck: "Shiftcheck 封箱核對"
+      };
+      const actionLabel = modeLabelMap[state.mode] || state.mode;
+      const nowTime = getTimeStr();
+      const today = getTodayStr();
+
+      entries.forEach(([code, qty]) => {
+        appendLocalLog({
+          id: `local-${today}-${nowTime}-${code}-${staff}-${Math.random().toString(36).slice(2, 6)}`,
+          date: today,
+          time: nowTime,
+          ward: state.ward,
+          code,
+          action: actionLabel,
+          qty,
+          staff,
+          source: "本機送出"
+        });
+      });
+
+      alert(`已記錄「${actionLabel}」共 ${entries.length} 項（Ward ${state.ward}，${nowTime}）。`);
+      goHome();
+    }
+
+    async function openItemLogsModal(code) {
+      state.activeLookupCode = code;
+      const item = (state.catalog || []).find((x) => x.code === code);
+      document.getElementById("modalTitle").textContent = `${code} ${item ? item.name : ""}｜今日記錄`;
+      document.getElementById("logModal").classList.add("open");
+
+      // 第一步：立刻用現有本機 + 快取資料渲染，0 秒出畫面不卡住
+      const cachedRemote = getCachedRemoteLogs().rows;
+      renderTimelineList(getMergedItemLogs(code, cachedRemote), "正在背景同步最新記錄...");
+
+      // 第二步：非阻塞同步最新遠端記錄（含防連點冷卻）
+      await refreshCurrentItemLogs(false);
+    }
+
+    async function refreshCurrentItemLogs(force) {
+      const code = state.activeLookupCode;
+      if (!code) return;
+      const btn = document.getElementById("modalRefreshBtn");
+      btn.disabled = true;
+      const res = await fetchRemoteLogsIfNeeded(force);
+      btn.disabled = false;
+      renderTimelineList(getMergedItemLogs(code, res.rows), res.reason);
+    }
+
+    function renderTimelineList(logs, noteText) {
+      const body = document.getElementById("modalBody");
+      const noteEl = document.getElementById("modalSyncNote");
+      noteEl.textContent = noteText || "";
+
+      if (!logs.length) {
+        body.innerHTML = `<div style="color:#475569;padding:12px 0;">今日（${getTodayStr()}）Ward ${state.ward} 尚無此物品記錄。</div>`;
         return;
       }
 
-      const returnAllBtn = e.target.closest("[data-rb-return-all]");
-      if (returnAllBtn) {
-        e.stopPropagation();
-        handleReturnFromRedBox(returnAllBtn.dataset.rbReturnAll, true);
+      body.innerHTML = logs.map((r) => `
+        <div class="timeline-item">
+          <div class="timeline-time">${r.time || "--:--:--"} ・ ${r.action || "記錄"} ・ 數量：${r.qty}</div>
+          <div class="timeline-detail">員工／經手人：<strong>${r.staff || "未填"}</strong>（${r.source || "記錄"}）</div>
+        </div>
+      `).join("");
+    }
+
+    function closeLogModal() {
+      document.getElementById("logModal").classList.remove("open");
+      state.activeLookupCode = null;
+    }
+
+    function render() {
+      const view = document.getElementById("appView");
+      const titleEl = document.getElementById("headerTitle");
+      const subEl = document.getElementById("headerSub");
+      const homeBtn = document.getElementById("homeBtn");
+
+      if (state.mode === "home") {
+        titleEl.textContent = "CSSD Easy Checkout";
+        subEl.textContent = `目前病房：Ward ${state.ward}｜防呆單一模式`;
+        homeBtn.style.display = "none";
+
+        view.innerHTML = `
+          <div class="menu-grid">
+            <button class="big-btn" onclick="enterMode('take')">
+              <span class="icon">📦</span>
+              <span class="label">拿取物品</span>
+              <span class="hint">Ward ${state.ward} 日常取用</span>
+            </button>
+            <button class="big-btn" onclick="enterMode('return')">
+              <span class="icon">↩️</span>
+              <span class="label">歸還物品</span>
+              <span class="hint">可重複使用物品回倉</span>
+            </button>
+            <button class="big-btn" onclick="enterMode('request')">
+              <span class="icon">📝</span>
+              <span class="label">申請消耗品</span>
+              <span class="hint">消耗品補充申請</span>
+            </button>
+            <button class="big-btn redbox" onclick="enterMode('redbox')">
+              <span class="icon">🟥</span>
+              <span class="label">放置紅箱</span>
+              <span class="hint">污染／待處理紅箱登錄</span>
+            </button>
+          </div>
+          <div style="margin-top:16px;text-align:center;">
+            <button class="btn btn-secondary" style="width:100%;padding:13px;" onclick="enterMode('shiftcheck')">
+              🔍 封箱／Shiftcheck 核對（可點「查記錄」看今日時間線）
+            </button>
+          </div>
+        `;
         return;
       }
 
-      const returnChip = e.target.closest("[data-rb-return-id]");
-      if (returnChip) {
-        handleReturnFromRedBox(returnChip.dataset.rbReturnId, false);
-        return;
-      }
+      const modeTitles = {
+        take: "拿取物品",
+        return: "歸還物品",
+        request: "申請消耗品",
+        redbox: "放置紅箱",
+        shiftcheck: "封箱／Shiftcheck 核對"
+      };
 
-      const moveChip = e.target.closest("[data-move-source]");
-      if (moveChip) {
-        handleMoveToRedBox(moveChip.dataset.moveSource, moveChip.dataset.id, false);
-      }
-    });
+      titleEl.textContent = modeTitles[state.mode] || "操作頁";
+      subEl.textContent = `Ward ${state.ward}｜已鎖定此模式，按「回主頁」才可切換`;
+      homeBtn.style.display = "inline-block";
 
-    document.getElementById("btnCloseLogModal").addEventListener("click", () => {
-      document.getElementById("itemLogModal").classList.remove("open");
-    });
+      const qLower = state.search.trim().toLowerCase();
+      const filtered = (state.catalog || []).filter((it) => {
+        if (!qLower) return true;
+        return it.code.toLowerCase().includes(qLower) || it.name.toLowerCase().includes(qLower);
+      });
 
-    document.getElementById("itemLogModal").addEventListener("click", (e) => {
-      if (e.target.id === "itemLogModal") {
-        document.getElementById("itemLogModal").classList.remove("open");
-      }
-    });
+      const showLookup = state.mode === "shiftcheck" || state.mode === "take" || state.mode === "return";
 
-    document.getElementById("btnUndoSeal").addEventListener("click", () => {
-      if (!state.previousSealSnapshot) {
-        showToast("沒有可撤銷的封箱紀錄");
-        return;
-      }
-      state.redboxItems = state.previousSealSnapshot.redboxItems;
-      state.findItems = state.previousSealSnapshot.findItems;
-      state.bedsideActiveItems = state.previousSealSnapshot.bedsideActiveItems;
-      state.lastSealRecord = state.previousSealSnapshot.lastSealRecord;
-      state.previousSealSnapshot = null;
-      renderRedBoxScreen();
-      showToast("已撤銷封箱");
-    });
+      const listHtml = filtered.map((it) => {
+        const baseQty = getWardBaselineQty(it.code);
+        const curQty = state.quantities[it.code] || 0;
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-code-row">
+                <span class="item-code">${it.code}</span>
+                ${it.reusable ? `<span class="badge">Reusable</span>` : `<span class="badge" style="background:#e2e8f0;color:#334155;">消耗品</span>`}
+                ${it.bedside ? `<span class="badge bedside">Bedside</span>` : ""}
+              </div>
+              <div class="item-name">${it.name}</div>
+              <div class="item-meta">Ward ${state.ward} Baseline：${baseQty}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+              <div class="qty-box">
+                <button class="qty-btn" onclick="changeQty('${it.code}', -1)">−</button>
+                <span class="qty-val">${curQty}</span>
+                <button class="qty-btn" onclick="changeQty('${it.code}', 1)">+</button>
+              </div>
+              ${showLookup ? `<button class="btn-lookup" onclick="openItemLogsModal('${it.code}')">查記錄</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
 
-    document.getElementById("btnSubmitShiftcheck").addEventListener("click", () => submitRedBoxAction("Shiftcheck"));
-    document.getElementById("btnSubmitReclaim").addEventListener("click", () => submitRedBoxAction("Reclaim"));
+      view.innerHTML = `
+        <div class="toolbar">
+          <input type="text" placeholder="搜尋編號或品名（例如 P58B）..." value="${state.search}" oninput="state.search = this.value; render();" />
+        </div>
+        ${listHtml || `<div style="text-align:center;color:#475569;padding:24px;">找不到符合的物品</div>`}
+        <div class="submit-bar">
+          <input type="text" id="staffIdInput" placeholder="員工編號 / 姓名" />
+          <button class="btn" style="flex:1;" onclick="submitAction()">確認送出</button>
+        </div>
+      `;
+    }
 
-    renderHomeScreen();
+    init();
   </script>
 </body>
 </html>
