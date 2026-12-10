@@ -3080,29 +3080,93 @@
         return;
       }
 
-      const rowsHtml = cycleRecs.map((r) => {
+      // 將同週期內的 Takeout / Bedside 記錄與後續對應數量的 Shiftcheck 綁定顯示，避免逐條人工對數
+      const displayCards = [];
+      const pendingTakeCards = [];
+
+      cycleRecs.forEach((r) => {
         const timeStr = r.recordTime || "--:--:--";
         const staffStr = r.staffId || "-";
         const qtyNum = Number(r.quantity) || 0;
-        const bedSuffix = r.bedNo ? `（床號：${r.bedNo}）` : "";
-        let verbLabel = r.action;
-        if (r.action === "Takeout" || r.action === "Bedside") verbLabel = r.action === "Bedside" ? "拿了（Bedside）" : "拿了";
-        else if (r.action === "Return") verbLabel = "歸還了";
-        else if (r.action === "Shiftcheck") verbLabel = "Shift check 核對";
-        else if (r.action === "Request") verbLabel = "申請了";
-        else if (r.action === "Cancel Reclaim") verbLabel = "取消 Reclaim";
+        const bedClean = (r.bedNo || "").trim();
+        const bedInline = bedClean ? `（床號：${bedClean}）` : "";
 
-        const isShiftBadge = r.action === "Shiftcheck" ? `<span class="item-log-badge-shift">Shift check</span>` : "";
-        return `
-          <div class="log-entry-card">
-            <div><strong>${timeStr}</strong> 誰 (<strong>${staffStr}</strong>) ${verbLabel} (<strong>${r.itemCode}</strong>) * 幾多件 (<strong>${qtyNum}件</strong>)${bedSuffix}${isShiftBadge}</div>
-            <div style="font-size:11px;color:#64748b;margin-top:2px;">日期：${r.recordDate || getTodayStr()} · 動作：${r.action}</div>
-          </div>
-        `;
-      }).join("");
+        if (r.action === "Takeout" || r.action === "Bedside") {
+          const verbLabel = r.action === "Bedside" ? "拿了（Bedside）" : "拿了";
+          const entry = {
+            kind: "take",
+            remainingShiftCapacity: qtyNum,
+            shifts: [],
+            dateStr: r.recordDate || getTodayStr(),
+            html: () => {
+              const shiftSubHtml = entry.shifts.length
+                ? entry.shifts.map((s) =>
+                    `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:12px;color:#334155;">
+                      <span class="item-log-badge-shift" style="margin-left:0;">Shift check</span>
+                      <strong>${s.timeStr}</strong> · 員工 <strong>${s.staffStr}</strong> 已核對 <strong>${s.qty}件</strong>${s.bedText ? `（${s.bedText}）` : ""}
+                    </div>`
+                  ).join("")
+                : "";
+              return `
+                <div class="log-entry-card">
+                  <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}</div>
+                  <div style="font-size:11px;color:#64748b;margin-top:2px;">${entry.dateStr}</div>
+                  ${shiftSubHtml}
+                </div>
+              `;
+            }
+          };
+          displayCards.push(entry);
+          pendingTakeCards.push(entry);
+        } else if (r.action === "Shiftcheck") {
+          let rem = Math.max(1, qtyNum);
+          while (rem > 0 && pendingTakeCards.length > 0) {
+            const target = pendingTakeCards[0];
+            const takeSlice = Math.min(rem, target.remainingShiftCapacity);
+            target.shifts.push({
+              timeStr,
+              staffStr,
+              qty: takeSlice,
+              bedText: bedClean ? `床號：${bedClean}` : ""
+            });
+            target.remainingShiftCapacity -= takeSlice;
+            rem -= takeSlice;
+            if (target.remainingShiftCapacity <= 0) {
+              pendingTakeCards.shift();
+            }
+          }
+          if (rem > 0) {
+            displayCards.push({
+              kind: "standalone-shift",
+              html: () => `
+                <div class="log-entry-card">
+                  <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> 核對了 <strong>${r.itemCode}</strong> × <strong>${rem}件</strong>${bedInline} <span class="item-log-badge-shift">Shift check</span></div>
+                  <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.recordDate || getTodayStr()} · Shift check</div>
+                </div>
+              `
+            });
+          }
+        } else {
+          let verbLabel = r.action;
+          if (r.action === "Return") verbLabel = "歸還了";
+          else if (r.action === "Request") verbLabel = "申請了";
+          else if (r.action === "Cancel Reclaim") verbLabel = "取消 Reclaim";
+          displayCards.push({
+            kind: "other",
+            html: () => `
+              <div class="log-entry-card">
+                <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.recordDate || getTodayStr()}</div>
+              </div>
+            `
+          });
+        }
+      });
+
+      const rowsHtml = displayCards.map((c) => c.html()).join("");
 
       document.getElementById("itemLogModalBody").innerHTML =
-        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${lastReclaimIdx >= 0 ? `上次 Reclaim（${wardRecs[lastReclaimIdx].recordDate} ${wardRecs[lastReclaimIdx].recordTime}）之後` : "最早記錄至今"} · 共 ${cycleRecs.length} 筆</div>` + rowsHtml;
+        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${lastReclaimIdx >= 0 ? `上次 Reclaim（${wardRecs[lastReclaimIdx].recordDate} ${wardRecs[lastReclaimIdx].recordTime}）之後` : "最早記錄至今"} · 共 ${displayCards.length} 條顯示（原 ${cycleRecs.length} 筆記錄）</div>` + rowsHtml;
       document.getElementById("itemLogModal").classList.add("open");
     }
 
