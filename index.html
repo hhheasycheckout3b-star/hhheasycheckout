@@ -1251,12 +1251,8 @@
         } else {
           if (ch === '"') { inQuotes = true; }
           else if (ch === ",") { row.push(cell.trim()); cell = ""; }
-          else if (ch === "
-" || ch === "
-") {
-            if (ch === "
-" && next === "
-") i++;
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
             row.push(cell.trim());
             if (row.some((c) => c !== "")) rows.push(row);
             row = []; cell = "";
