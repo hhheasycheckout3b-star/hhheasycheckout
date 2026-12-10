@@ -44,7 +44,7 @@
 
     .device-shell {
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
       background: #ffffff;
       border: var(--border-thick);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
@@ -57,7 +57,7 @@
     .screen { display: none; flex-direction: column; width: 100%; }
     .screen.active { display: flex; }
 
-    /* 1. Home Screen - 極簡 4 按鈕 */
+    /* 1. Home Screen */
     .home-top-bar {
       background: var(--header-purple);
       border-bottom: var(--border-thick);
@@ -76,6 +76,8 @@
       font-size: 18px;
       text-align: center;
       padding: 8px 6px;
+      cursor: pointer;
+      user-select: none;
     }
 
     .icon-square-btn {
@@ -87,7 +89,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       flex-shrink: 0;
       color: #111;
@@ -136,6 +138,16 @@
       font-weight: 900;
       text-align: center;
       cursor: pointer;
+    }
+
+    .workday-banner {
+      background: #fef9c3;
+      border-bottom: var(--border-thin);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      color: #713f12;
     }
 
     .home-4btn-wrap {
@@ -227,7 +239,7 @@
       letter-spacing: 2px;
     }
 
-    /* 2. 操作畫面（無模式切換，防誤按） */
+    /* 2. 操作畫面 */
     .op-header {
       background: var(--takeout-green);
       border-bottom: var(--border-thick);
@@ -294,7 +306,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
     }
 
@@ -305,13 +317,34 @@
       background: #dcdcdc;
       border: var(--border-thin);
       padding: 4px 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.25;
+      line-height: 1.3;
+    }
+
+    .bedno-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      border: 1px solid #0284c7;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    .bedno-inline-row input {
+      width: 90px;
+      padding: 2px 6px;
+      border: 1px solid #0369a1;
+      border-radius: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
     }
 
     .qty-stepper-row {
@@ -351,7 +384,7 @@
 
     .op-foot-btn + .op-foot-btn { border-left: var(--border-thin); }
 
-    /* 3. 封箱頁面（Shiftcheck / Reclaim + 點按查今天記錄） */
+    /* 3. 封箱頁面 */
     .redbox-top {
       background: var(--redbox-red);
       border-bottom: var(--border-thick);
@@ -380,13 +413,13 @@
       gap: 6px;
     }
 
-    .last-seal-text { font-size: 13.5px; font-weight: 700; color: #111; }
+    .last-seal-text { font-size: 13px; font-weight: 700; color: #111; }
 
     .undo-seal-btn {
       background: #cccccc;
       border: var(--border-thin);
       padding: 4px 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       line-height: 1.1;
       text-align: center;
@@ -394,12 +427,35 @@
       color: #111;
     }
 
+    .photo-capture-bar {
+      background: #fef3c7;
+      border-bottom: var(--border-thick);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .photo-btn {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1.5px solid #111;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
     .section-banner-red {
       background: var(--redbox-header);
       border-bottom: var(--border-thick);
-      padding: 6px;
+      padding: 5px;
       text-align: center;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 2px;
     }
@@ -407,8 +463,8 @@
     .redbox-items-zone {
       background: var(--redbox-list-bg);
       border-bottom: var(--border-thick);
-      min-height: 135px;
-      max-height: 165px;
+      min-height: 120px;
+      max-height: 155px;
       overflow-y: auto;
       padding: 7px;
       display: flex;
@@ -419,9 +475,9 @@
     .section-banner-yellow {
       background: var(--unplaced-header);
       border-bottom: var(--border-thick);
-      padding: 6px;
+      padding: 5px;
       text-align: center;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 2px;
     }
@@ -430,7 +486,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       border-bottom: var(--border-thick);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
       text-align: center;
     }
@@ -450,8 +506,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       border-bottom: var(--border-thick);
-      min-height: 175px;
-      max-height: 215px;
+      min-height: 165px;
+      max-height: 200px;
       overflow-y: auto;
     }
 
@@ -483,8 +539,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .rb-chip:hover { background: #f8fafc; }
 
     .chip-top-line {
       display: flex;
@@ -542,8 +596,6 @@
       cursor: pointer;
     }
 
-    .bedside-active-chip:hover { background: #e0f2fe; }
-
     .bedside-tag { font-size: 11px; color: #0369a1; font-weight: 900; }
 
     .redbox-seal-footer {
@@ -589,7 +641,7 @@
       background: var(--confirm-info-bg);
       border-bottom: var(--border-thin);
       padding: 7px 8px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       color: #005b5b;
     }
@@ -598,7 +650,7 @@
       background: var(--confirm-total-bg);
       border-bottom: var(--border-thick);
       padding: 8px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
     }
 
@@ -651,16 +703,224 @@
       cursor: pointer;
     }
 
-    /* 5. 今日項目追蹤記錄彈窗（Shiftcheck / Reclaim 頁直接開啟） */
+    /* 5. Admin Page */
+    .admin-header {
+      background: #0f172a;
+      color: #ffffff;
+      border-bottom: var(--border-thick);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-title {
+      font-size: 18px;
+      font-weight: 900;
+      flex: 1;
+      text-align: center;
+    }
+
+    .admin-alert-stack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-alert-box {
+      background: #fef2f2;
+      border-bottom: 1.5px solid #dc2626;
+      color: #991b1b;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .admin-alert-box.warn {
+      background: #fffbeb;
+      border-bottom: 1.5px solid #d97706;
+      color: #92400e;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: var(--border-thick);
+      background: #e2e8f0;
+    }
+
+    .admin-tab-btn {
+      padding: 9px 6px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .admin-tab-btn.active {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .admin-tab-btn + .admin-tab-btn {
+      border-left: var(--border-thin);
+    }
+
+    .admin-filter-bar {
+      background: #f8fafc;
+      border-bottom: var(--border-thin);
+      padding: 7px 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .admin-select {
+      padding: 4px 6px;
+      border: 1.5px solid #111;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .admin-scroll-body {
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    .admin-section-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 4px 6px;
+      border-left: 4px solid #0f172a;
+      background: #e2e8f0;
+    }
+
+    .admin-card {
+      background: #ffffff;
+      border: 1.5px solid #1e293b;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .admin-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    .admin-fulfill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .admin-num-input {
+      width: 64px;
+      padding: 3px 5px;
+      border: 1.5px solid #111;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #16a34a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .badge-short {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #dc2626;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .badge-over {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #ca8a04;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .admin-footer-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      border-top: var(--border-thick);
+    }
+
+    .admin-btn-secondary {
+      padding: 11px 8px;
+      background: #e2e8f0;
+      color: #111;
+      border: none;
+      border-right: var(--border-thin);
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .admin-btn-save {
+      padding: 11px 8px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 彈窗（今日記錄 & 紅箱相片查閱） */
     .log-modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.7);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 14px;
-      z-index: 50;
+      z-index: 60;
     }
 
     .log-modal-backdrop.open { display: flex; }
@@ -672,7 +932,7 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
-      max-height: 82%;
+      max-height: 84%;
     }
 
     .log-modal-header {
@@ -683,26 +943,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       border-bottom: var(--border-thick);
-    }
-
-    .log-modal-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .log-modal-sync-btn {
-      background: #bae6fd;
-      color: #0c4a6e;
-      border: 1.5px solid #111;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 2px 7px;
-      cursor: pointer;
     }
 
     .log-modal-close {
@@ -715,20 +958,11 @@
       cursor: pointer;
     }
 
-    .log-modal-status {
-      background: #e2e8f0;
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #334155;
-      border-bottom: 1px solid #cbd5e1;
-    }
-
     .log-modal-body {
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       overflow-y: auto;
       background: #f8fafc;
     }
@@ -737,7 +971,7 @@
       background: #ffffff;
       border: 1.5px solid #334155;
       padding: 8px 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       line-height: 1.45;
       color: #0f172a;
@@ -749,9 +983,17 @@
       border: 1px solid #854d0e;
       padding: 1px 6px;
       font-family: Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
       margin-right: 4px;
+    }
+
+    .photo-preview-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      border: 1.5px solid #111;
+      background: #000;
     }
 
     .toast-banner {
@@ -777,11 +1019,11 @@
 </head>
 <body>
   <div class="device-shell">
-    <!-- 1. 主選單（只留 4 個清晰按鈕，主標題 4–6 字） -->
+    <!-- 1. 主選單（頂部標題連點 5 下進入 Admin Page） -->
     <section class="screen active" id="screen-home">
       <div class="home-top-bar">
-        <div class="home-title-pill">CSSD Easy Checkout X</div>
-        <button class="icon-square-btn" id="btnHomeReload" title="重新載入基準與品項">↻</button>
+        <div class="home-title-pill" id="homeAdminTrigger" title="連續點擊 5 下進入 Admin Page">CSSD Easy Checkout X</div>
+        <button class="icon-square-btn" id="btnHomeReload" title="重新載入基準、品項與假期">↻</button>
       </div>
 
       <div class="emp-bar">
@@ -790,12 +1032,13 @@
         <button class="emp-scan-btn" id="btnScanEmp">掃描</button>
       </div>
 
-      <div class="dept-bar" id="deptBar" title="點擊切換病房／部門（轉 Ward 時讀存快取）">
+      <div class="dept-bar" id="deptBar" title="點擊切換病房／部門">
         所屬病房/部門: <span id="deptName">Ward 3B</span>
       </div>
 
+      <div class="workday-banner" id="workdayBanner">工作天狀態載入中...</div>
+
       <div class="home-4btn-wrap">
-        <!-- 1 & 2：拿取物品 / 歸還物品 -->
         <div class="reusable-row-2">
           <button class="half-action-btn btn-takeout" id="btnGoTakeout">
             <span class="badge-circle-sm">
@@ -819,10 +1062,8 @@
           </button>
         </div>
 
-        <!-- 3：申請消耗品 -->
         <button class="consumable-banner-btn" id="btnGoRequest">申請消耗品</button>
 
-        <!-- 4：放置紅箱 -->
         <button class="settle-redbox-btn" id="btnGoRedBox">
           <span class="badge-circle-lg">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
@@ -835,7 +1076,7 @@
       </div>
     </section>
 
-    <!-- 2. 操作畫面（無模式切換，防誤按） -->
+    <!-- 2. 操作畫面 -->
     <section class="screen" id="screen-op">
       <div class="op-header" id="opHeader">
         <button class="icon-square-btn" id="btnOpBack" title="返回主選單">←</button>
@@ -852,7 +1093,7 @@
       </div>
     </section>
 
-    <!-- 3. 封箱頁面（Shiftcheck / Reclaim，可直接一按查該項今天記錄） -->
+    <!-- 3. 封箱頁面 -->
     <section class="screen" id="screen-redbox">
       <div class="redbox-top">
         <button class="icon-square-btn" id="btnRedboxBack" title="返回主選單">←</button>
@@ -863,6 +1104,15 @@
       <div class="last-seal-bar">
         <div class="last-seal-text" id="lastSealLabel">上一次封箱:</div>
         <button class="undo-seal-btn" id="btnUndoSeal">撤銷封<br/>箱</button>
+      </div>
+
+      <div class="photo-capture-bar">
+        <span id="redboxPhotoStatus">📷 紅箱照片：尚未拍攝</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="photo-btn" id="btnCaptureRedboxPhoto">拍紅箱相片</button>
+          <button type="button" class="mini-log-btn" id="btnPreviewCurrentPhoto" style="display:none;">看相片</button>
+        </div>
+        <input type="file" id="redboxPhotoInput" accept="image/*" capture="environment" style="display:none;" />
       </div>
 
       <div class="section-banner-red">紅箱物品</div>
@@ -897,17 +1147,47 @@
       </div>
     </section>
 
-    <!-- 今日項目追蹤記錄彈窗（Shiftcheck / Reclaim 頁直接開啟） -->
+    <!-- 5. Admin Page -->
+    <section class="screen" id="screen-admin">
+      <div class="admin-header">
+        <button class="icon-square-btn" id="btnAdminBack" title="返回主選單">←</button>
+        <div class="admin-title">CSSD Admin 結算與核對</div>
+        <button class="icon-square-btn" id="btnAdminRecalc" title="重新計算">↻</button>
+      </div>
+
+      <div class="admin-alert-stack" id="adminAlertStack"></div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" id="tabBtnWardSupply">Ward 狀態 & 補貨</button>
+        <button type="button" class="admin-tab-btn" id="tabBtnTkohCheck">TKOH Request & 核對</button>
+      </div>
+
+      <div class="admin-filter-bar" id="adminFilterBar">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>Ward:</span>
+          <select class="admin-select" id="adminWardSelect"></select>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="mini-log-btn" id="btnViewRedboxPhotos" style="padding:4px 7px;font-size:11.5px;">查紅箱相片</button>
+          <button type="button" class="mini-log-btn" id="btnSeedDemoData" style="padding:4px 7px;font-size:11.5px;">填入測試數據</button>
+        </div>
+      </div>
+
+      <div class="admin-scroll-body" id="adminBodyContainer"></div>
+
+      <div class="admin-footer-bar">
+        <button class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
+        <button class="admin-btn-save" id="btnSaveAdminForms">送出儲存 (Google Form)</button>
+      </div>
+    </section>
+
+    <!-- 通用彈窗（今日記錄 / 紅箱相片 / 昨日 Ward Request） -->
     <div class="log-modal-backdrop" id="itemLogModal">
       <div class="log-modal-box">
         <div class="log-modal-header">
-          <span id="itemLogModalTitle">今日記錄</span>
-          <div class="log-modal-header-actions">
-            <button type="button" class="log-modal-sync-btn" id="btnSyncItemLogs">同步</button>
-            <button type="button" class="log-modal-close" id="btnCloseLogModal">關閉 ✕</button>
-          </div>
+          <span id="itemLogModalTitle">明細檢視</span>
+          <button type="button" class="log-modal-close" id="btnCloseLogModal">關閉 ✕</button>
         </div>
-        <div class="log-modal-status" id="itemLogModalStatus">本機今日記錄</div>
         <div class="log-modal-body" id="itemLogModalBody"></div>
       </div>
     </div>
@@ -916,117 +1196,217 @@
   <div class="toast-banner" id="toastBanner"></div>
 
   <script>
-    // =========================================================================
-    // 1. 遠端 CSV 發佈連結（Item Details 與 Baseline）與 Google Forms 設定
-    // =========================================================================
+    // 1. 讀取主檔與 Holiday CSV 網址（請把 holidayCsv 換成你 Sheet 內 Holiday 分頁發佈的 CSV 連結）
     const SHEET_URLS = {
       itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
-      baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv"
+      baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
+      holidayCsv: ""
     };
 
-    const LOG_SYNC_COOLDOWN_MS = 20000;
-
+    // 2. 請把 GAS buildAllCssdForms() 印出來的 JSON 貼到這裡覆蓋，即可純用 Google Form 寫入
     const FORMS_CONFIG = {
       "Takeout": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScQpZq3GehdId5vVwXAohOLHEzQZvYfRrJpVda-sT_Srg89GQ/formResponse",
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_TAKEOUT_ID/formResponse",
         entries: {
-          recordDate: "entry.1272309720",
-          recordTime: "entry.2021730855",
-          staffId: "entry.344088422",
-          department: "entry.1848912465",
-          itemCode: "entry.95004128",
-          quantity: "entry.535387372"
-        }
-      },
-      "Request": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScSamaQSqJcQHVZudZPHk5aOscngiUT-fzQbzFzuhF5wUAHjg/formResponse",
-        entries: {
-          recordDate: "entry.1050271626",
-          recordTime: "entry.747630500",
-          staffId: "entry.1773599526",
-          department: "entry.119007341",
-          itemCode: "entry.1278879700",
-          quantity: "entry.502932420"
-        }
-      },
-      "Shiftcheck": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv_hw5EWNqrpEug4wupietad1hYzH5rzKbhVHbhSiTV2QHGg/formResponse",
-        entries: {
-          recordDate: "entry.1546855123",
-          recordTime: "entry.925714540",
-          staffId: "entry.1871417921",
-          department: "entry.1808084990",
-          itemCode: "entry.1556176793",
-          quantity: "entry.568688767",
-          redboxQty: "entry.423548555",
-          bedsideQty: "entry.1664378372",
-          remark: "entry.1620345070"
-        }
-      },
-      "Bedside": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdn7Yszfhvi_eZ0aYtW38N2qeTcVv_0ZqhFndJrQgEB3gAUkA/formResponse",
-        entries: {
-          recordDate: "entry.216399128",
-          recordTime: "entry.268399999",
-          staffId: "entry.1729286970",
-          department: "entry.970467775",
-          itemCode: "entry.1212248476",
-          quantity: "entry.425261257",
-          bedNo: "entry.482488405"
-        }
-      },
-      "Reclaim": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScq1nCStI7W4Vuvc8p3vg2Zh1hzB5ubVxFj77XZQelfUlt8uA/formResponse",
-        entries: {
-          recordDate: "entry.209852375",
-          recordTime: "entry.318226084",
-          staffId: "entry.1583170522",
-          department: "entry.83992578",
-          itemCode: "entry.568198546",
-          quantity: "entry.716014597",
-          redboxQty: "entry.1101771031",
-          bedsideQty: "entry.1606588235",
-          remark: "entry.1866502364"
-        }
-      },
-      "Cancel Reclaim": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfLkMLipbRJalaTNzzg8v7ooibj-ELPSMoOUT_L1j0J72LJHQ/formResponse",
-        entries: {
-          recordDate: "entry.1424349180",
-          recordTime: "entry.398108944",
-          staffId: "entry.2027094869",
-          department: "entry.67004829",
-          itemCode: "entry.1902744931",
-          quantity: "entry.499407987"
+          record_date: "entry.1000001",
+          record_time: "entry.1000002",
+          staff_id: "entry.1000003",
+          department: "entry.1000004",
+          item_code: "entry.1000005",
+          quantity: "entry.1000006",
+          bed_no: "entry.1000007"
         }
       },
       "Return": {
-        formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeG3bxSR4pZ_qygJ63nKsbEjfQjwr6m0Q_qnfc0SfU5TY2gMg/formResponse",
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_RETURN_ID/formResponse",
         entries: {
-          recordDate: "entry.1904113997",
-          recordTime: "entry.936390595",
-          staffId: "entry.1888387661",
-          department: "entry.898635440",
-          itemCode: "entry.1280735662",
-          quantity: "entry.166005261"
+          record_date: "entry.2000001",
+          record_time: "entry.2000002",
+          staff_id: "entry.2000003",
+          department: "entry.2000004",
+          item_code: "entry.2000005",
+          quantity: "entry.2000006",
+          bed_no: "entry.2000007"
+        }
+      },
+      "Request": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_REQUEST_ID/formResponse",
+        entries: {
+          record_date: "entry.3000001",
+          record_time: "entry.3000002",
+          staff_id: "entry.3000003",
+          department: "entry.3000004",
+          item_code: "entry.3000005",
+          quantity: "entry.3000006"
+        }
+      },
+      "Bedside": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_BEDSIDE_ID/formResponse",
+        entries: {
+          record_date: "entry.4000001",
+          record_time: "entry.4000002",
+          staff_id: "entry.4000003",
+          department: "entry.4000004",
+          item_code: "entry.4000005",
+          quantity: "entry.4000006",
+          bed_no: "entry.4000007"
+        }
+      },
+      "Shiftcheck": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_SHIFTCHECK_ID/formResponse",
+        entries: {
+          record_date: "entry.5000001",
+          record_time: "entry.5000002",
+          staff_id: "entry.5000003",
+          department: "entry.5000004",
+          item_code: "entry.5000005",
+          quantity: "entry.5000006",
+          redbox_qty: "entry.5000007",
+          bedside_qty: "entry.5000008",
+          photo_ref: "entry.5000009",
+          remark: "entry.5000010"
+        }
+      },
+      "Reclaim": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_RECLAIM_ID/formResponse",
+        entries: {
+          record_date: "entry.6000001",
+          record_time: "entry.6000002",
+          staff_id: "entry.6000003",
+          department: "entry.6000004",
+          item_code: "entry.6000005",
+          quantity: "entry.6000006",
+          redbox_qty: "entry.6000007",
+          bedside_qty: "entry.6000008",
+          unplaced_find_qty: "entry.6000009",
+          unplaced_bedside_qty: "entry.6000010",
+          photo_ref: "entry.6000011",
+          remark: "entry.6000012"
+        }
+      },
+      "Cancel Reclaim": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_CANCEL_ID/formResponse",
+        entries: {
+          record_date: "entry.7000001",
+          record_time: "entry.7000002",
+          staff_id: "entry.7000003",
+          department: "entry.7000004",
+          item_code: "entry.7000005",
+          quantity: "entry.7000006",
+          remark: "entry.7000007"
+        }
+      },
+      "Admin_Ward_Supply": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_ADMIN_WARD_ID/formResponse",
+        entries: {
+          record_date: "entry.8000001",
+          source_date: "entry.8000002",
+          ward: "entry.8000003",
+          item_code: "entry.8000004",
+          item_name: "entry.8000005",
+          item_type: "entry.8000006",
+          baseline: "entry.8000007",
+          shelf_qty: "entry.8000008",
+          bedside_qty: "entry.8000009",
+          redbox_qty: "entry.8000010",
+          yesterday_req_qty: "entry.8000011",
+          carry_over_qty: "entry.8000012",
+          need_qty: "entry.8000013",
+          fulfilled_qty: "entry.8000014",
+          next_carry_over_qty: "entry.8000015",
+          staff_id: "entry.8000016"
+        }
+      },
+      "Admin_TKOH_Check": {
+        formUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_NEW_ADMIN_TKOH_ID/formResponse",
+        entries: {
+          check_date: "entry.9000001",
+          next_check_date: "entry.9000002",
+          dispatch_date: "entry.9000003",
+          item_code: "entry.9000004",
+          item_name: "entry.9000005",
+          is_local_hhh: "entry.9000006",
+          tkoh_request_qty: "entry.9000007",
+          carry_in_shortage_qty: "entry.9000008",
+          expected_return_qty: "entry.9000009",
+          tkoh_returned_qty: "entry.9000010",
+          diff_qty: "entry.9000011",
+          shortage_qty: "entry.9000012",
+          next_day_add_qty: "entry.9000013",
+          status: "entry.9000014",
+          staff_id: "entry.9000015"
         }
       }
     };
 
-    const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4C", "Ward 7H"];
+    // D13 與 U06 為特殊例外：Reusable 且 By Request = YES，不進病房 Request 畫面，但拿取/Bedside 就要算進向 TKOH Request
+    const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
+
+    const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4D", "Ward 7H"];
+
+    // 內建假期表（可由 Holiday CSV 覆蓋擴充）
+    const DEFAULT_HOLIDAYS = [
+      "2026-02-17", "2026-02-18", "2026-02-19", "2026-04-03", "2026-04-04",
+      "2026-04-06", "2026-04-07", "2026-05-01", "2026-05-25", "2026-06-19",
+      "2026-07-01", "2026-09-26", "2026-10-01", "2026-10-19", "2026-12-25",
+      "2026-12-26", "2027-01-01", "2027-02-06", "2027-02-08", "2027-02-09",
+      "2027-03-26", "2027-03-27", "2027-03-29", "2027-04-05", "2027-05-01",
+      "2027-05-13", "2027-06-09", "2027-07-01", "2027-09-16", "2027-10-01",
+      "2027-10-08", "2027-12-25", "2027-12-27"
+    ];
 
     const CACHE_KEYS = {
-      itemDetails: "cssd_item_details_cache_v1",
-      baselineMatrix: "cssd_baseline_matrix_cache_v1",
-      wardDept: "cssd_current_dept_v1",
-      empId: "cssd_emp_id",
-      records: "cssd_records_v9",
-      remoteLogs: "cssd_remote_today_logs_v1"
+      itemDetails: "cssd_item_details_v10",
+      baselineMatrix: "cssd_baseline_matrix_v10",
+      holidays: "cssd_holidays_v10",
+      wardDept: "cssd_current_dept_v10",
+      empId: "cssd_emp_id_v10",
+      records: "cssd_records_v10",
+      photos: "cssd_redbox_photos_v10",
+      adminState: "cssd_admin_state_v10",
+      remindedDate: "cssd_morning_reminded_date_v10"
     };
 
+    function formatDateYMD(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    }
+
     function getTodayStr() {
-      const now = new Date();
-      return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+      return formatDateYMD(new Date());
+    }
+
+    function getYesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return formatDateYMD(d);
+    }
+
+    function getTomorrowStr() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return formatDateYMD(d);
+    }
+
+    function isCssdWorkingDay(ymdStr, holidaySet) {
+      if (holidaySet.has(ymdStr)) return false;
+      const parts = ymdStr.split("-").map(Number);
+      if (parts.length === 3) {
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        // 週日亦視為非 CSSD 開工日（若 Holiday CSV 已含週六日亦會自動命中）
+        if (dt.getDay() === 0) return false;
+      }
+      return true;
+    }
+
+    function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
+      const parts = fromYmd.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      for (let i = 1; i <= 14; i++) {
+        d.setDate(d.getDate() - 1);
+        const candidate = formatDateYMD(d);
+        if (isCssdWorkingDay(candidate, holidaySet)) return candidate;
+      }
+      return getYesterdayStr();
     }
 
     function parseCsvRows(csvText) {
@@ -1038,31 +1418,20 @@
       for (let i = 0; i < csvText.length; i++) {
         const ch = csvText[i];
         const next = csvText[i + 1];
-
         if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cell += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            cell += ch;
-          }
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            row.push(cell.trim());
-            cell = "";
-          } else if (ch === "\n" || ch === "\r") {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
             if (ch === "\r" && next === "\n") i++;
             row.push(cell.trim());
             if (row.some((c) => c !== "")) rows.push(row);
             row = [];
             cell = "";
-          } else {
-            cell += ch;
-          }
+          } else { cell += ch; }
         }
       }
       if (cell.length > 0 || row.length > 0) {
@@ -1081,6 +1450,7 @@
       const idxReusable = header.findIndex((h) => h.includes("reusable"));
       const idxName = header.findIndex((h) => h.includes("全名") || h.includes("name"));
       const idxBedside = header.findIndex((h) => h.includes("bedside"));
+      const idxLocal = header.findIndex((h) => h.includes("local"));
       const idxRequest = header.findIndex((h) => h.includes("request"));
 
       const startRow = idxCode >= 0 ? 1 : 0;
@@ -1089,20 +1459,21 @@
         const r = rows[i];
         const code = (r[idxCode >= 0 ? idxCode : 0] || "").trim();
         if (!code) continue;
-        const reusableVal = String(r[idxReusable >= 0 ? idxReusable : 2] || "").trim().toUpperCase();
-        const isReusable = reusableVal === "YES" || reusableVal === "TRUE" || reusableVal === "Y";
-        const bedsideVal = String(r[idxBedside >= 0 ? idxBedside : 4] || "").trim().toUpperCase();
-        const isBedside = bedsideVal === "YES" || bedsideVal === "TRUE" || bedsideVal === "Y";
-        const reqVal = String(r[idxRequest >= 0 ? idxRequest : 6] || "").trim().toUpperCase();
-        const byRequest = reqVal === "YES" || reqVal === "TRUE" || reqVal === "Y";
+        const isYes = (val) => ["YES", "TRUE", "Y", "1"].includes(String(val || "").trim().toUpperCase());
+
+        const reusable = isYes(r[idxReusable >= 0 ? idxReusable : 2]);
+        const bedside = isYes(r[idxBedside >= 0 ? idxBedside : 4]);
+        const localHhh = isYes(r[idxLocal >= 0 ? idxLocal : 5]);
+        const byRequest = isYes(r[idxRequest >= 0 ? idxRequest : 6]);
 
         list.push({
           code,
           barcode: idxBarcode >= 0 ? (r[idxBarcode] || "") : "",
           name: (r[idxName >= 0 ? idxName : 3] || code).trim(),
-          type: isReusable ? "Reusable" : "Consumable",
-          reusable: isReusable,
-          bedside: isBedside,
+          type: reusable ? "Reusable" : "Consumable",
+          reusable,
+          bedside,
+          localHhh,
           byRequest,
           baselineQty: 0,
           shelfQty: 0
@@ -1151,21 +1522,27 @@
         });
       }
 
-      return {
-        depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS,
-        matrix
-      };
+      return { depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS, matrix };
+    }
+
+    function parseHolidayCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const dates = [];
+      rows.forEach((r) => {
+        const raw = (r[0] || "").trim();
+        const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) {
+          dates.push(`${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`);
+        }
+      });
+      return dates;
     }
 
     function applyBaselineToCatalog(items, dept, matrix) {
       const deptMap = (matrix && matrix[dept]) || {};
       return items.map((it) => {
         const bQty = Object.prototype.hasOwnProperty.call(deptMap, it.code) ? Number(deptMap[it.code]) : 0;
-        return {
-          ...it,
-          baselineQty: bQty,
-          shelfQty: bQty
-        };
+        return { ...it, baselineQty: bQty, shelfQty: bQty };
       });
     }
 
@@ -1173,14 +1550,16 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function writeLocalCache(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
     }
+
+    const savedAdmin = readLocalCache(CACHE_KEYS.adminState) || {};
 
     const state = {
       opMode: "Takeout",
@@ -1188,28 +1567,53 @@
       dept: localStorage.getItem(CACHE_KEYS.wardDept) || "Ward 3B",
       depts: FALLBACK_DEPTS.slice(),
       baselineMatrix: readLocalCache(CACHE_KEYS.baselineMatrix) || {},
-      bedNo: "",
+      holidays: readLocalCache(CACHE_KEYS.holidays) || DEFAULT_HOLIDAYS.slice(),
       opRows: [
-        { uid: 1, code: "", qty: 1 },
-        { uid: 2, code: "", qty: 1 }
+        { uid: 1, code: "", qty: 1, bedNo: "" },
+        { uid: 2, code: "", qty: 1, bedNo: "" }
       ],
       nextUid: 3,
       catalog: readLocalCache(CACHE_KEYS.itemDetails) || [],
       records: readLocalCache(CACHE_KEYS.records) || [],
+      redboxPhotos: readLocalCache(CACHE_KEYS.photos) || [],
+      currentPhotoDataUrl: "",
+      currentPhotoRef: "",
       redboxItems: [],
       findItems: [],
       bedsideActiveItems: [],
       lastSealRecord: "",
       previousSealSnapshot: null,
-      activeLogCode: null,
-      remoteTodayLogs: [],
-      lastRemoteSyncAt: 0
+      adminTapCount: 0,
+      adminTapTimer: null,
+      adminTab: "ward",
+      adminSelectedWard: savedAdmin.adminSelectedWard || "Ward 3B",
+      reusableCarryOverMap: savedAdmin.reusableCarryOverMap || {},
+      reusableFulfilledMap: savedAdmin.reusableFulfilledMap || {},
+      requestCarryOverMap: savedAdmin.requestCarryOverMap || {},
+      requestFulfilledMap: savedAdmin.requestFulfilledMap || {},
+      tkohReturnedMap: savedAdmin.tkohReturnedMap || {},
+      tkohShortageCarryMap: savedAdmin.tkohShortageCarryMap || {},
+      tkohDemoSentMap: savedAdmin.tkohDemoSentMap || {}
     };
 
     function saveLocalState() {
       localStorage.setItem(CACHE_KEYS.empId, state.empId);
       localStorage.setItem(CACHE_KEYS.wardDept, state.dept);
-      writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 200));
+      writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 300));
+      writeLocalCache(CACHE_KEYS.photos, state.redboxPhotos.slice(0, 20));
+    }
+
+    function saveAdminState() {
+      writeLocalCache(CACHE_KEYS.adminState, {
+        adminSelectedWard: state.adminSelectedWard,
+        reusableCarryOverMap: state.reusableCarryOverMap,
+        reusableFulfilledMap: state.reusableFulfilledMap,
+        requestCarryOverMap: state.requestCarryOverMap,
+        requestFulfilledMap: state.requestFulfilledMap,
+        tkohReturnedMap: state.tkohReturnedMap,
+        tkohShortageCarryMap: state.tkohShortageCarryMap,
+        tkohDemoSentMap: state.tkohDemoSentMap
+      });
     }
 
     function showToast(msg) {
@@ -1217,7 +1621,76 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function playAlertBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+      } catch (_) {}
+    }
+
+    // 計算尚未封箱的 Ward（相對於上一個 CSSD 工作天）
+    function getUnsealedWardsFromPrevWorkingDay() {
+      const holidaySet = new Set(state.holidays);
+      const today = getTodayStr();
+      if (!isCssdWorkingDay(today, holidaySet)) return { isWorkday: false, prevDay: "", unsealed: [] };
+
+      const prevDay = getPreviousCssdWorkingDay(today, holidaySet);
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      const unsealed = [];
+
+      wards.forEach((w) => {
+        const hadActivityOnPrevDay = state.records.some(
+          (r) => r.department === w && r.recordDate === prevDay && ["Takeout", "Bedside", "Shiftcheck"].includes(r.action)
+        );
+        const hasPendingInState = w === state.dept && (state.findItems.length > 0 || state.redboxItems.length > 0);
+        const sealedOnPrevDay = state.records.some(
+          (r) => r.department === w && r.recordDate === prevDay && r.action === "Reclaim"
+        );
+
+        if ((hadActivityOnPrevDay || hasPendingInState) && !sealedOnPrevDay) {
+          unsealed.push(w);
+        }
+      });
+
+      return { isWorkday: true, prevDay, unsealed };
+    }
+
+    function checkMorningUnsealedReminder() {
+      const now = new Date();
+      const hour = now.getHours();
+      const today = getTodayStr();
+      const info = getUnsealedWardsFromPrevWorkingDay();
+
+      const banner = document.getElementById("workdayBanner");
+      if (!info.isWorkday) {
+        banner.textContent = `今日 (${today}) 為非 CSSD 工作天，無需封箱`;
+        return;
+      }
+
+      banner.textContent = info.unsealed.length
+        ? `⚠️ 上一工作天 (${info.prevDay}) 未封箱：${info.unsealed.join(", ")}`
+        : `✓ CSSD 工作天 (${today}) · 上一工作天 (${info.prevDay}) 封箱正常`;
+
+      // 早上 07:00 - 08:00 之間開啟畫面時響聲並提醒
+      if (hour >= 7 && hour < 8 && info.unsealed.length > 0) {
+        const lastReminded = localStorage.getItem(CACHE_KEYS.remindedDate);
+        if (lastReminded !== today) {
+          localStorage.setItem(CACHE_KEYS.remindedDate, today);
+          playAlertBeep();
+          showToast(`⏰ 提醒：${info.prevDay} 尚有未封箱 Ward：${info.unsealed.join(", ")}`);
+        }
+      }
     }
 
     async function fetchAndCacheWardData(targetDept, forceNetwork = false) {
@@ -1229,24 +1702,38 @@
         state.depts = Object.keys(cachedMatrix).length ? Object.keys(cachedMatrix) : state.depts;
         state.catalog = applyBaselineToCatalog(cachedItems, targetDept, cachedMatrix);
         renderHomeScreen();
+        checkMorningUnsealedReminder();
         return;
       }
 
       try {
-        showToast(`正在讀取 ${targetDept} 基準與品項...`);
-        const [itemResp, baseResp] = await Promise.all([
+        showToast(`正在讀取 ${targetDept} 主檔與基準...`);
+        const reqs = [
           fetch(`${SHEET_URLS.itemDetailsCsv}&_t=${Date.now()}`, { cache: "no-store" }),
           fetch(`${SHEET_URLS.baselineCsv}&_t=${Date.now()}`, { cache: "no-store" })
-        ]);
-        if (!itemResp.ok || !baseResp.ok) throw new Error("CSV 讀取失敗");
+        ];
+        if (SHEET_URLS.holidayCsv) {
+          reqs.push(fetch(`${SHEET_URLS.holidayCsv}&_t=${Date.now()}`, { cache: "no-store" }));
+        }
 
-        const [itemCsv, baseCsv] = await Promise.all([itemResp.text(), baseResp.text()]);
+        const resps = await Promise.all(reqs);
+        if (!resps[0].ok || !resps[1].ok) throw new Error("CSV 讀取失敗");
+
+        const itemCsv = await resps[0].text();
+        const baseCsv = await resps[1].text();
         const parsedItems = parseItemDetailsCsv(itemCsv);
         const parsedBase = parseBaselineCsv(baseCsv);
 
-        if (parsedItems.length) {
-          writeLocalCache(CACHE_KEYS.itemDetails, parsedItems);
+        if (resps[2] && resps[2].ok) {
+          const holCsv = await resps[2].text();
+          const parsedHolidays = parseHolidayCsv(holCsv);
+          if (parsedHolidays.length) {
+            state.holidays = Array.from(new Set([...DEFAULT_HOLIDAYS, ...parsedHolidays]));
+            writeLocalCache(CACHE_KEYS.holidays, state.holidays);
+          }
         }
+
+        if (parsedItems.length) writeLocalCache(CACHE_KEYS.itemDetails, parsedItems);
         if (parsedBase.matrix && Object.keys(parsedBase.matrix).length) {
           state.baselineMatrix = parsedBase.matrix;
           state.depts = parsedBase.depts;
@@ -1257,12 +1744,14 @@
         state.catalog = applyBaselineToCatalog(baseItems, targetDept, state.baselineMatrix);
         saveLocalState();
         renderHomeScreen();
-        showToast(`已載入並快取 ${targetDept} 資料`);
+        checkMorningUnsealedReminder();
+        showToast(`已載入 ${targetDept} 資料`);
       } catch (err) {
         if (Array.isArray(cachedItems) && cachedItems.length) {
           state.catalog = applyBaselineToCatalog(cachedItems, targetDept, state.baselineMatrix);
           renderHomeScreen();
         }
+        checkMorningUnsealedReminder();
         showToast(`沿用本機快取（${err.message}）`);
       }
     }
@@ -1270,41 +1759,65 @@
     function getDateTimeParts() {
       const now = new Date();
       return {
-        recordDate: `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`,
+        recordDate: formatDateYMD(now),
         recordTime: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`
       };
     }
 
-    // 計算今天目前病房某品項已 Takeout（含 Bedside）的總數量，供 Return 上限防呆使用
-    function getTodayTakeoutQty(code) {
+    // 防呆關鍵：已放進紅箱（Shiftcheck / Reclaim）的物品不可再走 Return，避免重複計算
+    function getReturnableStats(code) {
       const today = getTodayStr();
-      return state.records
+      const takenQty = state.records
         .filter((r) =>
           r.itemCode === code &&
-          (!r.recordDate || r.recordDate === today) &&
-          (!r.department || r.department === state.dept) &&
+          r.recordDate === today &&
+          r.department === state.dept &&
           (r.action === "Takeout" || r.action === "Bedside")
         )
         .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+
+      const returnedQty = state.records
+        .filter((r) =>
+          r.itemCode === code &&
+          r.recordDate === today &&
+          r.department === state.dept &&
+          r.action === "Return"
+        )
+        .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+
+      const inCurrentRedbox = state.redboxItems
+        .filter((r) => r.code === code)
+        .reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+
+      const sealedToday = state.records
+        .filter((r) =>
+          r.itemCode === code &&
+          r.recordDate === today &&
+          r.department === state.dept &&
+          r.action === "Reclaim"
+        )
+        .reduce((sum, r) => sum + (Number(r.redboxQty ?? r.quantity) || 0), 0);
+
+      const inRedboxQty = inCurrentRedbox + sealedToday;
+      const maxReturnable = Math.max(0, takenQty - returnedQty - inRedboxQty);
+
+      return { takenQty, returnedQty, inRedboxQty, maxReturnable };
     }
 
     function getItemMaxAllowedQty(code) {
       if (!code) return 9999;
       const item = state.catalog.find((c) => c.code === code);
       const baseline = Number(item ? (item.baselineQty ?? 0) : 0);
-
-      if (state.opMode === "Return") {
-        return Math.max(0, getTodayTakeoutQty(code));
-      }
-      // Takeout 與 Request 均不得超過該病房 Baseline
+      if (state.opMode === "Return") return getReturnableStats(code).maxReturnable;
       return Math.max(0, baseline);
     }
 
     function navigateTo(screenId) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === screenId));
-      if (screenId === "screen-home") renderHomeScreen();
+      if (screenId === "screen-home") { renderHomeScreen(); checkMorningUnsealedReminder(); }
       if (screenId === "screen-redbox") renderRedBoxScreen();
       if (screenId === "screen-confirm") renderConfirmScreen();
+      if (screenId === "screen-admin") renderAdminScreen();
     }
 
     function renderHomeScreen() {
@@ -1315,8 +1828,8 @@
     function openOperation(mode) {
       state.opMode = mode;
       state.opRows = [
-        { uid: state.nextUid++, code: "", qty: 1 },
-        { uid: state.nextUid++, code: "", qty: 1 }
+        { uid: state.nextUid++, code: "", qty: 1, bedNo: "" },
+        { uid: state.nextUid++, code: "", qty: 1, bedNo: "" }
       ];
       const header = document.getElementById("opHeader");
       const title = document.getElementById("opHeaderTitle");
@@ -1332,31 +1845,20 @@
         title.textContent = "拿取物品";
       }
 
-      const bar = document.getElementById("extraContextBar");
-      if (mode === "Takeout" || mode === "Return") {
-        bar.innerHTML = `
-          <span>床號 (若 Bedside 可填):</span>
-          <input type="text" id="inputBedNo" placeholder="例如 05 或留空" value="${state.bedNo}" />
-        `;
-        document.getElementById("inputBedNo").addEventListener("input", (e) => {
-          state.bedNo = e.target.value.trim();
-        });
-      } else {
-        bar.innerHTML = `<span>部門：<strong>${state.dept}</strong> · 員工 <strong>${state.empId || "-"}</strong></span>`;
-      }
+      document.getElementById("extraContextBar").innerHTML =
+        `<span>部門：<strong>${state.dept}</strong> · 員工：<strong>${state.empId || "-"}</strong></span>`;
 
       renderOpScreen();
       navigateTo("screen-op");
     }
 
-    // 依模式篩選：
-    // 1. Takeout / Return：只收 Reusable = YES 且 baseline > 0
-    // 2. Request：只收 Reusable = NO 且 baseline > 0
+    // Request 流程 based on Reusable = NO，且排除 D13 / U06
     function getFilteredModePool() {
       return state.catalog.filter((c) => {
         const baseQty = Number(c.baselineQty ?? 0);
         if (baseQty <= 0) return false;
         if (state.opMode === "Request") {
+          if (SPECIAL_TKOH_REQUEST_CODES.has(c.code)) return false;
           return c.reusable === false;
         }
         return c.reusable === true;
@@ -1367,25 +1869,24 @@
       const container = document.getElementById("opRowsContainer");
       const rowCls = state.opMode === "Return" ? "mode-return" : (state.opMode === "Request" ? "mode-request" : "");
       container.innerHTML = "";
-
       const listPool = getFilteredModePool();
 
       state.opRows.forEach((row, idx) => {
         const matched = state.catalog.find((c) => c.code === row.code);
         const baseQty = matched ? Number(matched.baselineQty ?? 0) : 0;
         const maxQty = row.code ? getItemMaxAllowedQty(row.code) : null;
-        if (row.code && maxQty !== null && row.qty > maxQty) {
-          row.qty = maxQty;
-        }
+        if (row.code && maxQty !== null && row.qty > maxQty) row.qty = maxQty;
 
         let infoText = matched ? `Baseline: ${baseQty}` : "Baseline: 0";
         if (matched && state.opMode === "Return") {
-          infoText = `Baseline: ${baseQty} / 可還: ${maxQty}`;
+          const st = getReturnableStats(matched.code);
+          infoText = `可歸還: ${st.maxReturnable}<br/>(已拿 ${st.takenQty} / 紅箱 ${st.inRedboxQty})`;
         } else if (matched) {
-          infoText = `Baseline: ${baseQty} (上限 ${maxQty})`;
+          infoText = `Baseline: ${baseQty}<br/>(上限 ${maxQty})`;
         }
 
         const codeLabel = matched ? `[${idx + 1}]: ${matched.code}` : `[${idx + 1}]: (Code)`;
+        const showBedInput = matched && matched.bedside && (state.opMode === "Takeout" || state.opMode === "Return");
 
         const card = document.createElement("div");
         card.className = `item-card ${rowCls}`;
@@ -1403,6 +1904,12 @@
             </div>
             <div class="shelf-box">${infoText}</div>
           </div>
+          ${showBedInput ? `
+            <div class="bedno-inline-row">
+              <span>🛏️ Bedside 物品 · 可選填床號:</span>
+              <input type="text" data-action="bedno" data-idx="${idx}" placeholder="例: 05 或留空" value="${row.bedNo || ""}" />
+            </div>
+          ` : ""}
           <div class="qty-stepper-row">
             <button class="stepper-btn" data-action="inc" data-idx="${idx}">+</button>
             <div class="qty-value">${row.qty}</div>
@@ -1413,95 +1920,38 @@
       });
     }
 
-    function getCachedRemoteTodayLogs() {
+    function openItemTodayLogs(itemCode) {
       const today = getTodayStr();
-      const cached = readLocalCache(CACHE_KEYS.remoteLogs);
-      if (cached && cached.date === today && Array.isArray(cached.rows)) {
-        return { rows: cached.rows, syncedAt: cached.syncedAt || 0 };
-      }
-      return { rows: [], syncedAt: 0 };
-    }
-
-    function getMergedTodayLogsForItem(itemCode) {
-      const today = getTodayStr();
-      const localToday = state.records.filter(
-        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today) && (!r.department || r.department === state.dept)
-      );
-      const remoteToday = state.remoteTodayLogs.filter(
-        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today) && (!r.department || r.department === state.dept)
-      );
-
-      const seen = new Set();
-      const merged = [];
-      [...localToday, ...remoteToday].forEach((r) => {
-        const key = `${r.recordTime}|${r.staffId}|${r.action}|${r.quantity}|${r.bedNo || ""}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push(r);
-        }
-      });
-
-      return merged.sort((a, b) => String(a.recordTime || "").localeCompare(String(b.recordTime || "")));
-    }
-
-    function renderItemLogsModalContent(itemCode, statusText) {
       const matchedItem = state.catalog.find((c) => c.code === itemCode);
       const itemTitle = matchedItem ? `${itemCode} ${matchedItem.name}` : itemCode;
-      const logs = getMergedTodayLogsForItem(itemCode);
+      const logs = state.records.filter(
+        (r) => r.itemCode === itemCode && r.recordDate === today && r.department === state.dept
+      );
 
       document.getElementById("itemLogModalTitle").textContent = `${itemTitle} · 今日記錄`;
-      document.getElementById("itemLogModalStatus").textContent = statusText || `本機快取（${state.dept}）`;
       const body = document.getElementById("itemLogModalBody");
 
       if (!logs.length) {
         body.innerHTML = `<div class="log-entry-card">今日（${state.dept}）暫無 <strong>${itemCode}</strong> 的登記記錄。</div>`;
       } else {
         body.innerHTML = logs.map((r) => {
-          const verbMap = {
-            "Takeout": "拿取了",
-            "Bedside": "拿取了 (Bedside)",
-            "Return": "歸還了",
-            "Request": "申請了",
-            "Shiftcheck": "Shiftcheck 盤點",
-            "Reclaim": "封箱回收了"
-          };
-          const verb = verbMap[r.action] || r.action;
           const bedInfo = r.bedNo ? ` · 床號 ${r.bedNo}` : "";
           return `
             <div class="log-entry-card">
               <span class="log-time-badge">${r.recordTime}</span>
-              Employee No <strong>${r.staffId}</strong> ${verb} <strong>${r.quantity}</strong> 件 item code <strong>${r.itemCode}</strong>${bedInfo}
+              員工 <strong>${r.staffId}</strong> [${r.action}] <strong>${r.quantity}</strong> 件${bedInfo}
             </div>
           `;
         }).join("");
       }
-    }
-
-    async function openItemTodayLogs(itemCode) {
-      state.activeLogCode = itemCode;
-      const cached = getCachedRemoteTodayLogs();
-      if (!state.remoteTodayLogs.length && cached.rows.length) {
-        state.remoteTodayLogs = cached.rows;
-        state.lastRemoteSyncAt = cached.syncedAt;
-      }
-      renderItemLogsModalContent(itemCode, `本機快取（${state.dept}，免重複讀取）`);
       document.getElementById("itemLogModal").classList.add("open");
     }
 
     function addToRedBox(code, name, qtyToMove, origin) {
       if (qtyToMove <= 0) return;
       const existing = state.redboxItems.find((r) => r.code === code && r.origin === origin);
-      if (existing) {
-        existing.qty += qtyToMove;
-      } else {
-        state.redboxItems.push({
-          id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-          code,
-          name,
-          qty: qtyToMove,
-          origin
-        });
-      }
+      if (existing) existing.qty += qtyToMove;
+      else state.redboxItems.push({ id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), code, name, qty: qtyToMove, origin });
     }
 
     function handleMoveToRedBox(source, id, moveAll = false) {
@@ -1551,6 +2001,10 @@
 
     function renderRedBoxScreen() {
       document.getElementById("lastSealLabel").textContent = `上一次封箱: ${state.lastSealRecord || ""}`;
+      document.getElementById("redboxPhotoStatus").textContent = state.currentPhotoRef
+        ? `📷 已拍紅箱照 (${state.currentPhotoRef})`
+        : "📷 紅箱照片：尚未拍攝";
+      document.getElementById("btnPreviewCurrentPhoto").style.display = state.currentPhotoDataUrl ? "inline-block" : "none";
 
       const rbZone = document.getElementById("redboxItemsZone");
       rbZone.innerHTML = state.redboxItems.length
@@ -1612,50 +2066,37 @@
         .filter((r) => r.code && r.qty > 0)
         .map((r) => {
           const item = state.catalog.find((c) => c.code === r.code);
-          return { code: r.code, name: item ? item.name : r.code, qty: Number(r.qty) };
+          return {
+            code: r.code,
+            name: item ? item.name : r.code,
+            qty: Number(r.qty),
+            bedNo: item && item.bedside ? (r.bedNo || "").trim() : ""
+          };
         });
-    }
-
-    function getEffectiveActionName() {
-      if ((state.opMode === "Takeout" || state.opMode === "Return") && state.bedNo) return "Bedside";
-      return state.opMode;
     }
 
     function renderConfirmScreen() {
       const items = getActiveOpItems();
       const totalQty = items.reduce((s, x) => s + x.qty, 0);
-      const act = getEffectiveActionName();
       document.getElementById("confirmEmpRow").textContent = `員工編號: ${state.empId || "未填寫"}`;
-      document.getElementById("confirmDeptRow").textContent = `部門: ${state.dept} (${act}${state.bedNo ? ` · 床號 ${state.bedNo}` : ""})`;
+      document.getElementById("confirmDeptRow").textContent = `部門: ${state.dept} (${state.opMode})`;
       document.getElementById("confirmTotalRow").textContent = `${items.length} 項／共 ${totalQty} 件`;
 
       const listArea = document.getElementById("confirmListArea");
       listArea.innerHTML = items.length
-        ? items.map((x) => `<div class="confirm-line-card"><span>${x.code} — ${x.name}</span><span>數量：${x.qty}</span></div>`).join("")
+        ? items.map((x) => `<div class="confirm-line-card"><span>${x.code} — ${x.name}${x.bedNo ? ` (床${x.bedNo})` : ""}</span><span>數量：${x.qty}</span></div>`).join("")
         : `<div style="text-align:center;font-weight:700;color:#555;padding:16px;">尚未選擇物品或數量為 0</div>`;
     }
 
-    async function postToGoogleForm(actionKey, payload) {
-      const cfg = FORMS_CONFIG[actionKey];
-      if (!cfg) return;
+    async function postToGoogleForm(formKey, payloadObj) {
+      const cfg = FORMS_CONFIG[formKey];
+      if (!cfg || !cfg.formUrl || cfg.formUrl.includes("REPLACE_WITH")) return;
       const params = new URLSearchParams();
-      const e = cfg.entries;
-
-      params.append(e.recordDate, payload.recordDate);
-      params.append(e.recordTime, payload.recordTime);
-      params.append(e.staffId, payload.staffId);
-      params.append(e.department, payload.department);
-      params.append(e.itemCode, payload.itemCode);
-      params.append(e.quantity, String(payload.quantity));
-
-      if (actionKey === "Bedside" && e.bedNo) {
-        params.append(e.bedNo, payload.bedNo || "");
-      }
-      if (actionKey === "Shiftcheck" || actionKey === "Reclaim") {
-        if (e.redboxQty) params.append(e.redboxQty, String(payload.redboxQty ?? 0));
-        if (e.bedsideQty) params.append(e.bedsideQty, String(payload.bedsideQty ?? 0));
-        if (e.remark) params.append(e.remark, payload.remark || "");
-      }
+      Object.entries(cfg.entries).forEach(([fieldKey, entryId]) => {
+        if (payloadObj[fieldKey] !== undefined && payloadObj[fieldKey] !== null) {
+          params.append(entryId, String(payloadObj[fieldKey]));
+        }
+      });
 
       await fetch(cfg.formUrl, {
         method: "POST",
@@ -1665,13 +2106,62 @@
       });
     }
 
-    async function submitRedBoxAction(actionKey) {
+    // 壓縮紅箱照片方便本機快取與預覽
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitRedBoxAction(requestedAction) {
       if (!state.empId) {
         showToast("請先輸入員工編號");
         return;
       }
       const dt = getDateTimeParts();
-      const bedsideTotal = state.bedsideActiveItems.reduce((s, x) => s + x.qty, 0);
+      const holidaySet = new Set(state.holidays);
+
+      // 若在非 CSSD 工作天（或非工作天前一日）按封箱，自動當作 Shiftcheck，避免影響隔日計算
+      let effectiveAction = requestedAction;
+      let autoDowngraded = false;
+      if (requestedAction === "Reclaim" && !isCssdWorkingDay(dt.recordDate, holidaySet)) {
+        effectiveAction = "Shiftcheck";
+        autoDowngraded = true;
+      }
+
+      const currentRedboxTotal = state.redboxItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      const currentBedsideTotal = state.bedsideActiveItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      const unplacedFindQty = state.findItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      const unplacedFindSummary = state.findItems.map((x) => `${x.code}×${x.qty}`).join(", ");
+      const photoRef = state.currentPhotoRef || `NO_PHOTO_${dt.recordDate}_${dt.recordTime.replace(/:/g, "")}`;
+
+      if (state.currentPhotoDataUrl) {
+        state.redboxPhotos.unshift({
+          photoRef,
+          date: dt.recordDate,
+          time: dt.recordTime,
+          ward: state.dept,
+          action: effectiveAction,
+          redboxTotal: currentRedboxTotal,
+          bedsideTotal: currentBedsideTotal,
+          dataUrl: state.currentPhotoDataUrl
+        });
+      }
 
       state.previousSealSnapshot = {
         redboxItems: JSON.parse(JSON.stringify(state.redboxItems)),
@@ -1683,33 +2173,547 @@
       const targets = state.redboxItems.length ? state.redboxItems : state.findItems;
       for (const item of targets) {
         const rec = {
-          action: actionKey,
+          action: effectiveAction,
           recordDate: dt.recordDate,
           recordTime: dt.recordTime,
           staffId: state.empId,
           department: state.dept,
           itemCode: item.code,
           quantity: item.qty,
-          redboxQty: actionKey === "Reclaim" ? item.qty : 0,
-          bedsideQty: bedsideTotal,
-          remark: actionKey === "Reclaim" ? "紅箱封箱" : "Shiftcheck"
+          redboxQty: effectiveAction === "Reclaim" ? item.qty : currentRedboxTotal,
+          bedsideQty: currentBedsideTotal,
+          unplacedFindQty,
+          unplacedBedsideQty: currentBedsideTotal,
+          unplacedFindSummary,
+          photoRef,
+          remark: autoDowngraded ? "非工作天封箱自動轉Shiftcheck" : effectiveAction
         };
-        await postToGoogleForm(actionKey, rec);
+
+        await postToGoogleForm(effectiveAction, {
+          record_date: rec.recordDate,
+          record_time: rec.recordTime,
+          staff_id: rec.staffId,
+          department: rec.department,
+          item_code: rec.itemCode,
+          quantity: rec.quantity,
+          redbox_qty: rec.redboxQty,
+          bedside_qty: rec.bedsideQty,
+          unplaced_find_qty: rec.unplacedFindQty,
+          unplaced_bedside_qty: rec.unplacedBedsideQty,
+          photo_ref: rec.photoRef,
+          remark: rec.remark
+        });
         state.records.unshift(rec);
       }
 
-      if (actionKey === "Reclaim") {
+      if (effectiveAction === "Reclaim") {
         const timeLabel = new Date().toTimeString().slice(0, 5);
-        state.lastSealRecord = `${timeLabel} (${state.redboxItems.length}項封箱)`;
+        state.lastSealRecord = `${timeLabel} (${state.redboxItems.length}項封箱${unplacedFindQty > 0 ? ` · 未放:${unplacedFindQty}` : ""})`;
         state.redboxItems = [];
       }
 
+      state.currentPhotoDataUrl = "";
+      state.currentPhotoRef = "";
       saveLocalState();
       renderRedBoxScreen();
-      showToast(`已送出 ${actionKey}`);
+
+      if (autoDowngraded) {
+        showToast("今日非 CSSD 工作天，已自動轉為 Shiftcheck 記錄");
+      } else {
+        showToast(`已送出 ${effectiveAction}`);
+      }
     }
 
-    // Bindings
+    // =========================================================================
+    // Admin Page 計算與雙 Google Form 寫入
+    // =========================================================================
+    function wardItemKey(ward, code) { return `${ward}::${code}`; }
+
+    function getWardBaseline(ward, code) {
+      const m = state.baselineMatrix && state.baselineMatrix[ward];
+      if (m && Object.prototype.hasOwnProperty.call(m, code)) return Number(m[code]) || 0;
+      const item = state.catalog.find((c) => c.code === code);
+      return ward === state.dept ? Number(item ? (item.baselineQty ?? 0) : 0) : 0;
+    }
+
+    function getYesterdayRequestQty(ward, code) {
+      const yStr = getYesterdayStr();
+      return state.records
+        .filter((r) => r.action === "Request" && r.itemCode === code && r.department === ward && r.recordDate === yStr)
+        .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+    }
+
+    // D13 / U06 拿取或放 Bedside 也要計入要補與向 TKOH Request
+    function getSpecialD13U06TakenQty(ward, code) {
+      if (!SPECIAL_TKOH_REQUEST_CODES.has(code)) return 0;
+      const today = getTodayStr();
+      const yStr = getYesterdayStr();
+      return state.records
+        .filter((r) =>
+          (r.action === "Takeout" || r.action === "Bedside") &&
+          r.itemCode === code &&
+          r.department === ward &&
+          (r.recordDate === today || r.recordDate === yStr)
+        )
+        .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+    }
+
+    function getWardRedboxQty(ward, code) {
+      if (ward === state.dept) {
+        const inRb = state.redboxItems.filter((x) => x.code === code).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+        if (inRb > 0) return inRb;
+      }
+      const today = getTodayStr();
+      const yStr = getYesterdayStr();
+      return state.records
+        .filter((r) =>
+          r.action === "Reclaim" &&
+          r.itemCode === code &&
+          r.department === ward &&
+          (r.recordDate === today || r.recordDate === yStr)
+        )
+        .reduce((sum, r) => sum + (Number(r.redboxQty ?? r.quantity) || 0), 0);
+    }
+
+    function getWardBedsideQty(ward, code) {
+      if (ward === state.dept) {
+        const active = state.bedsideActiveItems.filter((x) => x.code === code).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+        if (active > 0) return active;
+      }
+      return 0;
+    }
+
+    function buildAdminSettlementPayload() {
+      const today = getTodayStr();
+      const yesterday = getYesterdayStr();
+      const tomorrow = getTomorrowStr();
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+
+      const wardSupplyRows = [];
+      wards.forEach((ward) => {
+        state.catalog.forEach((item) => {
+          const baseQty = getWardBaseline(ward, item.code);
+          const key = wardItemKey(ward, item.code);
+
+          if (item.reusable) {
+            const redboxQty = getWardRedboxQty(ward, item.code);
+            const bedsideQty = getWardBedsideQty(ward, item.code);
+            const specialTaken = getSpecialD13U06TakenQty(ward, item.code);
+            const shelfQty = Math.max(0, baseQty - redboxQty - bedsideQty);
+            const carryOverQty = Number(state.reusableCarryOverMap[key] ?? 0);
+            // 一般 Reusable 看放紅箱 + 結轉；D13 / U06 拿出來（含 Bedside）就算要補
+            const baseTriggerQty = SPECIAL_TKOH_REQUEST_CODES.has(item.code)
+              ? Math.max(redboxQty, specialTaken, bedsideQty)
+              : redboxQty;
+            const needQty = baseTriggerQty + carryOverQty;
+            const fulfilledQty = Number(state.reusableFulfilledMap[key] ?? 0);
+            const nextCarryOverQty = Math.max(0, needQty - fulfilledQty);
+
+            if (baseQty > 0 || needQty > 0 || bedsideQty > 0 || fulfilledQty > 0) {
+              wardSupplyRows.push({
+                record_date: today,
+                source_date: yesterday,
+                ward,
+                item_code: item.code,
+                item_name: item.name,
+                item_type: "Reusable",
+                is_local_hhh: item.localHhh ? "YES" : "NO",
+                baseline: baseQty,
+                shelf_qty: shelfQty,
+                bedside_qty: bedsideQty,
+                redbox_qty: redboxQty,
+                special_taken_qty: specialTaken,
+                yesterday_req_qty: 0,
+                carry_over_qty: carryOverQty,
+                need_qty: needQty,
+                fulfilled_qty: fulfilledQty,
+                next_carry_over_qty: nextCarryOverQty
+              });
+            }
+          } else {
+            const yReqQty = getYesterdayRequestQty(ward, item.code);
+            const carryOverQty = Number(state.requestCarryOverMap[key] ?? 0);
+            const needQty = yReqQty + carryOverQty;
+            const fulfilledQty = Number(state.requestFulfilledMap[key] ?? 0);
+            const nextCarryOverQty = Math.max(0, needQty - fulfilledQty);
+
+            if (yReqQty > 0 || carryOverQty > 0 || fulfilledQty > 0) {
+              wardSupplyRows.push({
+                record_date: today,
+                source_date: yesterday,
+                ward,
+                item_code: item.code,
+                item_name: item.name,
+                item_type: "Consumable",
+                is_local_hhh: item.localHhh ? "YES" : "NO",
+                baseline: baseQty,
+                shelf_qty: 0,
+                bedside_qty: 0,
+                redbox_qty: 0,
+                special_taken_qty: 0,
+                yesterday_req_qty: yReqQty,
+                carry_over_qty: carryOverQty,
+                need_qty: needQty,
+                fulfilled_qty: fulfilledQty,
+                next_carry_over_qty: nextCarryOverQty
+              });
+            }
+          }
+        });
+      });
+
+      // CSSD 向 TKOH Request 與回貨核對（必須扣掉 Local HHH supplies = YES）
+      const tkohRawDemandByCode = {};
+      wardSupplyRows.forEach((r) => {
+        if (r.is_local_hhh === "YES") return; // 本院供應要減掉
+        const addQty = r.item_type === "Reusable"
+          ? Math.max(r.redbox_qty, r.special_taken_qty, SPECIAL_TKOH_REQUEST_CODES.has(r.item_code) ? r.bedside_qty : 0)
+          : r.yesterday_req_qty;
+        if (addQty > 0) {
+          tkohRawDemandByCode[r.item_code] = (tkohRawDemandByCode[r.item_code] || 0) + addQty;
+        }
+      });
+
+      Object.keys(state.tkohDemoSentMap).forEach((code) => {
+        const item = state.catalog.find((c) => c.code === code);
+        if (item && item.localHhh) return;
+        const v = Number(state.tkohDemoSentMap[code] || 0);
+        if (v > 0 && !tkohRawDemandByCode[code]) tkohRawDemandByCode[code] = v;
+      });
+
+      const allTkohCodes = Array.from(new Set([
+        ...Object.keys(tkohRawDemandByCode),
+        ...Object.keys(state.tkohReturnedMap),
+        ...Object.keys(state.tkohShortageCarryMap)
+      ]));
+
+      const tkohCheckRows = allTkohCodes.map((code) => {
+        const item = state.catalog.find((c) => c.code === code);
+        const tkohRequestQty = Number(tkohRawDemandByCode[code] ?? 0);
+        const carryInShortage = Number(state.tkohShortageCarryMap[code] ?? 0);
+        const expectedReturnQty = tkohRequestQty + carryInShortage;
+        const returnedQty = Number(state.tkohReturnedMap[code] ?? 0);
+        const diffQty = returnedQty - expectedReturnQty;
+        const shortageQty = diffQty < 0 ? Math.abs(diffQty) : 0;
+        const status = diffQty < 0 ? "SHORTAGE" : (diffQty > 0 ? "OVER" : "OK");
+
+        return {
+          check_date: today,
+          next_check_date: tomorrow,
+          dispatch_date: yesterday,
+          item_code: code,
+          item_name: item ? item.name : code,
+          is_local_hhh: item && item.localHhh ? "YES" : "NO",
+          tkoh_request_qty: tkohRequestQty,
+          carry_in_shortage_qty: carryInShortage,
+          expected_return_qty: expectedReturnQty,
+          tkoh_returned_qty: returnedQty,
+          diff_qty: diffQty,
+          shortage_qty: shortageQty,
+          next_day_add_qty: shortageQty,
+          status
+        };
+      });
+
+      return { wardSupplyRows, tkohCheckRows };
+    }
+
+    function renderAdminScreen() {
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      if (!wards.includes(state.adminSelectedWard)) {
+        state.adminSelectedWard = wards.includes(state.dept) ? state.dept : wards[0];
+      }
+
+      const wardSel = document.getElementById("adminWardSelect");
+      wardSel.innerHTML = wards.map((w) => `<option value="${w}" ${state.adminSelectedWard === w ? "selected" : ""}>${w}</option>`).join("");
+
+      // 頂部警示：1. 上一工作天未封箱 Ward  2. Reclaim 封箱後仍有未放置物品
+      const alertStack = document.getElementById("adminAlertStack");
+      const alertsHtml = [];
+      const unsealedInfo = getUnsealedWardsFromPrevWorkingDay();
+      if (unsealedInfo.isWorkday && unsealedInfo.unsealed.length > 0) {
+        alertsHtml.push(`<div class="admin-alert-box">⚠️ 上一工作天 (${unsealedInfo.prevDay}) 未封箱 Ward：<strong>${unsealedInfo.unsealed.join(", ")}</strong></div>`);
+      }
+
+      const unplacedReclaimRecs = state.records.filter((r) => r.action === "Reclaim" && Number(r.unplacedFindQty) > 0);
+      if (unplacedReclaimRecs.length > 0) {
+        const latest = unplacedReclaimRecs[0];
+        alertsHtml.push(`<div class="admin-alert-box warn">🚨 Reclaim 封箱後仍有未放置物品（${latest.department}）：${latest.unplacedFindSummary || `共 ${latest.unplacedFindQty} 件`}</div>`);
+      } else if (state.findItems.length > 0 && state.lastSealRecord) {
+        const curSummary = state.findItems.map((x) => `${x.code}×${x.qty}`).join(", ");
+        alertsHtml.push(`<div class="admin-alert-box warn">🚨 封箱後仍有須找回未放置物品（${state.dept}）：${curSummary}</div>`);
+      }
+      alertStack.innerHTML = alertsHtml.join("");
+
+      const { wardSupplyRows, tkohCheckRows } = buildAdminSettlementPayload();
+      document.getElementById("tabBtnWardSupply").classList.toggle("active", state.adminTab === "ward");
+      document.getElementById("tabBtnTkohCheck").classList.toggle("active", state.adminTab === "tkoh");
+      document.getElementById("adminFilterBar").style.display = state.adminTab === "ward" ? "flex" : "none";
+
+      const body = document.getElementById("adminBodyContainer");
+      body.innerHTML = "";
+
+      if (state.adminTab === "ward") {
+        const rows = wardSupplyRows.filter((r) => r.ward === state.adminSelectedWard);
+        const reusableRows = rows.filter((r) => r.item_type === "Reusable");
+        const reqRows = rows.filter((r) => r.item_type === "Consumable");
+
+        body.innerHTML += `<div class="admin-section-label">${state.adminSelectedWard} · Reusable 狀態與補貨（紅箱／D13·U06 + 結轉）</div>`;
+        if (!reusableRows.length) {
+          body.innerHTML += `<div class="admin-card">目前此 Ward 尚無 Reusable 需補項目（可點「填入測試數據」試算）。</div>`;
+        } else {
+          reusableRows.forEach((r) => {
+            const key = wardItemKey(r.ward, r.item_code);
+            const specialTag = SPECIAL_TKOH_REQUEST_CODES.has(r.item_code) ? " [拿取/Bedside即補]" : "";
+            body.innerHTML += `
+              <div class="admin-card">
+                <div class="admin-card-top">
+                  <span>${r.item_code} · ${r.item_name}${specialTag}</span>
+                  <span>應補：${r.need_qty}</span>
+                </div>
+                <div class="admin-metrics-grid">
+                  <div>Baseline: <strong>${r.baseline}</strong></div>
+                  <div>貨架: <strong>${r.shelf_qty}</strong></div>
+                  <div>Bedside: <strong>${r.bedside_qty}</strong></div>
+                  <div>紅箱: <strong>${r.redbox_qty}</strong></div>
+                  <div>結轉: <strong>${r.carry_over_qty}</strong></div>
+                  <div>明結轉: <strong>${r.next_carry_over_qty}</strong></div>
+                </div>
+                <div class="admin-fulfill-row">
+                  <label>結轉: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_carry" data-key="${key}" value="${r.carry_over_qty}" /></label>
+                  <label>CSSD 實補回: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        body.innerHTML += `<div class="admin-section-label">${state.adminSelectedWard} · 消耗品 Request & Carry Over 補貨</div>`;
+        if (!reqRows.length) {
+          body.innerHTML += `<div class="admin-card">目前此 Ward 尚無消耗品 Request / Carry Over 項目。</div>`;
+        } else {
+          reqRows.forEach((r) => {
+            const key = wardItemKey(r.ward, r.item_code);
+            body.innerHTML += `
+              <div class="admin-card">
+                <div class="admin-card-top">
+                  <span>${r.item_code} · ${r.item_name}</span>
+                  <span>應補總數：${r.need_qty}</span>
+                </div>
+                <div class="admin-metrics-grid">
+                  <div>昨 Request: <strong>${r.yesterday_req_qty}</strong></div>
+                  <div>Carry Over: <strong>${r.carry_over_qty}</strong></div>
+                  <div>明 Carry Over: <strong>${r.next_carry_over_qty}</strong></div>
+                </div>
+                <div class="admin-fulfill-row">
+                  <label>Carry Over: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_carry" data-key="${key}" value="${r.carry_over_qty}" /></label>
+                  <label>CSSD 實補出: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
+                </div>
+              </div>
+            `;
+          });
+        }
+      } else {
+        body.innerHTML += `<div class="admin-section-label">CSSD 向 TKOH Request（已減 Local HHH supplies）& 回貨核對</div>`;
+        if (!tkohCheckRows.length) {
+          body.innerHTML += `<div class="admin-card">目前尚無向 TKOH Request 或待核對項目。</div>`;
+        } else {
+          tkohCheckRows.forEach((t) => {
+            const badgeCls = t.status === "SHORTAGE" ? "badge-short" : (t.status === "OVER" ? "badge-over" : "badge-ok");
+            const badgeText = t.status === "SHORTAGE"
+              ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}`
+              : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符 OK");
+
+            body.innerHTML += `
+              <div class="admin-card">
+                <div class="admin-card-top">
+                  <span>${t.item_code} · ${t.item_name}</span>
+                  <span class="${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="admin-metrics-grid">
+                  <div>向TKOH要: <strong>${t.tkoh_request_qty}</strong></div>
+                  <div>前少回滾存: <strong>${t.carry_in_shortage_qty}</strong></div>
+                  <div>應回總數: <strong>${t.expected_return_qty}</strong></div>
+                  <div>差異 Diff: <strong>${t.diff_qty}</strong></div>
+                  <div>明追回加數: <strong>+${t.next_day_add_qty}</strong></div>
+                </div>
+                <div class="admin-fulfill-row">
+                  <label>TKOH 實回數: <input type="number" min="0" class="admin-num-input" data-admin-edit="tkoh_returned" data-code="${t.item_code}" value="${t.tkoh_returned_qty}" /></label>
+                  <button type="button" class="mini-log-btn" data-open-photos="1">查紅箱相片</button>
+                </div>
+              </div>
+            `;
+          });
+        }
+      }
+    }
+
+    function openYesterdayRequestsModal() {
+      const yStr = getYesterdayStr();
+      const yReqs = state.records.filter((r) => r.action === "Request" && r.recordDate === yStr);
+      document.getElementById("itemLogModalTitle").textContent = `昨日 (${yStr}) 各 Ward Request 明細`;
+      const body = document.getElementById("itemLogModalBody");
+
+      if (!yReqs.length) {
+        body.innerHTML = `<div class="log-entry-card">昨日 (${yStr}) 暫無 Ward Request 記錄。</div>`;
+      } else {
+        body.innerHTML = yReqs.map((r) => {
+          const item = state.catalog.find((c) => c.code === r.itemCode);
+          const localTag = item && item.localHhh ? ` <span style="color:#b91c1c;">[Local HHH · 不向TKOH要]</span>` : "";
+          return `
+            <div class="log-entry-card">
+              <strong>${r.department}</strong> · <strong>${r.itemCode}</strong> (${item ? item.name : r.itemCode}) × <strong>${r.quantity}</strong>${localTag}
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("itemLogModal").classList.add("open");
+    }
+
+    function openRedboxPhotosModal() {
+      document.getElementById("itemLogModalTitle").textContent = "紅箱現場相片參考（Shiftcheck / Reclaim）";
+      const body = document.getElementById("itemLogModalBody");
+
+      if (!state.redboxPhotos.length && !state.currentPhotoDataUrl) {
+        body.innerHTML = `<div class="log-entry-card">目前尚未有紅箱相片記錄（病房於 Shiftcheck / Reclaim 拍照後會顯示於此）。</div>`;
+      } else {
+        const list = [...state.redboxPhotos];
+        if (state.currentPhotoDataUrl) {
+          list.unshift({
+            photoRef: state.currentPhotoRef || "剛拍攝尚未送出",
+            date: getTodayStr(),
+            time: "預覽",
+            ward: state.dept,
+            action: "Draft",
+            redboxTotal: state.redboxItems.reduce((s, x) => s + x.qty, 0),
+            bedsideTotal: state.bedsideActiveItems.reduce((s, x) => s + x.qty, 0),
+            dataUrl: state.currentPhotoDataUrl
+          });
+        }
+        body.innerHTML = list.map((p) => `
+          <div class="log-entry-card">
+            <div><strong>${p.ward}</strong> · ${p.date} ${p.time} [${p.action}]（紅箱:${p.redboxTotal} / Bedside:${p.bedsideTotal}）</div>
+            <img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" />
+          </div>
+        `).join("");
+      }
+      document.getElementById("itemLogModal").classList.add("open");
+    }
+
+    async function saveAdminFormsToGoogle() {
+      saveAdminState();
+      const { wardSupplyRows, tkohCheckRows } = buildAdminSettlementPayload();
+      const staffId = state.empId || "";
+
+      const btn = document.getElementById("btnSaveAdminForms");
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+      try {
+        for (const r of wardSupplyRows) {
+          await postToGoogleForm("Admin_Ward_Supply", { ...r, staff_id: staffId });
+        }
+        for (const t of tkohCheckRows) {
+          await postToGoogleForm("Admin_TKOH_Check", { ...t, staff_id: staffId });
+        }
+        showToast(`已送出 ${wardSupplyRows.length} 筆 Ward 補貨 + ${tkohCheckRows.length} 筆 TKOH 核對至 Google Form`);
+      } catch (_) {
+        showToast("送出 Google Form 時發生錯誤，已保留本機紀錄");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出儲存 (Google Form)";
+      }
+    }
+
+    // 首頁頂部連點 5 下進入 Admin Page
+    document.getElementById("homeAdminTrigger").addEventListener("click", () => {
+      state.adminTapCount += 1;
+      clearTimeout(state.adminTapTimer);
+      state.adminTapTimer = setTimeout(() => { state.adminTapCount = 0; }, 1500);
+
+      if (state.adminTapCount >= 5) {
+        state.adminTapCount = 0;
+        clearTimeout(state.adminTapTimer);
+        navigateTo("screen-admin");
+        showToast("已進入 CSSD Admin Page");
+      } else if (state.adminTapCount >= 2) {
+        showToast(`再按 ${5 - state.adminTapCount} 下進入 Admin Page`);
+      }
+    });
+
+    document.getElementById("btnAdminBack").addEventListener("click", () => {
+      saveAdminState();
+      navigateTo("screen-home");
+    });
+
+    document.getElementById("btnAdminRecalc").addEventListener("click", () => {
+      saveAdminState();
+      renderAdminScreen();
+      showToast("已重新計算結算與 TKOH 差異");
+    });
+
+    document.getElementById("tabBtnWardSupply").addEventListener("click", () => { state.adminTab = "ward"; renderAdminScreen(); });
+    document.getElementById("tabBtnTkohCheck").addEventListener("click", () => { state.adminTab = "tkoh"; renderAdminScreen(); });
+    document.getElementById("adminWardSelect").addEventListener("change", (e) => {
+      state.adminSelectedWard = e.target.value;
+      saveAdminState();
+      renderAdminScreen();
+    });
+
+    document.getElementById("btnViewYesterdayReq").addEventListener("click", openYesterdayRequestsModal);
+    document.getElementById("btnViewRedboxPhotos").addEventListener("click", openRedboxPhotosModal);
+    document.getElementById("btnSaveAdminForms").addEventListener("click", saveAdminFormsToGoogle);
+
+    document.getElementById("btnSeedDemoData").addEventListener("click", () => {
+      const w = state.adminSelectedWard;
+      const reusableSample = state.catalog.find((c) => c.reusable && !c.localHhh) || { code: "A08", name: "Scissors, Stitch, 12.5cm" };
+      const consSample = state.catalog.find((c) => !c.reusable && !c.localHhh) || { code: "P30A", name: "Surgical Drape" };
+
+      if (!state.findItems.some((x) => x.code === reusableSample.code)) {
+        state.findItems.push({ id: "DEMO-RB", code: reusableSample.code, name: reusableSample.name, qty: 2 });
+      }
+      state.reusableCarryOverMap[wardItemKey(w, reusableSample.code)] = 3;
+      state.requestCarryOverMap[wardItemKey(w, consSample.code)] = 2;
+      state.records.unshift({
+        action: "Request",
+        recordDate: getYesterdayStr(),
+        recordTime: "14:15:00",
+        staffId: state.empId || "123456",
+        department: w,
+        itemCode: consSample.code,
+        quantity: 5
+      });
+      state.tkohDemoSentMap[reusableSample.code] = 5;
+      if (state.tkohReturnedMap[reusableSample.code] === undefined) {
+        state.tkohReturnedMap[reusableSample.code] = 4;
+      }
+
+      saveLocalState();
+      saveAdminState();
+      renderAdminScreen();
+      showToast(`已填入 ${w} 測試數據`);
+    });
+
+    document.getElementById("adminBodyContainer").addEventListener("input", (e) => {
+      const inp = e.target.closest("[data-admin-edit]");
+      if (!inp) return;
+      const editType = inp.dataset.adminEdit;
+      const val = Math.max(0, Number(inp.value || 0));
+
+      if (editType === "reusable_carry") state.reusableCarryOverMap[inp.dataset.key] = val;
+      if (editType === "reusable_fulfilled") state.reusableFulfilledMap[inp.dataset.key] = val;
+      if (editType === "req_carry") state.requestCarryOverMap[inp.dataset.key] = val;
+      if (editType === "req_fulfilled") state.requestFulfilledMap[inp.dataset.key] = val;
+      if (editType === "tkoh_returned") state.tkohReturnedMap[inp.dataset.code] = val;
+
+      saveAdminState();
+      renderAdminScreen();
+    });
+
+    document.getElementById("adminBodyContainer").addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-photos]")) openRedboxPhotosModal();
+    });
+
+    // 首頁、操作頁、紅箱頁事件綁定
     document.getElementById("empInput").addEventListener("input", (e) => {
       state.empId = e.target.value.trim();
       saveLocalState();
@@ -1727,6 +2731,7 @@
       const list = state.depts.length ? state.depts : FALLBACK_DEPTS;
       const curIdx = Math.max(0, list.indexOf(state.dept));
       state.dept = list[(curIdx + 1) % list.length];
+      state.adminSelectedWard = state.dept;
       saveLocalState();
       renderHomeScreen();
       await fetchAndCacheWardData(state.dept, true);
@@ -1762,7 +2767,7 @@
     });
 
     document.getElementById("btnAddRow").addEventListener("click", () => {
-      state.opRows.push({ uid: state.nextUid++, code: "", qty: 1 });
+      state.opRows.push({ uid: state.nextUid++, code: "", qty: 1, bedNo: "" });
       renderOpScreen();
     });
 
@@ -1779,25 +2784,27 @@
         } else {
           const maxQty = getItemMaxAllowedQty(row.code);
           if (row.qty >= maxQty) {
-            showToast(state.opMode === "Return"
-              ? `歸還數量不能超過今日拿取數（上限 ${maxQty}）`
-              : `數量不能超過病房 Baseline（上限 ${maxQty}）`);
+            if (state.opMode === "Return") {
+              const st = getReturnableStats(row.code);
+              showToast(`已放進紅箱 ${st.inRedboxQty} 件，最多可歸還 ${maxQty} 件`);
+            } else {
+              showToast(`數量不能超過病房 Baseline（上限 ${maxQty}）`);
+            }
             return;
           }
           row.qty += 1;
         }
       }
-
-      if (btn.dataset.action === "dec") {
-        row.qty = Math.max(0, row.qty - 1);
-      }
-
-      if (btn.dataset.action === "clear") {
-        row.code = "";
-        row.qty = 1;
-      }
-
+      if (btn.dataset.action === "dec") row.qty = Math.max(0, row.qty - 1);
+      if (btn.dataset.action === "clear") { row.code = ""; row.qty = 1; row.bedNo = ""; }
       renderOpScreen();
+    });
+
+    document.getElementById("opRowsContainer").addEventListener("input", (e) => {
+      const bedInp = e.target.closest('input[data-action="bedno"]');
+      if (!bedInp) return;
+      const idx = Number(bedInp.dataset.idx);
+      if (state.opRows[idx]) state.opRows[idx].bedNo = bedInp.value.trim();
     });
 
     document.getElementById("opRowsContainer").addEventListener("change", (e) => {
@@ -1807,11 +2814,15 @@
       const row = state.opRows[idx];
       if (!row) return;
       row.code = sel.value;
+      row.bedNo = "";
       if (row.code) {
         const maxQty = getItemMaxAllowedQty(row.code);
         row.qty = maxQty > 0 ? Math.min(Math.max(row.qty, 1), maxQty) : 0;
         if (maxQty <= 0 && state.opMode === "Return") {
-          showToast(`${row.code} 今日尚無拿取記錄，可歸還上限為 0`);
+          const st = getReturnableStats(row.code);
+          showToast(st.inRedboxQty > 0
+            ? `${row.code} 已放進紅箱，不可重複歸還`
+            : `${row.code} 今日尚無拿取記錄，可歸還上限為 0`);
         }
       }
       renderOpScreen();
@@ -1825,7 +2836,6 @@
       if (!state.empId) { showToast("請先輸入員工編號"); return; }
       if (!items.length) { showToast("請至少選擇一項物品與數量"); return; }
 
-      // 送出前再做一次防呆檢查
       for (const it of items) {
         const maxQty = getItemMaxAllowedQty(it.code);
         if (it.qty > maxQty) {
@@ -1839,52 +2849,67 @@
       btn.textContent = "送出中...";
 
       const dt = getDateTimeParts();
-      const act = getEffectiveActionName();
 
       try {
         for (const it of items) {
           const target = state.catalog.find((c) => c.code === it.code);
+          const isBedsideItem = Boolean(target && target.bedside);
+          const effectiveAction = (state.opMode === "Takeout" && isBedsideItem) ? "Bedside" : state.opMode;
+
           if (target) {
-            if (act === "Takeout" || act === "Bedside") target.shelfQty = Math.max(0, target.shelfQty - it.qty);
-            if (act === "Return" || act === "Request") target.shelfQty += it.qty;
+            if (effectiveAction === "Takeout" || effectiveAction === "Bedside") {
+              target.shelfQty = Math.max(0, target.shelfQty - it.qty);
+            }
+            if (effectiveAction === "Return" || effectiveAction === "Request") {
+              target.shelfQty += it.qty;
+            }
           }
-          if (act === "Bedside") {
+
+          if (effectiveAction === "Bedside") {
             state.bedsideActiveItems.push({
               id: "BS-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
               code: it.code,
               name: it.name,
               qty: it.qty,
-              bedNo: state.bedNo
+              bedNo: it.bedNo
             });
-          } else if (act === "Takeout" && target && target.type === "Reusable") {
+          } else if (effectiveAction === "Takeout" && target && target.reusable) {
             const existFind = state.findItems.find((f) => f.code === it.code);
             if (existFind) existFind.qty += it.qty;
             else state.findItems.push({ id: "RB-" + Date.now(), code: it.code, name: it.name, qty: it.qty });
           }
 
           const rec = {
-            action: act,
+            action: effectiveAction,
             recordDate: dt.recordDate,
             recordTime: dt.recordTime,
             staffId: state.empId,
             department: state.dept,
             itemCode: it.code,
             quantity: it.qty,
-            bedNo: state.bedNo
+            bedNo: it.bedNo
           };
-          await postToGoogleForm(act, rec);
+
+          await postToGoogleForm(effectiveAction, {
+            record_date: rec.recordDate,
+            record_time: rec.recordTime,
+            staff_id: rec.staffId,
+            department: rec.department,
+            item_code: rec.itemCode,
+            quantity: rec.quantity,
+            bed_no: rec.bedNo
+          });
           state.records.unshift(rec);
         }
 
-        state.bedNo = "";
         state.opRows = [
-          { uid: state.nextUid++, code: "", qty: 1 },
-          { uid: state.nextUid++, code: "", qty: 1 }
+          { uid: state.nextUid++, code: "", qty: 1, bedNo: "" },
+          { uid: state.nextUid++, code: "", qty: 1, bedNo: "" }
         ];
         saveLocalState();
-        showToast(`已送出 ${items.length} 筆 ${act} 紀錄`);
+        showToast(`已送出 ${items.length} 筆紀錄`);
         navigateTo("screen-home");
-      } catch (err) {
+      } catch (_) {
         showToast("送出時發生錯誤");
       } finally {
         btn.disabled = false;
@@ -1892,82 +2917,81 @@
       }
     });
 
+    // 紅箱頁面拍照與操作
+    document.getElementById("btnCaptureRedboxPhoto").addEventListener("click", () => {
+      document.getElementById("redboxPhotoInput").click();
+    });
+
+    document.getElementById("redboxPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file);
+      const dt = getDateTimeParts();
+      state.currentPhotoDataUrl = dataUrl;
+      state.currentPhotoRef = `${state.dept}_${dt.recordDate}_${dt.recordTime.replace(/:/g, "")}`;
+      renderRedBoxScreen();
+      showToast("已拍攝紅箱相片");
+    });
+
+    document.getElementById("btnPreviewCurrentPhoto").addEventListener("click", openRedboxPhotosModal);
+
     document.getElementById("btnRedboxBack").addEventListener("click", () => navigateTo("screen-home"));
     document.getElementById("btnRedboxReload").addEventListener("click", () => {
       renderRedBoxScreen();
-      showToast("已重新整理清單（本機快取）");
+      showToast("已重新整理清單");
     });
 
     document.getElementById("screen-redbox").addEventListener("click", (e) => {
       const logBtn = e.target.closest("[data-view-log-code]");
-      if (logBtn) {
-        e.stopPropagation();
-        openItemTodayLogs(logBtn.dataset.viewLogCode);
-        return;
-      }
+      if (logBtn) { e.stopPropagation(); openItemTodayLogs(logBtn.dataset.viewLogCode); return; }
 
       const moveAllBtn = e.target.closest("[data-move-all-source]");
-      if (moveAllBtn) {
-        e.stopPropagation();
-        handleMoveToRedBox(moveAllBtn.dataset.moveAllSource, moveAllBtn.dataset.id, true);
-        return;
-      }
+      if (moveAllBtn) { e.stopPropagation(); handleMoveToRedBox(moveAllBtn.dataset.moveAllSource, moveAllBtn.dataset.id, true); return; }
 
       const returnAllBtn = e.target.closest("[data-rb-return-all]");
-      if (returnAllBtn) {
-        e.stopPropagation();
-        handleReturnFromRedBox(returnAllBtn.dataset.rbReturnAll, true);
-        return;
-      }
+      if (returnAllBtn) { e.stopPropagation(); handleReturnFromRedBox(returnAllBtn.dataset.rbReturnAll, true); return; }
 
       const returnChip = e.target.closest("[data-rb-return-id]");
-      if (returnChip) {
-        handleReturnFromRedBox(returnChip.dataset.rbReturnId, false);
-        return;
-      }
+      if (returnChip) { handleReturnFromRedBox(returnChip.dataset.rbReturnId, false); return; }
 
       const moveChip = e.target.closest("[data-move-source]");
-      if (moveChip) {
-        handleMoveToRedBox(moveChip.dataset.moveSource, moveChip.dataset.id, false);
-      }
-    });
-
-    document.getElementById("btnSyncItemLogs").addEventListener("click", () => {
-      if (!state.activeLogCode) return;
-      const now = Date.now();
-      if (now - state.lastRemoteSyncAt < LOG_SYNC_COOLDOWN_MS) {
-        const remain = Math.ceil((LOG_SYNC_COOLDOWN_MS - (now - state.lastRemoteSyncAt)) / 1000);
-        renderItemLogsModalContent(state.activeLogCode, `冷卻中（${remain} 秒內沿用本機快取）`);
-        return;
-      }
-      state.lastRemoteSyncAt = now;
-      renderItemLogsModalContent(state.activeLogCode, `已重新整理本機記錄（${new Date(now).toTimeString().slice(0, 8)}）`);
+      if (moveChip) { handleMoveToRedBox(moveChip.dataset.moveSource, moveChip.dataset.id, false); }
     });
 
     document.getElementById("btnCloseLogModal").addEventListener("click", () => {
-      state.activeLogCode = null;
       document.getElementById("itemLogModal").classList.remove("open");
     });
 
     document.getElementById("itemLogModal").addEventListener("click", (e) => {
-      if (e.target.id === "itemLogModal") {
-        state.activeLogCode = null;
-        document.getElementById("itemLogModal").classList.remove("open");
-      }
+      if (e.target.id === "itemLogModal") document.getElementById("itemLogModal").classList.remove("open");
     });
 
-    document.getElementById("btnUndoSeal").addEventListener("click", () => {
+    document.getElementById("btnUndoSeal").addEventListener("click", async () => {
       if (!state.previousSealSnapshot) {
         showToast("沒有可撤銷的封箱紀錄");
         return;
       }
+      const dt = getDateTimeParts();
+      const restoredItems = state.previousSealSnapshot.redboxItems || [];
+      for (const it of restoredItems) {
+        await postToGoogleForm("Cancel Reclaim", {
+          record_date: dt.recordDate,
+          record_time: dt.recordTime,
+          staff_id: state.empId || "",
+          department: state.dept,
+          item_code: it.code,
+          quantity: it.qty,
+          remark: "撤銷封箱"
+        });
+      }
+
       state.redboxItems = state.previousSealSnapshot.redboxItems;
       state.findItems = state.previousSealSnapshot.findItems;
       state.bedsideActiveItems = state.previousSealSnapshot.bedsideActiveItems;
       state.lastSealRecord = state.previousSealSnapshot.lastSealRecord;
       state.previousSealSnapshot = null;
       renderRedBoxScreen();
-      showToast("已撤銷封箱");
+      showToast("已撤銷封箱並寫入 Cancel Reclaim");
     });
 
     document.getElementById("btnSubmitShiftcheck").addEventListener("click", () => submitRedBoxAction("Shiftcheck"));
