@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -959,9 +960,9 @@
           </select>
           <div id="reqNewBaselineHint" style="font-size:12px;font-weight:800;color:#4c1d95;">Baseline 上限：-</div>
           <div class="qty-stepper-row">
-            <button type="button" class="stepper-btn" id="btnReqNewInc">+</button>
-            <div class="qty-value" id="reqNewQtyVal">1</div>
             <button type="button" class="stepper-btn" id="btnReqNewDec">-</button>
+            <div class="qty-value" id="reqNewQtyVal">1</div>
+            <button type="button" class="stepper-btn" id="btnReqNewInc">+</button>
           </div>
           <button type="button" class="confirm-submit-btn" id="btnReqAddToToday" style="padding:8px;font-size:14px;">加入今日 Request 清單</button>
         </div>
@@ -1670,7 +1671,7 @@
         state.opRows = pool.map((c) => ({
           uid: state.nextUid++,
           code: c.code,
-          qty: getReturnableStats(c.code).maxReturnable,
+          qty: 0,
           bedNos: []
         }));
       } else {
@@ -1758,9 +1759,9 @@
           </div>
           ${bedSlotsHtml}
           <div class="qty-stepper-row">
-            <button class="stepper-btn" data-action="inc" data-idx="${idx}">+</button>
-            <div class="qty-value">${row.qty}</div>
             <button class="stepper-btn" data-action="dec" data-idx="${idx}">-</button>
+            <div class="qty-value">${row.qty}</div>
+            <button class="stepper-btn" data-action="inc" data-idx="${idx}">+</button>
           </div>
         `;
         container.appendChild(card);
@@ -1842,9 +1843,9 @@
               <span>已申 ${qty} / 上限 ${limit}</span>
             </div>
             <div class="req-adjust-row">
-              <button type="button" class="req-mini-btn" data-req-dec="${code}" title="調低數量">-</button>
-              <span style="font-size:15px;font-weight:900;">${qty} 件</span>
               <button type="button" class="req-mini-btn" data-req-inc="${code}" title="增加數量">+</button>
+              <span style="font-size:15px;font-weight:900;">${qty} 件</span>
+              <button type="button" class="req-mini-btn" data-req-dec="${code}" title="調低數量">-</button>
             </div>
           </div>
         `;
@@ -2002,18 +2003,25 @@
     // =========================================================================
     // 紅箱 / Shiftcheck（唯一可更改他人/上一更東西） / Reclaim 時段規則 / Cancel Reclaim
     // =========================================================================
-    function addToRedBox(code, name, qtyToMove, origin, fromShiftcheck = false) {
+    function addToRedBox(code, name, qtyToMove, origin, fromShiftcheck = false, bedNos = []) {
       if (qtyToMove <= 0) return;
+      const normalizedBedNos = Array.isArray(bedNos) ? bedNos.slice(0, qtyToMove) : [];
+      while (normalizedBedNos.length < qtyToMove) normalizedBedNos.push("");
       const existing = state.redboxItems.find((r) => r.code === code && r.origin === origin && Boolean(r.fromShiftcheck) === Boolean(fromShiftcheck));
-      if (existing) existing.qty += qtyToMove;
-      else state.redboxItems.push({
-        id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-        code,
-        name,
-        qty: qtyToMove,
-        origin,
-        fromShiftcheck: Boolean(fromShiftcheck)
-      });
+      if (existing) {
+        existing.qty += qtyToMove;
+        existing.bedNos = [...(existing.bedNos || []), ...normalizedBedNos];
+      } else {
+        state.redboxItems.push({
+          id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+          code,
+          name,
+          qty: qtyToMove,
+          origin,
+          fromShiftcheck: Boolean(fromShiftcheck),
+          bedNos: normalizedBedNos
+        });
+      }
     }
 
     function handleMoveToRedBox(source, id, moveAll = false) {
@@ -2022,7 +2030,9 @@
         if (idx < 0) return;
         const item = state.findItems[idx];
         const qtyToMove = moveAll ? item.qty : Math.min(1, item.qty);
-        addToRedBox(item.code, item.name, qtyToMove, "find", false);
+        const moveOrigin = item.origin || "find";
+        const moveBedNos = Array.isArray(item.bedNos) ? item.bedNos.splice(0, qtyToMove) : [];
+        addToRedBox(item.code, item.name, qtyToMove, moveOrigin, false, moveBedNos);
         item.qty -= qtyToMove;
         if (item.qty <= 0) state.findItems.splice(idx, 1);
       } else if (source === "bedside") {
@@ -2030,7 +2040,11 @@
         if (idx < 0) return;
         const item = state.bedsideActiveItems[idx];
         const qtyToMove = moveAll ? item.qty : Math.min(1, item.qty);
-        addToRedBox(item.code, item.name, qtyToMove, "bedside", false);
+        const slotBeds = [];
+        for (let i = 0; i < qtyToMove; i++) {
+          slotBeds.push(item.bedNo || "");
+        }
+        addToRedBox(item.code, item.name, qtyToMove, "bedside", false, slotBeds);
         item.qty -= qtyToMove;
         if (item.qty <= 0) state.bedsideActiveItems.splice(idx, 1);
       }
@@ -2049,15 +2063,39 @@
       }
 
       const qtyToReturn = moveAll ? item.qty : Math.min(1, item.qty);
+      const poppedBeds = Array.isArray(item.bedNos) ? item.bedNos.splice(0, qtyToReturn) : [];
 
       if (item.origin === "bedside") {
-        const bs = state.bedsideActiveItems.find((b) => b.code === item.code);
-        if (bs) bs.qty += qtyToReturn;
-        else state.bedsideActiveItems.push({ id: "BS-" + Date.now(), code: item.code, name: item.name, qty: qtyToReturn, bedNo: "" });
+        for (let i = 0; i < qtyToReturn; i++) {
+          const bNo = (poppedBeds[i] || "").trim();
+          const bs = state.bedsideActiveItems.find((b) => b.code === item.code && (b.bedNo || "") === bNo);
+          if (bs) {
+            bs.qty += 1;
+          } else {
+            state.bedsideActiveItems.push({
+              id: "BS-" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 5),
+              code: item.code,
+              name: item.name,
+              qty: 1,
+              bedNo: bNo
+            });
+          }
+        }
       } else {
-        const f = state.findItems.find((x) => x.code === item.code);
-        if (f) f.qty += qtyToReturn;
-        else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: qtyToReturn });
+        const f = state.findItems.find((x) => x.code === item.code && (x.origin || "find") === (item.origin || "find"));
+        if (f) {
+          f.qty += qtyToReturn;
+          f.bedNos = [...(f.bedNos || []), ...poppedBeds];
+        } else {
+          state.findItems.push({
+            id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+            code: item.code,
+            name: item.name,
+            qty: qtyToReturn,
+            origin: item.origin || "find",
+            bedNos: poppedBeds
+          });
+        }
       }
 
       item.qty -= qtyToReturn;
@@ -2204,9 +2242,9 @@
                   <div style="font-size:11px;color:#9f1239;">目前紅箱數量：${it.qty}</div>
                 </div>
                 <div class="prev-adj-controls">
-                  <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
-                  <span style="min-width:26px;text-align:center;font-size:14px;">${it.qty}</span>
                   <button type="button" class="prev-adj-btn" data-shift-adj-inc="${it.id}" title="增加 1 件">+</button>
+                  <span style="min-width:26px;text-align:center;font-size:14px;">${it.qty}</span>
+                  <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
                   <button type="button" class="mini-put-btn" data-shift-adj-remove="${it.id}">全移除</button>
                 </div>
               </div>
@@ -2232,7 +2270,7 @@
         : [];
 
       restoredItems.forEach((it) => {
-        addToRedBox(it.code, it.name || it.code, Number(it.qty) || 1, it.origin || "find", false);
+        addToRedBox(it.code, it.name || it.code, Number(it.qty) || 1, it.origin || "find", false, it.bedNos || []);
       });
 
       state.records = state.records.filter(
@@ -2319,24 +2357,45 @@
           item.qty += 1;
           showToast(`已將 ${item.code} 紅箱數量調為 ${item.qty}`);
         } else if (mode === "dec") {
+          const poppedBed = Array.isArray(item.bedNos) ? item.bedNos.pop() || "" : "";
+          const f = state.findItems.find((x) => x.code === item.code && (x.origin || "find") === (item.origin || "find"));
+          if (f) {
+            f.qty += 1;
+            f.bedNos = [...(f.bedNos || []), poppedBed];
+          } else {
+            state.findItems.push({
+              id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              code: item.code,
+              name: item.name,
+              qty: 1,
+              origin: item.origin || "find",
+              bedNos: [poppedBed]
+            });
+          }
           if (item.qty <= 1) {
-            const f = state.findItems.find((x) => x.code === item.code);
-            if (f) f.qty += 1;
-            else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: 1 });
             state.redboxItems.splice(idx, 1);
             showToast(`已移除 ${item.code}（退回須找回 1 件）`);
           } else {
             item.qty -= 1;
-            const f = state.findItems.find((x) => x.code === item.code);
-            if (f) f.qty += 1;
-            else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: 1 });
             showToast(`已調減 ${item.code} 為 ${item.qty} 件（1 件退回須找回）`);
           }
         } else if (mode === "remove") {
           const removedQty = item.qty;
-          const f = state.findItems.find((x) => x.code === item.code);
-          if (f) f.qty += removedQty;
-          else state.findItems.push({ id: "RB-" + Date.now(), code: item.code, name: item.name, qty: removedQty });
+          const poppedBeds = Array.isArray(item.bedNos) ? item.bedNos.splice(0, removedQty) : [];
+          const f = state.findItems.find((x) => x.code === item.code && (x.origin || "find") === (item.origin || "find"));
+          if (f) {
+            f.qty += removedQty;
+            f.bedNos = [...(f.bedNos || []), ...poppedBeds];
+          } else {
+            state.findItems.push({
+              id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              code: item.code,
+              name: item.name,
+              qty: removedQty,
+              origin: item.origin || "find",
+              bedNos: poppedBeds
+            });
+          }
           state.redboxItems.splice(idx, 1);
           showToast(`已移除 ${item.code} 共 ${removedQty} 件（已退回須找回）`);
         }
@@ -2456,7 +2515,8 @@
         code: x.code,
         name: x.name,
         qty: Number(x.qty) || 0,
-        origin: x.origin || "find"
+        origin: x.origin || "find",
+        bedNos: Array.isArray(x.bedNos) ? x.bedNos.slice() : []
       }));
 
       if (state.currentPhotoDataUrl) {
