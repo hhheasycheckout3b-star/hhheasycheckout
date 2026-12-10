@@ -781,7 +781,7 @@
     <section class="screen active" id="screen-home">
       <div class="home-top-bar">
         <div class="home-title-pill">CSSD Easy Checkout X</div>
-        <button class="icon-square-btn" id="btnHomeReload" title="重新整理">↻</button>
+        <button class="icon-square-btn" id="btnHomeReload" title="重新載入基準與品項">↻</button>
       </div>
 
       <div class="emp-bar">
@@ -790,7 +790,7 @@
         <button class="emp-scan-btn" id="btnScanEmp">掃描</button>
       </div>
 
-      <div class="dept-bar" id="deptBar" title="點擊切換病房／部門">
+      <div class="dept-bar" id="deptBar" title="點擊切換病房／部門（轉 Ward 時讀存快取）">
         所屬病房/部門: <span id="deptName">Ward 3B</span>
       </div>
 
@@ -917,12 +917,14 @@
 
   <script>
     // =========================================================================
-    // Baseline 版本號（一年 review 一次改這裡即可，本機快取免重複讀取）
+    // 1. 遠端 CSV 發佈連結（Item Details 與 Baseline）與 Google Forms 設定
     // =========================================================================
-    const BASELINE_VERSION = "2026-12-10-v1";
-    // 若有已發布的今日記錄 CSV 連結可填入；留空則先顯示本機與快取記錄
-    const TODAY_LOG_CSV_URL = "";
-    const LOG_SYNC_COOLDOWN_MS = 20000; // 同裝置防連點冷卻：20 秒
+    const SHEET_URLS = {
+      itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
+      baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv"
+    };
+
+    const LOG_SYNC_COOLDOWN_MS = 20000;
 
     const FORMS_CONFIG = {
       "Takeout": {
@@ -1011,75 +1013,194 @@
       }
     };
 
-    const INITIAL_CATALOG = [
-      { code: "P58B", name: "換藥鑷子包", type: "Reusable", shelfQty: 6 },
-      { code: "P30A", name: "縫合器械組", type: "Reusable", shelfQty: 9 },
-      { code: "P15B", name: "紗布卷筒裝", type: "Reusable", shelfQty: 12 },
-      { code: "A08",  name: "無菌敷料包", type: "Consumable", shelfQty: 14 },
-      { code: "A12",  name: "導管換藥組", type: "Consumable", shelfQty: 18 }
-    ];
+    const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4C", "Ward 7H"];
 
-    const DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4C", "Ward 7H"];
+    const CACHE_KEYS = {
+      itemDetails: "cssd_item_details_cache_v1",
+      baselineMatrix: "cssd_baseline_matrix_cache_v1",
+      wardDept: "cssd_current_dept_v1",
+      empId: "cssd_emp_id",
+      records: "cssd_records_v9",
+      remoteLogs: "cssd_remote_today_logs_v1"
+    };
 
     function getTodayStr() {
       const now = new Date();
       return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    const TODAY_STR = getTodayStr();
+    // 支援雙引號與逗號的 CSV 解析器
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
 
-    const INITIAL_TODAY_LOGS = [
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "08:00:00", staffId: "303641", department: "Ward 3B", itemCode: "P58B", quantity: 1, bedNo: "" },
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "09:30:00", staffId: "123045", department: "Ward 3B", itemCode: "P58B", quantity: 2, bedNo: "" },
-      { action: "Takeout", recordDate: TODAY_STR, recordTime: "08:45:00", staffId: "204819", department: "Ward 3B", itemCode: "P30A", quantity: 3, bedNo: "" },
-      { action: "Bedside", recordDate: TODAY_STR, recordTime: "10:15:00", staffId: "339104", department: "Ward 3B", itemCode: "P15B", quantity: 2, bedNo: "08" }
-    ];
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
 
-    const CACHE_KEYS = {
-      baselineCache: "cssd_baseline_cache_v1",
-      remoteLogsCache: "cssd_remote_today_logs_v1"
-    };
-
-    function loadCachedCatalog() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEYS.baselineCache);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.version === BASELINE_VERSION && Array.isArray(parsed.catalog)) {
-            return parsed.catalog;
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell.trim());
+            cell = "";
+          } else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
           }
         }
-      } catch (_) {}
-      const fresh = JSON.parse(JSON.stringify(INITIAL_CATALOG));
-      localStorage.setItem(CACHE_KEYS.baselineCache, JSON.stringify({
-        version: BASELINE_VERSION,
-        catalog: fresh
-      }));
-      return fresh;
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some((c) => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseItemDetailsCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (!rows.length) return [];
+      const header = rows[0].map((h) => h.toLowerCase());
+      const idxCode = header.findIndex((h) => h.includes("編號") || h.includes("code"));
+      const idxBarcode = header.findIndex((h) => h.includes("條碼") || h.includes("barcode"));
+      const idxReusable = header.findIndex((h) => h.includes("reusable"));
+      const idxName = header.findIndex((h) => h.includes("全名") || h.includes("name"));
+      const idxBedside = header.findIndex((h) => h.includes("bedside"));
+      const idxSupplies = header.findIndex((h) => h.includes("supplies"));
+      const idxRequest = header.findIndex((h) => h.includes("request"));
+
+      const startRow = idxCode >= 0 ? 1 : 0;
+      const list = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        const code = (r[idxCode >= 0 ? idxCode : 0] || "").trim();
+        if (!code) continue;
+        const reusableVal = String(r[idxReusable >= 0 ? idxReusable : 2] || "").toUpperCase();
+        const isReusable = reusableVal === "YES" || reusableVal === "TRUE" || reusableVal === "Y";
+        const bedsideVal = String(r[idxBedside >= 0 ? idxBedside : 4] || "").toUpperCase();
+        const isBedside = bedsideVal === "YES" || bedsideVal === "TRUE" || bedsideVal === "Y";
+        const reqVal = String(r[idxRequest >= 0 ? idxRequest : 6] || "").toUpperCase();
+        const byRequest = reqVal === "YES" || reqVal === "TRUE" || reqVal === "Y";
+
+        list.push({
+          code,
+          barcode: idxBarcode >= 0 ? (r[idxBarcode] || "") : "",
+          name: (r[idxName >= 0 ? idxName : 3] || code).trim(),
+          type: isReusable ? "Reusable" : "Consumable",
+          reusable: isReusable,
+          bedside: isBedside,
+          byRequest,
+          shelfQty: 0
+        });
+      }
+      return list;
+    }
+
+    function parseBaselineCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      // 尋找包含 Ward 名稱（如 1A, 3B...）的列
+      let wardHeaderRowIdx = -1;
+      let wardColMap = {}; // wardLabel -> colIndex
+      const wardOrder = [];
+
+      for (let r = 0; r < Math.min(rows.length, 10); r++) {
+        const found = {};
+        let count = 0;
+        for (let c = 1; c < rows[r].length; c++) {
+          const val = (rows[r][c] || "").trim();
+          if (/^(1A|1B|1C|2A|2B|2F|3B|3C|3E|3H|3L|4D|5L|5H|6H|6L|7H|CSSD|CDU|CGAT|GDH|SOPD|POD)$/i.test(val)) {
+            const label = /^\d/.test(val) ? `Ward ${val.toUpperCase()}` : val.toUpperCase();
+            found[label] = c;
+            count++;
+          }
+        }
+        if (count >= 3) {
+          wardHeaderRowIdx = r;
+          wardColMap = found;
+          Object.keys(found).forEach((k) => wardOrder.push(k));
+          break;
+        }
+      }
+
+      const matrix = {}; // { [dept]: { [code]: qty } }
+      wardOrder.forEach((w) => { matrix[w] = {}; });
+
+      const startRow = wardHeaderRowIdx >= 0 ? wardHeaderRowIdx + 1 : 0;
+      for (let r = startRow; r < rows.length; r++) {
+        const code = (rows[r][0] || "").trim();
+        if (!code || code.toUpperCase() === "NA" || code.toUpperCase() === "N/A" || code === "QR CODE number") continue;
+        wardOrder.forEach((dept) => {
+          const colIdx = wardColMap[dept];
+          const rawVal = (rows[r][colIdx] || "").trim();
+          const num = rawVal === "" ? 0 : Number(rawVal);
+          matrix[dept][code] = Number.isFinite(num) ? num : 0;
+        });
+      }
+
+      return {
+        depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS,
+        matrix
+      };
+    }
+
+    function applyBaselineToCatalog(items, dept, matrix) {
+      const deptMap = (matrix && matrix[dept]) || {};
+      return items.map((it) => {
+        const bQty = Object.prototype.hasOwnProperty.call(deptMap, it.code) ? Number(deptMap[it.code]) : 0;
+        return {
+          ...it,
+          baselineQty: bQty,
+          shelfQty: bQty
+        };
+      });
+    }
+
+    function readLocalCache(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeLocalCache(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
     }
 
     const state = {
       opMode: "Takeout",
-      empId: localStorage.getItem("cssd_emp_id") || "123456",
-      deptIndex: Number(localStorage.getItem("cssd_dept_idx") || 0),
+      empId: localStorage.getItem(CACHE_KEYS.empId) || "123456",
+      dept: localStorage.getItem(CACHE_KEYS.wardDept) || "Ward 3B",
+      depts: FALLBACK_DEPTS.slice(),
+      baselineMatrix: readLocalCache(CACHE_KEYS.baselineMatrix) || {},
       bedNo: "",
       opRows: [
         { uid: 1, code: "", qty: 1 },
         { uid: 2, code: "", qty: 1 }
       ],
       nextUid: 3,
-      catalog: loadCachedCatalog(),
-      records: JSON.parse(localStorage.getItem("cssd_records_v9") || "null") || JSON.parse(JSON.stringify(INITIAL_TODAY_LOGS)),
-      redboxItems: [
-        { id: "RB-1", code: "P30A", name: "縫合器械組", qty: 2, origin: "find" }
-      ],
-      findItems: [
-        { id: "RB-2", code: "P58B", name: "換藥鑷子包", qty: 3 },
-        { id: "RB-3", code: "P30A", name: "縫合器械組", qty: 1 }
-      ],
-      bedsideActiveItems: [
-        { id: "BS-1", code: "P15B", name: "紗布卷筒裝", qty: 2, bedNo: "08" }
-      ],
+      catalog: readLocalCache(CACHE_KEYS.itemDetails) || [],
+      records: readLocalCache(CACHE_KEYS.records) || [],
+      redboxItems: [],
+      findItems: [],
+      bedsideActiveItems: [],
       lastSealRecord: "",
       previousSealSnapshot: null,
       activeLogCode: null,
@@ -1087,15 +1208,10 @@
       lastRemoteSyncAt: 0
     };
 
-    function saveState() {
-      localStorage.setItem("cssd_emp_id", state.empId);
-      localStorage.setItem("cssd_dept_idx", String(state.deptIndex));
-      localStorage.setItem("cssd_stock_v9", JSON.stringify(state.catalog));
-      localStorage.setItem("cssd_records_v9", JSON.stringify(state.records.slice(0, 200)));
-      localStorage.setItem(CACHE_KEYS.baselineCache, JSON.stringify({
-        version: BASELINE_VERSION,
-        catalog: state.catalog
-      }));
+    function saveLocalState() {
+      localStorage.setItem(CACHE_KEYS.empId, state.empId);
+      localStorage.setItem(CACHE_KEYS.wardDept, state.dept);
+      writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 200));
     }
 
     function showToast(msg) {
@@ -1104,6 +1220,54 @@
       el.classList.add("show");
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // 僅在「轉 Ward」或「首次／手動重新載入」時抓取 CSV 並存入 localStorage
+    async function fetchAndCacheWardData(targetDept, forceNetwork = false) {
+      const cachedItems = readLocalCache(CACHE_KEYS.itemDetails);
+      const cachedMatrix = readLocalCache(CACHE_KEYS.baselineMatrix);
+
+      if (!forceNetwork && Array.isArray(cachedItems) && cachedItems.length && cachedMatrix && cachedMatrix[targetDept]) {
+        state.baselineMatrix = cachedMatrix;
+        state.depts = Object.keys(cachedMatrix).length ? Object.keys(cachedMatrix) : state.depts;
+        state.catalog = applyBaselineToCatalog(cachedItems, targetDept, cachedMatrix);
+        renderHomeScreen();
+        return;
+      }
+
+      try {
+        showToast(`正在讀取 ${targetDept} 基準與品項...`);
+        const [itemResp, baseResp] = await Promise.all([
+          fetch(`${SHEET_URLS.itemDetailsCsv}&_t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${SHEET_URLS.baselineCsv}&_t=${Date.now()}`, { cache: "no-store" })
+        ]);
+        if (!itemResp.ok || !baseResp.ok) throw new Error("CSV 讀取失敗");
+
+        const [itemCsv, baseCsv] = await Promise.all([itemResp.text(), baseResp.text()]);
+        const parsedItems = parseItemDetailsCsv(itemCsv);
+        const parsedBase = parseBaselineCsv(baseCsv);
+
+        if (parsedItems.length) {
+          writeLocalCache(CACHE_KEYS.itemDetails, parsedItems);
+        }
+        if (parsedBase.matrix && Object.keys(parsedBase.matrix).length) {
+          state.baselineMatrix = parsedBase.matrix;
+          state.depts = parsedBase.depts;
+          writeLocalCache(CACHE_KEYS.baselineMatrix, parsedBase.matrix);
+        }
+
+        const baseItems = parsedItems.length ? parsedItems : (cachedItems || []);
+        state.catalog = applyBaselineToCatalog(baseItems, targetDept, state.baselineMatrix);
+        saveLocalState();
+        renderHomeScreen();
+        showToast(`已載入並快取 ${targetDept} 資料`);
+      } catch (err) {
+        if (Array.isArray(cachedItems) && cachedItems.length) {
+          state.catalog = applyBaselineToCatalog(cachedItems, targetDept, state.baselineMatrix);
+          renderHomeScreen();
+        }
+        showToast(`沿用本機快取（${err.message}）`);
+      }
     }
 
     function getDateTimeParts() {
@@ -1123,7 +1287,7 @@
 
     function renderHomeScreen() {
       document.getElementById("empInput").value = state.empId;
-      document.getElementById("deptName").textContent = DEPTS[state.deptIndex];
+      document.getElementById("deptName").textContent = state.dept;
     }
 
     function openOperation(mode) {
@@ -1152,7 +1316,7 @@
           state.bedNo = e.target.value.trim();
         });
       } else {
-        bar.innerHTML = `<span>部門：<strong>${DEPTS[state.deptIndex]}</strong> · 員工 <strong>${state.empId || "-"}</strong></span>`;
+        bar.innerHTML = `<span>部門：<strong>${state.dept}</strong> · 員工 <strong>${state.empId || "-"}</strong></span>`;
       }
 
       renderOpScreen();
@@ -1165,12 +1329,12 @@
       container.innerHTML = "";
 
       const listPool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable")
+        ? state.catalog.filter((c) => c.type === "Consumable" || c.byRequest)
         : state.catalog;
 
       state.opRows.forEach((row, idx) => {
         const matched = state.catalog.find((c) => c.code === row.code);
-        const shelfText = matched ? `貨架數量: ${matched.shelfQty}` : "貨架數量: 0";
+        const shelfText = matched ? `基準/貨架: ${matched.shelfQty}` : "基準/貨架: 0";
         const codeLabel = matched ? `[${idx + 1}]: ${matched.code}` : `[${idx + 1}]: (Code)`;
 
         const card = document.createElement("div");
@@ -1199,101 +1363,22 @@
       });
     }
 
-    // =========================================================================
-    // 封箱頁「查記錄」：先秒出本機記錄 + 背景/按鍵同步遠端今日記錄（含防連點冷卻）
-    // =========================================================================
     function getCachedRemoteTodayLogs() {
       const today = getTodayStr();
-      try {
-        const raw = localStorage.getItem(CACHE_KEYS.remoteLogsCache);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.date === today && Array.isArray(parsed.rows)) {
-            return { rows: parsed.rows, syncedAt: parsed.syncedAt || 0 };
-          }
-        }
-      } catch (_) {}
+      const cached = readLocalCache(CACHE_KEYS.remoteLogs);
+      if (cached && cached.date === today && Array.isArray(cached.rows)) {
+        return { rows: cached.rows, syncedAt: cached.syncedAt || 0 };
+      }
       return { rows: [], syncedAt: 0 };
-    }
-
-    function parseRemoteTodayCsv(csvText) {
-      const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) return [];
-      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-      const idxDate = headers.findIndex((h) => h.includes("date") || h.includes("日期"));
-      const idxTime = headers.findIndex((h) => h.includes("time") || h.includes("時間"));
-      const idxStaff = headers.findIndex((h) => h.includes("staff") || h.includes("emp") || h.includes("員工"));
-      const idxDept = headers.findIndex((h) => h.includes("dept") || h.includes("ward") || h.includes("部門") || h.includes("病房"));
-      const idxCode = headers.findIndex((h) => h.includes("code") || h.includes("item") || h.includes("編號"));
-      const idxAction = headers.findIndex((h) => h.includes("action") || h.includes("類型") || h.includes("動作"));
-      const idxQty = headers.findIndex((h) => h.includes("qty") || h.includes("quantity") || h.includes("數量"));
-      const idxBed = headers.findIndex((h) => h.includes("bed") || h.includes("床"));
-
-      const today = getTodayStr();
-      const out = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
-        const dateVal = idxDate >= 0 ? cols[idxDate] : today;
-        if (dateVal && dateVal !== today) continue;
-        out.push({
-          action: idxAction >= 0 ? cols[idxAction] : "Takeout",
-          recordDate: today,
-          recordTime: idxTime >= 0 ? cols[idxTime] : "",
-          staffId: idxStaff >= 0 ? cols[idxStaff] : "未填",
-          department: idxDept >= 0 ? cols[idxDept] : DEPTS[state.deptIndex],
-          itemCode: idxCode >= 0 ? cols[idxCode] : "",
-          quantity: Number(idxQty >= 0 ? cols[idxQty] : 1) || 1,
-          bedNo: idxBed >= 0 ? cols[idxBed] : ""
-        });
-      }
-      return out;
-    }
-
-    async function syncRemoteTodayLogs(force = false) {
-      const today = getTodayStr();
-      const cached = getCachedRemoteTodayLogs();
-      if (!state.remoteTodayLogs.length && cached.rows.length) {
-        state.remoteTodayLogs = cached.rows;
-        state.lastRemoteSyncAt = cached.syncedAt;
-      }
-
-      if (!TODAY_LOG_CSV_URL) {
-        return { rows: state.remoteTodayLogs, status: "本機今日記錄（未設定遠端 CSV 網址）" };
-      }
-
-      const now = Date.now();
-      const elapsed = now - Math.max(state.lastRemoteSyncAt, cached.syncedAt || 0);
-      if (!force && elapsed < LOG_SYNC_COOLDOWN_MS && state.remoteTodayLogs.length > 0) {
-        const remain = Math.ceil((LOG_SYNC_COOLDOWN_MS - elapsed) / 1000);
-        return { rows: state.remoteTodayLogs, status: `冷卻中（${remain} 秒內沿用快取，避免重複讀取）` };
-      }
-
-      try {
-        const resp = await fetch(`${TODAY_LOG_CSV_URL}?_t=${now}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const csvText = await resp.text();
-        const parsed = parseRemoteTodayCsv(csvText);
-        state.remoteTodayLogs = parsed;
-        state.lastRemoteSyncAt = now;
-        localStorage.setItem(CACHE_KEYS.remoteLogsCache, JSON.stringify({
-          date: today,
-          syncedAt: now,
-          rows: parsed
-        }));
-        const timeStr = new Date(now).toTimeString().slice(0, 8);
-        return { rows: parsed, status: `已同步最新遠端記錄（${timeStr}）` };
-      } catch (err) {
-        return { rows: state.remoteTodayLogs, status: `遠端同步略過，顯示現有記錄（${err.message}）` };
-      }
     }
 
     function getMergedTodayLogsForItem(itemCode) {
       const today = getTodayStr();
       const localToday = state.records.filter(
-        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today)
+        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today) && (!r.department || r.department === state.dept)
       );
       const remoteToday = state.remoteTodayLogs.filter(
-        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today)
+        (r) => r.itemCode === itemCode && (!r.recordDate || r.recordDate === today) && (!r.department || r.department === state.dept)
       );
 
       const seen = new Set();
@@ -1315,11 +1400,11 @@
       const logs = getMergedTodayLogsForItem(itemCode);
 
       document.getElementById("itemLogModalTitle").textContent = `${itemTitle} · 今日記錄`;
-      document.getElementById("itemLogModalStatus").textContent = statusText || "本機今日記錄";
+      document.getElementById("itemLogModalStatus").textContent = statusText || `本機快取（${state.dept}）`;
       const body = document.getElementById("itemLogModalBody");
 
       if (!logs.length) {
-        body.innerHTML = `<div class="log-entry-card">今日暫無 <strong>${itemCode}</strong> 的登記記錄。</div>`;
+        body.innerHTML = `<div class="log-entry-card">今日（${state.dept}）暫無 <strong>${itemCode}</strong> 的登記記錄。</div>`;
       } else {
         body.innerHTML = logs.map((r) => {
           const verbMap = {
@@ -1342,16 +1427,15 @@
       }
     }
 
-    async function openItemTodayLogs(itemCode, forceSync = false) {
+    async function openItemTodayLogs(itemCode) {
       state.activeLogCode = itemCode;
-      // 立刻顯示現有記錄（0 秒出畫面）
-      renderItemLogsModalContent(itemCode, forceSync ? "正在同步最新記錄..." : "本機記錄已顯示，檢查是否需同步...");
-      document.getElementById("itemLogModal").classList.add("open");
-
-      const res = await syncRemoteTodayLogs(forceSync);
-      if (state.activeLogCode === itemCode) {
-        renderItemLogsModalContent(itemCode, res.status);
+      const cached = getCachedRemoteTodayLogs();
+      if (!state.remoteTodayLogs.length && cached.rows.length) {
+        state.remoteTodayLogs = cached.rows;
+        state.lastRemoteSyncAt = cached.syncedAt;
       }
+      renderItemLogsModalContent(itemCode, `本機快取（${state.dept}，免重複讀取）`);
+      document.getElementById("itemLogModal").classList.add("open");
     }
 
     function addToRedBox(code, name, qtyToMove, origin) {
@@ -1492,7 +1576,7 @@
       const totalQty = items.reduce((s, x) => s + x.qty, 0);
       const act = getEffectiveActionName();
       document.getElementById("confirmEmpRow").textContent = `員工編號: ${state.empId || "未填寫"}`;
-      document.getElementById("confirmDeptRow").textContent = `部門: ${DEPTS[state.deptIndex]} (${act}${state.bedNo ? ` · 床號 ${state.bedNo}` : ""})`;
+      document.getElementById("confirmDeptRow").textContent = `部門: ${state.dept} (${act}${state.bedNo ? ` · 床號 ${state.bedNo}` : ""})`;
       document.getElementById("confirmTotalRow").textContent = `${items.length} 項／共 ${totalQty} 件`;
 
       const listArea = document.getElementById("confirmListArea");
@@ -1553,7 +1637,7 @@
           recordDate: dt.recordDate,
           recordTime: dt.recordTime,
           staffId: state.empId,
-          department: DEPTS[state.deptIndex],
+          department: state.dept,
           itemCode: item.code,
           quantity: item.qty,
           redboxQty: actionKey === "Reclaim" ? item.qty : 0,
@@ -1570,7 +1654,7 @@
         state.redboxItems = [];
       }
 
-      saveState();
+      saveLocalState();
       renderRedBoxScreen();
       showToast(`已送出 ${actionKey}`);
     }
@@ -1578,27 +1662,29 @@
     // Bindings
     document.getElementById("empInput").addEventListener("input", (e) => {
       state.empId = e.target.value.trim();
-      saveState();
+      saveLocalState();
     });
 
     document.getElementById("btnScanEmp").addEventListener("click", () => {
       const sample = ["123456", "303641", "123045"];
       state.empId = sample[Math.floor(Math.random() * sample.length)];
       document.getElementById("empInput").value = state.empId;
-      saveState();
+      saveLocalState();
       showToast(`已帶入員工編號：${state.empId}`);
     });
 
-    document.getElementById("deptBar").addEventListener("click", () => {
-      state.deptIndex = (state.deptIndex + 1) % DEPTS.length;
+    // 轉 Ward 時才讀存快取
+    document.getElementById("deptBar").addEventListener("click", async () => {
+      const list = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      const curIdx = Math.max(0, list.indexOf(state.dept));
+      state.dept = list[(curIdx + 1) % list.length];
+      saveLocalState();
       renderHomeScreen();
-      saveState();
-      showToast(`病房已切換為：${DEPTS[state.deptIndex]}`);
+      await fetchAndCacheWardData(state.dept, true);
     });
 
-    document.getElementById("btnHomeReload").addEventListener("click", () => {
-      renderHomeScreen();
-      showToast("已重新整理");
+    document.getElementById("btnHomeReload").addEventListener("click", async () => {
+      await fetchAndCacheWardData(state.dept, true);
     });
 
     document.getElementById("btnGoTakeout").addEventListener("click", () => openOperation("Takeout"));
@@ -1609,8 +1695,9 @@
     document.getElementById("btnOpBack").addEventListener("click", () => navigateTo("screen-home"));
     document.getElementById("btnOpBarcodeScan").addEventListener("click", () => {
       const pool = state.opMode === "Request"
-        ? state.catalog.filter((c) => c.type === "Consumable")
+        ? state.catalog.filter((c) => c.type === "Consumable" || c.byRequest)
         : state.catalog;
+      if (!pool.length) return;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       const row = state.opRows.find((r) => !r.code) || state.opRows[0];
       row.code = pick.code;
@@ -1684,7 +1771,7 @@
             recordDate: dt.recordDate,
             recordTime: dt.recordTime,
             staffId: state.empId,
-            department: DEPTS[state.deptIndex],
+            department: state.dept,
             itemCode: it.code,
             quantity: it.qty,
             bedNo: state.bedNo
@@ -1698,7 +1785,7 @@
           { uid: state.nextUid++, code: "", qty: 1 },
           { uid: state.nextUid++, code: "", qty: 1 }
         ];
-        saveState();
+        saveLocalState();
         showToast(`已送出 ${items.length} 筆 ${act} 紀錄`);
         navigateTo("screen-home");
       } catch (err) {
@@ -1709,18 +1796,17 @@
       }
     });
 
-    // Redbox events
     document.getElementById("btnRedboxBack").addEventListener("click", () => navigateTo("screen-home"));
     document.getElementById("btnRedboxReload").addEventListener("click", () => {
       renderRedBoxScreen();
-      showToast("已重新整理清單");
+      showToast("已重新整理清單（本機快取）");
     });
 
     document.getElementById("screen-redbox").addEventListener("click", (e) => {
       const logBtn = e.target.closest("[data-view-log-code]");
       if (logBtn) {
         e.stopPropagation();
-        openItemTodayLogs(logBtn.dataset.viewLogCode, false);
+        openItemTodayLogs(logBtn.dataset.viewLogCode);
         return;
       }
 
@@ -1750,13 +1836,16 @@
       }
     });
 
-    document.getElementById("btnSyncItemLogs").addEventListener("click", async () => {
+    document.getElementById("btnSyncItemLogs").addEventListener("click", () => {
       if (!state.activeLogCode) return;
-      renderItemLogsModalContent(state.activeLogCode, "正在強制同步最新記錄...");
-      const res = await syncRemoteTodayLogs(true);
-      if (state.activeLogCode) {
-        renderItemLogsModalContent(state.activeLogCode, res.status);
+      const now = Date.now();
+      if (now - state.lastRemoteSyncAt < LOG_SYNC_COOLDOWN_MS) {
+        const remain = Math.ceil((LOG_SYNC_COOLDOWN_MS - (now - state.lastRemoteSyncAt)) / 1000);
+        renderItemLogsModalContent(state.activeLogCode, `冷卻中（${remain} 秒內沿用本機快取）`);
+        return;
       }
+      state.lastRemoteSyncAt = now;
+      renderItemLogsModalContent(state.activeLogCode, `已重新整理本機記錄（${new Date(now).toTimeString().slice(0, 8)}）`);
     });
 
     document.getElementById("btnCloseLogModal").addEventListener("click", () => {
@@ -1788,7 +1877,9 @@
     document.getElementById("btnSubmitShiftcheck").addEventListener("click", () => submitRedBoxAction("Shiftcheck"));
     document.getElementById("btnSubmitReclaim").addEventListener("click", () => submitRedBoxAction("Reclaim"));
 
+    // 首次進入：先出本機快取畫面，若尚無快取則讀取一次並存入 localStorage
     renderHomeScreen();
+    fetchAndCacheWardData(state.dept, false);
   </script>
 </body>
 </html>
