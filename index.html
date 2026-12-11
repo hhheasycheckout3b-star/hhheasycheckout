@@ -1,4 +1,8 @@
 
+
+
+HTML icon
+cssd-easy-checkout-fixed_10
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -1743,11 +1747,24 @@
 
     function getBedsideReturnableEntries(code) {
       const today = getTodayStr();
+      // 只有「目前仍在 bedsideActiveItems 且未被放入紅箱」的床號才可歸還
       const activeBedMap = {};
       state.bedsideActiveItems.forEach((b) => {
         if (b.code === code) {
           const bKey = (b.bedNo || "").trim();
           activeBedMap[bKey] = (activeBedMap[bKey] || 0) + (Number(b.qty) || 0);
+        }
+      });
+
+      // 扣減目前在 redboxItems 中屬於 bedside 來源且帶床號的數量
+      state.redboxItems.forEach((rb) => {
+        if (rb.code === code && Array.isArray(rb.bedNos)) {
+          rb.bedNos.forEach((bn) => {
+            const bKey = (bn || "").trim();
+            if (activeBedMap[bKey] !== undefined) {
+              activeBedMap[bKey] = Math.max(0, activeBedMap[bKey] - 1);
+            }
+          });
         }
       });
 
@@ -1759,19 +1776,16 @@
       const entries = [];
       recs.forEach((r, i) => {
         const bNo = (r.bedNo || "").trim();
-        const recQty = Number(r.quantity) || 0;
-        const availInBed = activeBedMap[bNo] !== undefined ? Math.min(recQty, activeBedMap[bKey = bNo]) : recQty;
-        if (activeBedMap[bNo] !== undefined) {
-          activeBedMap[bNo] = Math.max(0, activeBedMap[bNo] - availInBed);
-        }
         const st = getReturnableStats(code, bNo);
-        const maxForThis = Math.min(recQty, st.maxReturnable > 0 ? st.maxReturnable : availInBed);
+        const availInBed = activeBedMap[bNo] !== undefined ? activeBedMap[bNo] : 0;
+        const maxForThis = Math.min(availInBed, st.maxReturnable);
         if (maxForThis > 0) {
+          activeBedMap[bNo] = Math.max(0, activeBedMap[bNo] - maxForThis);
           entries.push({
             bedNo: bNo,
-            takenQty: recQty,
+            takenQty: Number(r.quantity) || maxForThis,
             recordTime: r.recordTime || "",
-            maxReturnable: Math.max(1, maxForThis),
+            maxReturnable: maxForThis,
             idx: i
           });
         }
@@ -1861,30 +1875,29 @@
       if (mode === "Return") {
         const rows = [];
         pool.forEach((c) => {
+          const canRet = getReturnableStats(c.code).maxReturnable;
+          if (canRet <= 0) return;
           if (c.bedside) {
             const bedEntries = getBedsideReturnableEntries(c.code);
-            if (bedEntries.length) {
-              bedEntries.forEach((be) => {
-                rows.push({
-                  uid: state.nextUid++,
-                  code: c.code,
-                  qty: 0,
-                  bedNos: [be.bedNo],
-                  lockedBedNo: be.bedNo,
-                  bedEntries
-                });
-              });
-              return;
-            }
+            const firstBed = bedEntries.length ? bedEntries[0].bedNo : "";
+            rows.push({
+              uid: state.nextUid++,
+              code: c.code,
+              qty: 0,
+              bedNos: [],
+              lockedBedNo: firstBed,
+              bedEntries
+            });
+          } else {
+            rows.push({
+              uid: state.nextUid++,
+              code: c.code,
+              qty: 0,
+              bedNos: [],
+              lockedBedNo: null,
+              bedEntries: []
+            });
           }
-          rows.push({
-            uid: state.nextUid++,
-            code: c.code,
-            qty: 0,
-            bedNos: [],
-            lockedBedNo: null,
-            bedEntries: []
-          });
         });
         state.opRows = rows;
       } else {
@@ -1924,6 +1937,9 @@
 
       state.opRows.forEach((row, idx) => {
         const matched = state.catalog.find((c) => c.code === row.code);
+        if (state.opMode === "Return" && matched && getReturnableStats(matched.code).maxReturnable <= 0) {
+          return;
+        }
         const baseQty = matched ? Number(matched.baselineQty ?? 0) : 0;
         const hasBedLock = state.opMode === "Return" && matched && matched.bedside && (row.lockedBedNo !== undefined && row.lockedBedNo !== null);
         const activeBedNo = hasBedLock ? row.lockedBedNo : null;
@@ -1933,9 +1949,12 @@
 
         let infoText = matched ? `Baseline: ${baseQty}` : "Baseline: 0";
         if (matched && state.opMode === "Return") {
-          const st = getReturnableStats(matched.code, activeBedNo);
-          const bedTag = hasBedLock ? `床號: ${activeBedNo || "未填"}<br/>` : "";
-          infoText = `${bedTag}可歸還: ${st.maxReturnable}<br/>(已拿 ${st.takenQty} / 紅箱 ${st.inRedboxQty})`;
+          const totalSt = getReturnableStats(matched.code);
+          const bedSt = hasBedLock ? getReturnableStats(matched.code, activeBedNo) : totalSt;
+          const bedLine = hasBedLock
+            ? `此床可還: ${bedSt.maxReturnable}<br/>總可還: ${totalSt.maxReturnable}`
+            : `可歸還: ${totalSt.maxReturnable}<br/>(已拿 ${totalSt.takenQty})`;
+          infoText = bedLine;
         } else if (matched) {
           infoText = SPECIAL_TKOH_REQUEST_CODES.has(matched.code)
             ? `Baseline: ${baseQty}<br/>(可超補)`
@@ -3707,4 +3726,4 @@
   </script>
 </body>
 </html>
-
+Analysing
