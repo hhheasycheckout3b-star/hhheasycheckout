@@ -129,10 +129,10 @@
       line-height: 1.35;
     }
 
-    .home-4btn-wrap {
+    .home-4row-wrap {
       padding: 14px;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
       gap: 12px;
       flex: 1;
     }
@@ -141,108 +141,52 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+      height: 100%;
     }
 
-    .half-action-btn {
+    .uniform-home-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 92px;
       border-radius: 14px;
-      padding: 16px 10px;
+      padding: 12px 14px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 12px;
       cursor: pointer;
       border: 2px solid transparent;
       transition: transform 0.08s ease;
     }
 
-    .half-action-btn:active { transform: scale(0.98); }
+    .uniform-home-btn:active { transform: scale(0.98); }
+
+    .uniform-home-btn.stack-col {
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 8px;
+    }
 
     .btn-takeout { background: #ecfeff; border-color: #06b6d4; color: #0e7490; }
     .btn-return { background: #fff7ed; border-color: #fb923c; color: #c2410c; }
+    .btn-consumable { background: #ede9fe; border-color: #8b5cf6; color: #4c1d95; }
+    .btn-redbox { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .btn-stockview { background: #f0fdf4; border-color: #16a34a; color: #166534; }
 
-    .badge-circle-sm {
-      width: 48px;
-      height: 48px;
+    .uniform-icon-circle {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
     }
 
-    .half-action-label { font-size: 16px; font-weight: 900; }
-
-    .consumable-banner-btn {
-      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-      border: 2px solid #8b5cf6;
-      color: #4c1d95;
-      border-radius: 14px;
-      padding: 15px 14px;
-      font-size: 17px;
-      font-weight: 900;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .settle-redbox-btn {
-      background: linear-gradient(135deg, #fee2e2, #fecaca);
-      border: 2px solid #dc2626;
-      color: #991b1b;
-      border-radius: 14px;
-      padding: 16px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .badge-circle-lg {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .settle-title { font-size: 19px; font-weight: 900; }
-
-    .ward-5num-footer {
-      background: #f8fafc;
-      border-top: 2px solid #cbd5e1;
-      padding: 10px 12px 12px;
-    }
-
-    .ward-5num-title {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 900;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    .ward-5num-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-    }
-
-    .ward-5num-cell {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 5px 3px;
-      text-align: center;
-    }
-
-    .ward-5num-lbl { font-size: 10px; font-weight: 800; color: #64748b; }
-    .ward-5num-val { font-size: 15px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+    .uniform-btn-label { font-size: 17px; font-weight: 900; letter-spacing: 0.3px; }
 
     .op-header {
       display: flex;
@@ -892,71 +836,68 @@
 
       <div class="workday-banner" id="workdayBanner">CSSD 工作天判定中...</div>
 
-      <div class="home-4btn-wrap">
+      <div class="home-4row-wrap">
+        <!-- 第 1 行：拿出物品 & 歸還物品 -->
         <div class="reusable-row-2">
-          <button class="half-action-btn btn-takeout" id="btnGoTakeout">
-            <span class="badge-circle-sm">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                <path d="M3 4H5.6L7.8 14.5C8 15.4 8.8 16 9.7 16H18.2C19.1 16 19.9 15.4 20.1 14.5L21.6 7.5H6.5" stroke="#0891b2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="10" cy="19.5" r="1.8" fill="#0891b2"/>
-                <circle cx="18" cy="19.5" r="1.8" fill="#0891b2"/>
+          <button class="uniform-home-btn stack-col btn-takeout" id="btnGoTakeout">
+            <span class="uniform-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5H5.5L7.6 14.5C7.8 15.4 8.6 16 9.5 16H17.8C18.7 16 19.5 15.4 19.7 14.5L21 8H6.5"/>
+                <circle cx="9.5" cy="19.5" r="1.5"/>
+                <circle cx="17.5" cy="19.5" r="1.5"/>
               </svg>
             </span>
-            <span class="half-action-label">拿取物品</span>
+            <span class="uniform-btn-label">拿出物品</span>
           </button>
 
-          <button class="half-action-btn btn-return" id="btnGoReturn">
-            <span class="badge-circle-sm">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                <path d="M4 10.5V19C4 19.6 4.4 20 5 20H19C19.6 20 20 19.6 20 19V10.5" stroke="#f97316" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M17 11H11V13.5L6.5 9.5L11 5.5V8H17V11Z" fill="#f97316"/>
+          <button class="uniform-home-btn stack-col btn-return" id="btnGoReturn">
+            <span class="uniform-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11L5 7L9 3"/>
+                <path d="M5 7H15C17.8 7 20 9.2 20 12C20 14.8 17.8 17 15 17H8"/>
               </svg>
             </span>
-            <span class="half-action-label">歸還物品</span>
+            <span class="uniform-btn-label">歸還物品</span>
           </button>
         </div>
 
-        <button class="consumable-banner-btn" id="btnGoRequest">申請消耗品</button>
-
-        <button class="settle-redbox-btn" id="btnGoRedBox">
-          <span class="badge-circle-lg">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-              <rect x="4" y="9" width="16" height="11" rx="1.5" fill="#991b1b"/>
-              <path d="M3 7.5H21V10.5H3V7.5Z" fill="#b91c1c"/>
+        <!-- 第 2 行：申請消耗品 -->
+        <button class="uniform-home-btn btn-consumable" id="btnGoRequest">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="4" width="14" height="16" rx="2"/>
+              <path d="M9 9H15"/>
+              <path d="M12 6V12"/>
+              <path d="M9 16H15"/>
             </svg>
           </span>
-          <span class="settle-title">放置紅箱</span>
+          <span class="uniform-btn-label">申請消耗品</span>
         </button>
-      </div>
 
-      <!-- 首頁下方 5 數 Status 欄 -->
-      <div class="ward-5num-footer">
-        <div class="ward-5num-title">
-          <span>病房狀態總覽（5 數）</span>
-          <span id="ward5NumDeptLabel">Ward 3B</span>
-        </div>
-        <div class="ward-5num-grid">
-          <div class="ward-5num-cell">
-            <div class="ward-5num-lbl">Baseline</div>
-            <div class="ward-5num-val" id="st5Baseline">0</div>
-          </div>
-          <div class="ward-5num-cell">
-            <div class="ward-5num-lbl">Stock</div>
-            <div class="ward-5num-val" id="st5Stock">0</div>
-          </div>
-          <div class="ward-5num-cell">
-            <div class="ward-5num-lbl">Bedside</div>
-            <div class="ward-5num-val" id="st5Bedside">0</div>
-          </div>
-          <div class="ward-5num-cell">
-            <div class="ward-5num-lbl">紅箱</div>
-            <div class="ward-5num-val" id="st5Redbox">0</div>
-          </div>
-          <div class="ward-5num-cell">
-            <div class="ward-5num-lbl">未補回</div>
-            <div class="ward-5num-val" id="st5Unfulfilled">0</div>
-          </div>
-        </div>
+        <!-- 第 3 行：放置紅箱 -->
+        <button class="uniform-home-btn btn-redbox" id="btnGoRedBox">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="8" width="16" height="12" rx="2"/>
+              <path d="M3 8H21"/>
+              <path d="M9 4H15V8H9V4Z"/>
+            </svg>
+          </span>
+          <span class="uniform-btn-label">放置紅箱</span>
+        </button>
+
+        <!-- 第 4 行：查看庫存 -->
+        <button class="uniform-home-btn btn-stockview" id="btnGoStockView">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <path d="M8 15V11"/>
+              <path d="M12 15V8"/>
+              <path d="M16 15V12"/>
+            </svg>
+          </span>
+          <span class="uniform-btn-label">查看庫存</span>
+        </button>
       </div>
     </section>
 
@@ -1098,6 +1039,25 @@
         <button class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
         <button class="admin-btn-save" id="btnSaveAdminForms">送出儲存 (Google Form)</button>
       </div>
+    </section>
+
+    <!-- 6. 查看庫存頁面 -->
+    <section class="screen" id="screen-stock">
+      <div class="op-header" style="background:#dcfce7;border-bottom-color:#16a34a;">
+        <button class="icon-square-btn" id="btnStockBack" title="返回主選單">←</button>
+        <div class="op-header-title" id="stockScreenTitle" style="color:#14532d;">查看庫存</div>
+        <button class="icon-square-btn" id="btnStockReload" title="重新計算">↻</button>
+      </div>
+
+      <div class="extra-context-bar" style="background:#f0fdf4;border-bottom-color:#bbf7d0;">
+        <span>病房：<strong id="stockDeptLabel">Ward 3B</strong></span>
+        <label class="only-need-tick-label">
+          <input type="checkbox" id="chkStockOnlyActive" />
+          <span>只顯示有變動/需補回</span>
+        </label>
+      </div>
+
+      <div class="admin-scroll-body" id="stockBodyContainer"></div>
     </section>
 
     <!-- 通用彈窗 -->
@@ -1521,14 +1481,40 @@
       };
     }
 
-    function renderWard5Numbers() {
-      const st = computeWard5Numbers(state.dept);
-      document.getElementById("ward5NumDeptLabel").textContent = state.dept;
-      document.getElementById("st5Baseline").textContent = st.baseline;
-      document.getElementById("st5Stock").textContent = st.stock;
-      document.getElementById("st5Bedside").textContent = st.bedside;
-      document.getElementById("st5Redbox").textContent = st.redbox;
-      document.getElementById("st5Unfulfilled").textContent = st.unfulfilled;
+    function renderWard5Numbers() {}
+
+    function renderStockScreen() {
+      document.getElementById("stockScreenTitle").textContent = `${state.dept} · 查看庫存`;
+      document.getElementById("stockDeptLabel").textContent = state.dept;
+      const onlyActive = Boolean(document.getElementById("chkStockOnlyActive").checked);
+      const { wardSupplyRows } = buildAdminSettlementPayload();
+      let rows = wardSupplyRows.filter((r) => r.ward === state.dept && r.item_type === "Reusable");
+      if (onlyActive) {
+        rows = rows.filter((r) => (r.bedside_qty > 0 || r.redbox_qty > 0 || r.carry_over_qty > 0 || r.next_carry_over_qty > 0));
+      }
+
+      const body = document.getElementById("stockBodyContainer");
+      if (!rows.length) {
+        body.innerHTML = `<div class="admin-card">目前 ${state.dept} 沒有符合條件的庫存項目。</div>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((r) => `
+        <div class="admin-card">
+          <div class="admin-card-top">
+            <span>${r.item_code} · ${r.item_name}</span>
+            <button type="button" class="mini-log-btn-light" data-open-item-log="${r.item_code}">記錄</button>
+          </div>
+          <div class="admin-metrics-grid">
+            <div>Baseline: <strong>${r.baseline}</strong></div>
+            <div>Stock: <strong>${r.shelf_qty}</strong></div>
+            <div>Bedside: <strong>${r.bedside_qty}</strong></div>
+            <div>紅箱: <strong>${r.redbox_qty}</strong></div>
+            <div>未補回: <strong>${r.carry_over_qty}</strong></div>
+            <div>明需補回: <strong>${r.next_carry_over_qty}</strong></div>
+          </div>
+        </div>
+      `).join("");
     }
 
     function getUnsealedWardsFromPrevWorkingDay() {
@@ -1749,6 +1735,7 @@
       if (screenId === "screen-redbox") renderRedBoxScreen();
       if (screenId === "screen-confirm") renderConfirmScreen();
       if (screenId === "screen-admin") renderAdminScreen();
+      if (screenId === "screen-stock") renderStockScreen();
     }
 
     function renderHomeScreen() {
@@ -2151,9 +2138,11 @@
       const existing = state.redboxItems.find((r) => r.code === code);
       if (existing) {
         existing.qty += qtyToMove;
+        if (!Array.isArray(existing.lockedBedNos)) existing.lockedBedNos = [];
         if (fromShiftcheck) {
           existing.lockedQty = (Number(existing.lockedQty) || 0) + qtyToMove;
           existing.fromShiftcheck = true;
+          existing.lockedBedNos.push(...normalizedBedNos);
         }
         if (origin === "bedside" && existing.origin !== "bedside") {
           existing.origin = "bedside";
@@ -2166,11 +2155,39 @@
           name,
           qty: qtyToMove,
           lockedQty: fromShiftcheck ? qtyToMove : 0,
+          lockedBedNos: fromShiftcheck ? normalizedBedNos.slice() : [],
           origin,
           fromShiftcheck: Boolean(fromShiftcheck),
           bedNos: normalizedBedNos
         });
       }
+    }
+
+    function getMovableBedSlotIndices(item) {
+      const beds = Array.isArray(item.bedNos) ? item.bedNos : [];
+      const lockedPool = Array.isArray(item.lockedBedNos) ? item.lockedBedNos.slice() : [];
+      const lockedCount = Number(item.lockedQty) || 0;
+      const movableIndices = [];
+
+      // 先依 bedNo 配對已鎖定的床號（例如床 21、床 25），剩餘未鎖定的 slot 才可退回（例如床 31）
+      let remainingLockedToMatch = lockedCount;
+      beds.forEach((b, idx) => {
+        const cleanB = (b || "").trim();
+        const poolPos = lockedPool.findIndex((lb) => (lb || "").trim() === cleanB);
+        if (remainingLockedToMatch > 0 && poolPos >= 0) {
+          lockedPool.splice(poolPos, 1);
+          remainingLockedToMatch -= 1;
+        } else {
+          movableIndices.push(idx);
+        }
+      });
+
+      // 若還有未配對到的鎖定數量（例如無床號項目），從最前面扣起
+      while (remainingLockedToMatch > 0 && movableIndices.length > 0) {
+        movableIndices.shift();
+        remainingLockedToMatch -= 1;
+      }
+      return movableIndices;
     }
 
     function handleMoveToRedBox(source, id, moveAll = false) {
@@ -2201,12 +2218,13 @@
       renderWard5Numbers();
     }
 
-    function openBedChoiceModalForRedboxReturn(rbId) {
+    function openBedChoiceModalForRedboxReturn(rbId, movableIndices) {
       const item = state.redboxItems.find((x) => x.id === rbId);
       if (!item) return;
       const beds = Array.isArray(item.bedNos) ? item.bedNos : [];
       document.getElementById("itemLogModalTitle").textContent = `選擇退還那張床的 ${item.code}`;
-      const buttonsHtml = beds.map((b, slotIdx) => {
+      const buttonsHtml = movableIndices.map((slotIdx) => {
+        const b = beds[slotIdx];
         const labelBed = (b || "").trim() ? `床號 ${(b || "").trim()}` : "未填床號";
         return `<button type="button" class="bed-choice-btn" data-pick-rb-bed-id="${rbId}" data-pick-rb-slot="${slotIdx}">
           退還 1 件 ${item.code} · ${item.name}（${labelBed}）
@@ -2214,7 +2232,7 @@
       }).join("");
       document.getElementById("itemLogModalBody").innerHTML = `
         <div style="font-size:12.5px;font-weight:800;color:#0369a1;margin-bottom:4px;">
-          此項目目前在紅箱有 ${item.qty} 件，請選擇要退還哪一張床的 item：
+          可退還 ${movableIndices.length} 件（上一更 Shiftcheck 項目已鎖定），請選擇要退還哪一張床：
         </div>
         ${buttonsHtml}
       `;
@@ -2265,8 +2283,8 @@
       const idx = state.redboxItems.findIndex((x) => x.id === id);
       if (idx < 0) return;
       const item = state.redboxItems[idx];
-      const locked = Number(item.lockedQty) || 0;
-      const movableQty = Math.max(0, (Number(item.qty) || 0) - locked);
+      const movableIndices = getMovableBedSlotIndices(item);
+      const movableQty = movableIndices.length;
 
       if (movableQty <= 0) {
         showToast("只有 Shiftcheck 才可更改他人/上一更東西，請按「看相片調整」核對後於下方調整");
@@ -2276,18 +2294,21 @@
       const qtyToReturn = moveAll ? movableQty : 1;
       const bedsArr = Array.isArray(item.bedNos) ? item.bedNos : [];
 
-      if (!moveAll && specificSlotIdx === null && item.origin === "bedside" && item.qty > 2 && bedsArr.length > 1) {
-        openBedChoiceModalForRedboxReturn(id);
+      if (!moveAll && specificSlotIdx === null && item.origin === "bedside" && movableQty > 1) {
+        openBedChoiceModalForRedboxReturn(id, movableIndices);
         return;
       }
 
       let chosenBeds = [];
-      if (specificSlotIdx !== null && specificSlotIdx >= 0 && specificSlotIdx < bedsArr.length) {
+      if (specificSlotIdx !== null && movableIndices.includes(specificSlotIdx)) {
         const [picked] = bedsArr.splice(specificSlotIdx, 1);
         chosenBeds = [picked || ""];
       } else {
-        const startPop = Math.max(0, bedsArr.length - qtyToReturn);
-        chosenBeds = bedsArr.splice(startPop, qtyToReturn);
+        const targetSlots = movableIndices.slice(-qtyToReturn).sort((a, b) => b - a);
+        targetSlots.forEach((sIdx) => {
+          const [picked] = bedsArr.splice(sIdx, 1);
+          chosenBeds.unshift(picked || "");
+        });
       }
 
       executeSingleRedboxReturn(item, idx, qtyToReturn, chosenBeds);
@@ -2437,22 +2458,43 @@
                 : "提示：只有 Shiftcheck 才可更改他人/上一更東西。"}
             </div>
             ${shiftItems.length ? shiftItems.map((it) => {
-              const bedInfo = Array.isArray(it.bedNos) && it.bedNos.filter(Boolean).length
-                ? ` · 床號：${it.bedNos.filter(Boolean).join(", ")}`
-                : "";
+              const lockedCount = Number(it.lockedQty) || 0;
+              if (lockedCount <= 0) return "";
+              const lockedBeds = Array.isArray(it.lockedBedNos) && it.lockedBedNos.length
+                ? it.lockedBedNos.slice(0, lockedCount)
+                : (Array.isArray(it.bedNos) ? it.bedNos.slice(0, lockedCount) : []);
+              const hasNamedBeds = lockedBeds.some((b) => (b || "").trim() !== "");
+
+              if (hasNamedBeds) {
+                return lockedBeds.map((bVal, lIdx) => {
+                  const bedLabel = (bVal || "").trim() ? `床號 ${(bVal || "").trim()}` : "未填床號";
+                  return `
+                    <div class="prev-shift-row">
+                      <div>
+                        <div>${it.code} · ${it.name}（<strong>${bedLabel}</strong>）</div>
+                        <div style="font-size:11px;color:#9f1239;">上一更 Shiftcheck 鎖定 1 件</div>
+                      </div>
+                      <div class="prev-adj-controls">
+                        <button type="button" class="mini-put-btn" data-shift-adj-bed-id="${it.id}" data-shift-adj-bed-idx="${lIdx}">退回此床</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("");
+              }
+
               return `
-              <div class="prev-shift-row">
-                <div>
-                  <div>${it.code} · ${it.name}${bedInfo}</div>
-                  <div style="font-size:11px;color:#9f1239;">目前紅箱數量：${it.qty}（只可調減或移除）</div>
+                <div class="prev-shift-row">
+                  <div>
+                    <div>${it.code} · ${it.name}</div>
+                    <div style="font-size:11px;color:#9f1239;">上一更 Shiftcheck 鎖定：${lockedCount} 件（紅箱共 ${it.qty} 件）</div>
+                  </div>
+                  <div class="prev-adj-controls">
+                    <span style="min-width:26px;text-align:center;font-size:14px;">${lockedCount}</span>
+                    <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
+                    <button type="button" class="mini-put-btn" data-shift-adj-remove="${it.id}">全移除</button>
+                  </div>
                 </div>
-                <div class="prev-adj-controls">
-                  <span style="min-width:26px;text-align:center;font-size:14px;">${it.qty}</span>
-                  <button type="button" class="prev-adj-btn" data-shift-adj-dec="${it.id}" title="減少 1 件">-</button>
-                  <button type="button" class="mini-put-btn" data-shift-adj-remove="${it.id}">全移除</button>
-                </div>
-              </div>
-            `;
+              `;
             }).join("") : `<div style="background:#fff;padding:8px;border-radius:4px;font-size:12px;font-weight:700;color:#334155;">目前紅箱中沒有待調整的 Shiftcheck 項目。</div>`}
           </div>
         `;
@@ -2557,11 +2599,11 @@
         return;
       }
 
+      const bedAdjBtn = e.target.closest("[data-shift-adj-bed-id]");
       const decBtn = e.target.closest("[data-shift-adj-dec]");
-      const incBtn = e.target.closest("[data-shift-adj-inc]");
       const remBtn = e.target.closest("[data-shift-adj-remove]");
 
-      const applyShiftAdj = (id, mode) => {
+      const applyShiftAdj = (id, mode, lockedBedIdx = null) => {
         const idx = state.redboxItems.findIndex((x) => x.id === id);
         if (idx < 0) return;
         const item = state.redboxItems[idx];
@@ -2601,35 +2643,70 @@
           }
         };
 
-        if (mode === "dec") {
-          const poppedBed = Array.isArray(item.bedNos) ? item.bedNos.pop() || "" : "";
+        if (!Array.isArray(item.lockedBedNos)) item.lockedBedNos = [];
+
+        if (mode === "bed" && lockedBedIdx !== null) {
+          const targetBed = item.lockedBedNos[lockedBedIdx] ?? "";
+          item.lockedBedNos.splice(lockedBedIdx, 1);
+          const bedPos = Array.isArray(item.bedNos) ? item.bedNos.findIndex((b) => (b || "").trim() === (targetBed || "").trim()) : -1;
+          if (bedPos >= 0) item.bedNos.splice(bedPos, 1);
+          else if (Array.isArray(item.bedNos) && item.bedNos.length) item.bedNos.shift();
+
+          item.lockedQty = Math.max(0, (Number(item.lockedQty) || 0) - 1);
+          item.lastShiftcheckQty = Math.max(0, (Number(item.lastShiftcheckQty) || 0) - 1);
+          if (item.lockedQty === 0) item.fromShiftcheck = false;
+
+          restoreRemovedUnits(1, [targetBed]);
+          const bedSuffix = (targetBed || "").trim() ? `（床號：${targetBed}）` : "";
+          if (item.qty <= 1) {
+            state.redboxItems.splice(idx, 1);
+          } else {
+            item.qty -= 1;
+          }
+          showToast(`已退回 ${item.code}${bedSuffix} 1 件`);
+        } else if (mode === "dec") {
+          const poppedBed = item.lockedBedNos.length ? item.lockedBedNos.pop() : (Array.isArray(item.bedNos) ? item.bedNos.shift() || "" : "");
+          if (item.lockedBedNos.length < (Array.isArray(item.bedNos) ? item.bedNos.length : 0)) {
+            const bPos = item.bedNos.findIndex((b) => (b || "").trim() === (poppedBed || "").trim());
+            if (bPos >= 0) item.bedNos.splice(bPos, 1);
+          }
+          item.lockedQty = Math.max(0, (Number(item.lockedQty) || 0) - 1);
+          item.lastShiftcheckQty = Math.max(0, (Number(item.lastShiftcheckQty) || 0) - 1);
+          if (item.lockedQty === 0) item.fromShiftcheck = false;
+
           restoreRemovedUnits(1, [poppedBed]);
           const bedSuffix = poppedBed ? `（床號：${poppedBed}）` : "";
           if (item.qty <= 1) {
             state.redboxItems.splice(idx, 1);
-            showToast(`已移除 ${item.code}${bedSuffix} 1 件`);
           } else {
             item.qty -= 1;
-            showToast(`已調減 ${item.code} 為 ${item.qty} 件${bedSuffix}`);
           }
+          showToast(`已調減 ${item.code}${bedSuffix} 1 件`);
         } else if (mode === "remove") {
-          const removedQty = item.qty;
-          const poppedBeds = Array.isArray(item.bedNos) ? item.bedNos.splice(0, removedQty) : [];
-          restoreRemovedUnits(removedQty, poppedBeds);
+          const lockedCount = Number(item.lockedQty) || item.qty;
+          const poppedBeds = item.lockedBedNos.length ? item.lockedBedNos.splice(0, lockedCount) : (Array.isArray(item.bedNos) ? item.bedNos.splice(0, lockedCount) : []);
+          poppedBeds.forEach((pb) => {
+            const pos = Array.isArray(item.bedNos) ? item.bedNos.findIndex((b) => (b || "").trim() === (pb || "").trim()) : -1;
+            if (pos >= 0) item.bedNos.splice(pos, 1);
+          });
+          restoreRemovedUnits(lockedCount, poppedBeds);
           const bedList = poppedBeds.filter(Boolean);
           const bedSuffix = bedList.length ? `（床號：${bedList.join(", ")}）` : "";
-          state.redboxItems.splice(idx, 1);
-          showToast(`已移除 ${item.code} 共 ${removedQty} 件${bedSuffix}`);
+          item.qty -= lockedCount;
+          item.lockedQty = 0;
+          item.lastShiftcheckQty = 0;
+          item.fromShiftcheck = false;
+          if (item.qty <= 0) state.redboxItems.splice(idx, 1);
+          showToast(`已移除上一更 ${item.code} 共 ${lockedCount} 件${bedSuffix}`);
         }
 
         saveLocalState();
         renderRedBoxScreen();
-        renderWard5Numbers();
         openWardPhotoAndShiftAdjustModal();
       };
 
-      if (decBtn) applyShiftAdj(decBtn.dataset.shiftAdjDec, "dec");
-      else if (incBtn) applyShiftAdj(incBtn.dataset.shiftAdjInc, "inc");
+      if (bedAdjBtn) applyShiftAdj(bedAdjBtn.dataset.shiftAdjBedId, "bed", Number(bedAdjBtn.dataset.shiftAdjBedIdx));
+      else if (decBtn) applyShiftAdj(decBtn.dataset.shiftAdjDec, "dec");
       else if (remBtn) applyShiftAdj(remBtn.dataset.shiftAdjRemove, "remove");
     });
 
@@ -2799,11 +2876,12 @@
       }
 
       if (effectiveAction === "Shiftcheck") {
-        // 只有實際放入紅箱的 item 才鎖死（lockedQty = qty），未放紅箱的 item 保持可操作／可疊加
+        // 只有實際放入紅箱的 item 與對應床號才鎖死（lockedQty = qty, lockedBedNos = bedNos），之後新疊加的床號可自由退回
         state.redboxItems = state.redboxItems.map((x) => ({
           ...x,
           fromShiftcheck: true,
           lockedQty: Number(x.qty) || 0,
+          lockedBedNos: Array.isArray(x.bedNos) ? x.bedNos.slice() : [],
           lastShiftcheckQty: Number(x.qty) || 0
         }));
       } else if (effectiveAction === "Reclaim") {
@@ -3279,6 +3357,15 @@
     document.getElementById("btnGoTakeout").addEventListener("click", () => openOperation("Takeout"));
     document.getElementById("btnGoReturn").addEventListener("click", () => openOperation("Return"));
     document.getElementById("btnGoRedBox").addEventListener("click", () => navigateTo("screen-redbox"));
+    document.getElementById("btnGoStockView").addEventListener("click", () => navigateTo("screen-stock"));
+    document.getElementById("btnStockBack").addEventListener("click", () => navigateTo("screen-home"));
+    document.getElementById("btnStockReload").addEventListener("click", () => { renderStockScreen(); showToast("已重新整理庫存"); });
+    document.getElementById("chkStockOnlyActive").addEventListener("change", renderStockScreen);
+    document.getElementById("stockBodyContainer").addEventListener("click", (e) => {
+      const logBtn = e.target.closest("[data-open-item-log]");
+      if (logBtn) openItemReclaimCycleLogModal(logBtn.dataset.openItemLog);
+    });
+
     document.getElementById("btnOpBack").addEventListener("click", () => navigateTo("screen-home"));
 
     document.getElementById("btnOpBarcodeScan").addEventListener("click", () => {
@@ -3489,3 +3576,4 @@
   </script>
 </body>
 </html>
+
