@@ -3071,11 +3071,10 @@
             const fulfilledQty = Number(state.reusableFulfilledMap[key] ?? 0);
             const unfulfilledQty = Math.max(0, carryOverQty - fulfilledQty);
 
+            const activeOutQty = bedsideQty + unplacedQty;
             const shelfQty = isSpecial
-              ? Math.max(0, baseQty - bedsideQty - redboxQty)
-              : (item.bedside
-                ? Math.max(0, baseQty - bedsideQty - redboxQty - unfulfilledQty)
-                : Math.max(0, baseQty - unplacedQty - redboxQty - unfulfilledQty));
+              ? Math.max(0, baseQty - activeOutQty - redboxQty)
+              : Math.max(0, baseQty - activeOutQty - redboxQty - unfulfilledQty);
 
             const baseTriggerQty = isSpecial ? Math.max(redboxQty, specialTaken, bedsideQty) : redboxQty;
             const needQty = baseTriggerQty + carryOverQty;
@@ -3612,7 +3611,29 @@
           } else if (effectiveAction === "Takeout" && target && target.reusable) {
             const existFind = state.findItems.find((f) => f.code === it.code);
             if (existFind) existFind.qty += it.qty;
-            else state.findItems.push({ id: "RB-" + Date.now(), code: it.code, name: it.name, qty: it.qty });
+            else state.findItems.push({ id: "RB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), code: it.code, name: it.name, qty: it.qty });
+          } else if (effectiveAction === "Return" && target && target.reusable) {
+            // 歸還時從 bedsideActiveItems / findItems 扣減已歸還數量，讓 Stock / Bedside / 紅箱 恒等於 Baseline！
+            let rem = it.qty;
+            const bTarget = (it.bedNo || "").trim();
+            for (let i = state.bedsideActiveItems.length - 1; i >= 0 && rem > 0; i--) {
+              const bs = state.bedsideActiveItems[i];
+              if (bs.code === it.code && (!bTarget || (bs.bedNo || "").trim() === bTarget)) {
+                const take = Math.min(rem, Number(bs.qty) || 0);
+                bs.qty -= take;
+                rem -= take;
+                if (bs.qty <= 0) state.bedsideActiveItems.splice(i, 1);
+              }
+            }
+            for (let i = state.findItems.length - 1; i >= 0 && rem > 0; i--) {
+              const fn = state.findItems[i];
+              if (fn.code === it.code) {
+                const take = Math.min(rem, Number(fn.qty) || 0);
+                fn.qty -= take;
+                rem -= take;
+                if (fn.qty <= 0) state.findItems.splice(i, 1);
+              }
+            }
           }
 
           await postToGoogleForm(effectiveAction, {
