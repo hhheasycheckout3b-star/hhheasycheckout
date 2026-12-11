@@ -2769,12 +2769,23 @@
         state.reclaimWindowMap[state.dept] = winInfo.windowKey;
       }
 
+      // 計算每個 item 真正新增／變動的 Shiftcheck 數量，避免同一件 item 每次按 Shiftcheck 都重複寫入整批數量
       const targets = state.redboxItems.length ? state.redboxItems : state.findItems;
       for (const item of targets) {
+        const totalItemQty = Number(item.qty) || 0;
+        const prevShiftCheckedQty = Number(item.lastShiftcheckQty) || 0;
+        const deltaQty = effectiveAction === "Shiftcheck"
+          ? Math.max(0, totalItemQty - prevShiftCheckedQty)
+          : totalItemQty;
+
+        if (effectiveAction === "Shiftcheck" && deltaQty <= 0) {
+          continue;
+        }
+
         const rec = {
           action: effectiveAction, recordDate: dt.recordDate, recordTime: dt.recordTime,
-          staffId: state.empId, department: state.dept, itemCode: item.code, quantity: item.qty,
-          redboxQty: effectiveAction === "Reclaim" ? item.qty : currentRedboxTotal,
+          staffId: state.empId, department: state.dept, itemCode: item.code, quantity: deltaQty,
+          redboxQty: totalItemQty,
           bedsideQty: currentBedsideTotal, unplacedFindQty, unplacedBedsideQty: currentBedsideTotal,
           unplacedFindSummary, photoRef, remark: remarkNote
         };
@@ -2788,7 +2799,13 @@
       }
 
       if (effectiveAction === "Shiftcheck") {
-        state.redboxItems = state.redboxItems.map((x) => ({ ...x, fromShiftcheck: true }));
+        // 只有實際放入紅箱的 item 才鎖死（lockedQty = qty），未放紅箱的 item 保持可操作／可疊加
+        state.redboxItems = state.redboxItems.map((x) => ({
+          ...x,
+          fromShiftcheck: true,
+          lockedQty: Number(x.qty) || 0,
+          lastShiftcheckQty: Number(x.qty) || 0
+        }));
       } else if (effectiveAction === "Reclaim") {
         state.redboxItems = [];
       }
@@ -3080,13 +3097,11 @@
         return;
       }
 
-      // 將同週期內的 Takeout / Bedside 記錄與後續對應數量的 Shiftcheck 綁定顯示，避免逐條人工對數
       const displayCards = [];
       const pendingTakeCards = [];
 
       cycleRecs.forEach((r) => {
         const timeStr = r.recordTime || "--:--:--";
-        const staffStr = r.staffId || "-";
         const qtyNum = Number(r.quantity) || 0;
         const bedClean = (r.bedNo || "").trim();
         const bedInline = bedClean ? `（床號：${bedClean}）` : "";
@@ -3097,21 +3112,15 @@
             kind: "take",
             remainingShiftCapacity: qtyNum,
             shifts: [],
-            dateStr: r.recordDate || getTodayStr(),
             html: () => {
-              const shiftSubHtml = entry.shifts.length
+              const shiftTag = entry.shifts.length
                 ? entry.shifts.map((s) =>
-                    `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:12px;color:#334155;">
-                      <span class="item-log-badge-shift" style="margin-left:0;">Shift check</span>
-                      <strong>${s.timeStr}</strong> · 員工 <strong>${s.staffStr}</strong> 已核對 <strong>${s.qty}件</strong>${s.bedText ? `（${s.bedText}）` : ""}
-                    </div>`
+                    ` <span class="item-log-badge-shift">Shift check ${s.qty}件 (${s.timeStr})</span>`
                   ).join("")
                 : "";
               return `
                 <div class="log-entry-card">
-                  <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}</div>
-                  <div style="font-size:11px;color:#64748b;margin-top:2px;">${entry.dateStr}</div>
-                  ${shiftSubHtml}
+                  <div><strong>${timeStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}${shiftTag}</div>
                 </div>
               `;
             }
@@ -3125,9 +3134,7 @@
             const takeSlice = Math.min(rem, target.remainingShiftCapacity);
             target.shifts.push({
               timeStr,
-              staffStr,
-              qty: takeSlice,
-              bedText: bedClean ? `床號：${bedClean}` : ""
+              qty: takeSlice
             });
             target.remainingShiftCapacity -= takeSlice;
             rem -= takeSlice;
@@ -3140,8 +3147,7 @@
               kind: "standalone-shift",
               html: () => `
                 <div class="log-entry-card">
-                  <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> 核對了 <strong>${r.itemCode}</strong> × <strong>${rem}件</strong>${bedInline} <span class="item-log-badge-shift">Shift check</span></div>
-                  <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.recordDate || getTodayStr()} · Shift check</div>
+                  <div><strong>${timeStr}</strong> Shift check <strong>${r.itemCode}</strong> × <strong>${rem}件</strong>${bedInline} <span class="item-log-badge-shift">Shift check</span></div>
                 </div>
               `
             });
@@ -3155,8 +3161,7 @@
             kind: "other",
             html: () => `
               <div class="log-entry-card">
-                <div><strong>${timeStr}</strong> 員工 <strong>${staffStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}</div>
-                <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.recordDate || getTodayStr()}</div>
+                <div><strong>${timeStr}</strong> ${verbLabel} <strong>${r.itemCode}</strong> × <strong>${qtyNum}件</strong>${bedInline}</div>
               </div>
             `
           });
@@ -3166,7 +3171,7 @@
       const rowsHtml = displayCards.map((c) => c.html()).join("");
 
       document.getElementById("itemLogModalBody").innerHTML =
-        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${lastReclaimIdx >= 0 ? `上次 Reclaim（${wardRecs[lastReclaimIdx].recordDate} ${wardRecs[lastReclaimIdx].recordTime}）之後` : "最早記錄至今"} · 共 ${displayCards.length} 條顯示（原 ${cycleRecs.length} 筆記錄）</div>` + rowsHtml;
+        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${lastReclaimIdx >= 0 ? `上次 Reclaim（${wardRecs[lastReclaimIdx].recordDate} ${wardRecs[lastReclaimIdx].recordTime}）之後` : "最早記錄至今"} · 共 ${displayCards.length} 條</div>` + rowsHtml;
       document.getElementById("itemLogModal").classList.add("open");
     }
 
