@@ -669,7 +669,12 @@
     .admin-select { padding: 5px 8px; border-radius: 6px; border: 1.5px solid #64748b; font-size: 12.5px; font-weight: 800; background: #ffffff; }
 
     .admin-scroll-body { flex: 1; padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f1f5f9; }
-    .admin-section-label { font-size: 12.5px; font-weight: 900; color: #334155; margin-top: 2px; }
+    .admin-section-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .admin-section-label { font-size: 12.5px; font-weight: 900; color: #334155; }
+    .section-submit-btn { padding: 5px 10px; border-radius: 6px; border: 1.5px solid #1d4ed8; background: #dbeafe; color: #1e3a8a; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+    .section-submit-btn:active { background: #bfdbfe; }
+    .badge-refilled { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .refilled-meta-note { font-size: 11px; font-weight: 800; color: #1e40af; background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 5px; padding: 4px 7px; }
     .admin-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
     .admin-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; }
     .admin-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; font-size: 11.5px; font-weight: 800; color: #334155; background: #f8fafc; padding: 6px; border-radius: 6px; }
@@ -1056,9 +1061,9 @@
 
       <div class="admin-scroll-body" id="adminBodyContainer"></div>
 
-      <div class="admin-footer-bar">
-        <button class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
-        <button class="admin-btn-save" id="btnSaveAdminForms">送出儲存 (Google Form)</button>
+      <div class="admin-footer-bar" id="adminFooterBar">
+        <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
+        <button type="button" class="admin-btn-save" id="btnSaveAdminForms">送出 Ward 補貨</button>
       </div>
     </section>
 
@@ -1483,7 +1488,9 @@
       requestCarryOverMap: savedAdmin.requestCarryOverMap || {},
       requestFulfilledMap: savedAdmin.requestFulfilledMap || {},
       tkohReturnedMap: savedAdmin.tkohReturnedMap || {},
-      tkohShortageCarryMap: savedAdmin.tkohShortageCarryMap || {}
+      tkohShortageCarryMap: savedAdmin.tkohShortageCarryMap || {},
+      wardRefilledLogMap: savedAdmin.wardRefilledLogMap || {},
+      tkohRefilledLogMap: savedAdmin.tkohRefilledLogMap || {}
     };
 
     function saveLocalState() {
@@ -1567,7 +1574,9 @@
         requestCarryOverMap: state.requestCarryOverMap,
         requestFulfilledMap: state.requestFulfilledMap,
         tkohReturnedMap: state.tkohReturnedMap,
-        tkohShortageCarryMap: state.tkohShortageCarryMap
+        tkohShortageCarryMap: state.tkohShortageCarryMap,
+        wardRefilledLogMap: state.wardRefilledLogMap,
+        tkohRefilledLogMap: state.tkohRefilledLogMap
       });
     }
 
@@ -3366,14 +3375,25 @@
       const body = document.getElementById("adminBodyContainer");
       body.innerHTML = "";
 
+      const footerEl = document.getElementById("adminFooterBar");
+
       if (state.adminTab === "ward") {
+        footerEl.innerHTML = `
+          <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
+          <button type="button" class="admin-btn-save" id="btnSubmitWardOnly">獨立送出 Ward 補貨</button>
+        `;
+
         let rows = wardSupplyRows.filter((r) => r.ward === state.adminSelectedWard);
         if (state.adminOnlyNeedOrRequest) {
           rows = rows.filter(isRowNeedOrRequest);
         }
 
-        const getSupplyDiffBadge = (needQty, fulfilledQty) => {
-          const diff = Number(fulfilledQty || 0) - Number(needQty || 0);
+        const getSupplyStatusBadge = (r, logEntry) => {
+          const ful = Number(r.fulfilled_qty || 0);
+          if (logEntry && Number(logEntry.refilledQty) === ful && ful > 0) {
+            return `<span class="badge-refilled">✓ 已補 (${ful}件 · ${logEntry.time})</span>`;
+          }
+          const diff = ful - Number(r.need_qty || 0);
           if (diff < 0) return `<span class="badge-short">少補 ${Math.abs(diff)}</span>`;
           if (diff > 0) return `<span class="badge-over">多補 ${diff}</span>`;
           return `<span class="badge-ok">相符 OK</span>`;
@@ -3382,21 +3402,27 @@
         const reusableRows = rows.filter((r) => r.item_type === "Reusable");
         const reqRows = rows.filter((r) => r.item_type === "Consumable");
 
-        body.innerHTML += `<div class="admin-section-label">${state.adminSelectedWard} · Reusable 狀態與補貨（需補回唯讀）</div>`;
+        body.innerHTML += `
+          <div class="admin-section-header">
+            <span class="admin-section-label">${state.adminSelectedWard} · Reusable 補貨（先補 Ward）</span>
+            <button type="button" class="section-submit-btn" id="btnSecSubmitReusable">送出 Ward 補貨</button>
+          </div>`;
         body.innerHTML += reusableRows.length ? reusableRows.map((r) => {
           const key = wardItemKey(r.ward, r.item_code);
+          const logEntry = state.wardRefilledLogMap[key] || null;
           const unfulfilled = Math.max(0, Number(r.carry_over_qty || 0) - Number(r.fulfilled_qty || 0));
           const stockCls = r.shelf_qty < r.baseline ? "st-stock-low" : "st-stock";
           const adminThirdPill = r.is_bedside_item
             ? `<div class="metric-pill st-bedside ${r.bedside_qty === 0 ? "st-zero" : "clickable-pill"}" ${r.bedside_qty > 0 ? `data-open-bedside-beds="${r.item_code}" data-bedside-ward="${r.ward}" title="點擊查看放在那幾張床"` : ""}><span>Bedside</span><strong>${r.bedside_qty}</strong></div>`
             : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>用緊</span><strong>${r.unplaced_qty}</strong></div>`;
+          const alreadyRefilledSameQty = Boolean(logEntry && Number(logEntry.refilledQty) === Number(r.fulfilled_qty || 0) && Number(r.fulfilled_qty || 0) > 0);
           return `
             <div class="admin-card">
               <div class="admin-card-top">
                 <span>${r.item_code} · ${r.item_name}</span>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span>應補：${r.need_qty}</span>
-                  ${getSupplyDiffBadge(r.need_qty, r.fulfilled_qty)}
+                  ${getSupplyStatusBadge(r, logEntry)}
                 </div>
               </div>
               <div class="admin-metrics-grid">
@@ -3410,21 +3436,28 @@
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
                 <label>CSSD 實補回: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
+              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補回 ${logEntry.refilledQty} 件，避免重複 Refill；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
         }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動 Reusable 項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無 Reusable 項目。"}</div>`;
 
-        body.innerHTML += `<div class="admin-section-label">${state.adminSelectedWard} · 消耗品 Request 補貨（需補回唯讀）</div>`;
+        body.innerHTML += `
+          <div class="admin-section-header">
+            <span class="admin-section-label">${state.adminSelectedWard} · 消耗品 Request 補貨</span>
+            <button type="button" class="section-submit-btn" id="btnSecSubmitRequest">獨立送出 Request</button>
+          </div>`;
         body.innerHTML += reqRows.length ? reqRows.map((r) => {
           const key = wardItemKey(r.ward, r.item_code);
+          const logEntry = state.wardRefilledLogMap[key] || null;
           const unfulfilled = Math.max(0, Number(r.carry_over_qty || 0) - Number(r.fulfilled_qty || 0));
+          const alreadyRefilledSameQty = Boolean(logEntry && Number(logEntry.refilledQty) === Number(r.fulfilled_qty || 0) && Number(r.fulfilled_qty || 0) > 0);
           return `
             <div class="admin-card">
               <div class="admin-card-top">
                 <span>${r.item_code} · ${r.item_name}</span>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span>應補總數：${r.need_qty}</span>
-                  ${getSupplyDiffBadge(r.need_qty, r.fulfilled_qty)}
+                  ${getSupplyStatusBadge(r, logEntry)}
                 </div>
               </div>
               <div class="admin-metrics-grid">
@@ -3435,14 +3468,28 @@
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
                 <label>CSSD 實補出: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
+              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補出 ${logEntry.refilledQty} 件，避免重複 Refill；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
         }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
       } else {
-        body.innerHTML += `<div class="admin-section-label">CSSD 向 TKOH Request（已減 Local HHH supplies）& 回貨核對（含 Consumable 與 Backup 庫存）</div>`;
+        footerEl.innerHTML = `
+          <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
+          <button type="button" class="admin-btn-save" id="btnSubmitTkohOnly">獨立送出 TKOH 補回 Backup</button>
+        `;
+
+        body.innerHTML += `
+          <div class="admin-section-header">
+            <span class="admin-section-label">TKOH 回貨補回 CSSD Backup（後用 TKOH 貨補回 CSSD Backup）</span>
+            <button type="button" class="section-submit-btn" id="btnSecSubmitTkoh">送出 TKOH 補回</button>
+          </div>`;
         body.innerHTML += tkohCheckRows.length ? tkohCheckRows.map((t) => {
-          const badgeCls = t.status === "SHORTAGE" ? "badge-short" : (t.status === "OVER" ? "badge-over" : "badge-ok");
-          const badgeText = t.status === "SHORTAGE" ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}` : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符 OK");
+          const tkohLog = state.tkohRefilledLogMap[t.item_code] || null;
+          const alreadyRefilledTkoh = Boolean(tkohLog && Number(tkohLog.returnedQty) === Number(t.tkoh_returned_qty || 0) && Number(t.tkoh_returned_qty || 0) > 0);
+          const badgeCls = alreadyRefilledTkoh ? "badge-refilled" : (t.status === "SHORTAGE" ? "badge-short" : (t.status === "OVER" ? "badge-over" : "badge-ok"));
+          const badgeText = alreadyRefilledTkoh
+            ? `✓ 已補回 (${tkohLog.returnedQty}件 · ${tkohLog.time})`
+            : (t.status === "SHORTAGE" ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}` : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符 OK"));
           const backupLow = t.backup_baseline > 0 && t.backup_current <= Math.floor(t.backup_baseline * 0.25);
           const backupCls = t.backup_current === 0 && t.backup_baseline > 0 ? "st-redbox" : (backupLow ? "st-stock-low" : "st-stock");
           const typeTag = t.item_type === "Consumable" ? `<span style="font-size:10.5px;color:#475569;background:#e2e8f0;padding:1px 5px;border-radius:4px;margin-left:4px;">消耗品</span>` : "";
@@ -3454,13 +3501,13 @@
                 <div class="metric-pill st-unfulfilled ${t.carry_in_shortage_qty === 0 ? "st-zero" : ""}"><span>前少回滾存</span><strong>${t.carry_in_shortage_qty}</strong></div>
                 <div class="metric-pill st-bedside"><span>應回總數</span><strong>${t.expected_return_qty}</strong></div>
                 <div class="metric-pill ${backupCls}"><span>Backup 現存</span><strong>${t.backup_current} / ${t.backup_baseline}</strong></div>
-                <div class="metric-pill"><span>差異 Diff</span><strong>${t.diff_qty}</strong></div>
                 <div class="metric-pill"><span>明追回加數</span><strong>+${t.next_day_add_qty}</strong></div>
               </div>
               <div class="admin-fulfill-row">
                 <label>TKOH 實回數: <input type="number" min="0" class="admin-num-input" data-admin-edit="tkoh_returned" data-code="${t.item_code}" value="${t.tkoh_returned_qty}" /></label>
                 <button type="button" class="mini-log-btn" data-open-photos="1">查紅箱相片</button>
               </div>
+              ${alreadyRefilledTkoh ? `<div class="refilled-meta-note">已於 ${tkohLog.date} ${tkohLog.time}（員工 ${tkohLog.staffId || "-"}）補回 CSSD Backup ${tkohLog.returnedQty} 件，避免重複 Refill。</div>` : ""}
             </div>
           `;
         }).join("") : `<div class="admin-card">目前尚無向 TKOH Request 或待核對項目（勾選右上角「顯示全部物品」可查看全部含消耗品）。</div>`;
@@ -3667,21 +3714,119 @@
       document.getElementById("itemLogModal").classList.add("open");
     }
 
-    async function saveAdminFormsToGoogle() {
+    async function submitWardSupplySection(scope = "reusable", btnEl = null) {
       saveAdminState();
-      const { wardSupplyRows, tkohCheckRows } = buildAdminSettlementPayload();
+      const { wardSupplyRows } = buildAdminSettlementPayload();
       const staffId = state.empId || "";
-      const btn = document.getElementById("btnSaveAdminForms");
-      btn.disabled = true; btn.textContent = "送出中...";
+      const dt = getDateTimeParts();
+
+      const candidateRows = wardSupplyRows.filter((r) => {
+        if (r.ward !== state.adminSelectedWard) return false;
+        if (scope === "reusable") return r.item_type === "Reusable" && (Number(r.fulfilled_qty || 0) > 0 || Number(r.need_qty || 0) > 0);
+        if (scope === "consumable") return r.item_type === "Consumable" && (Number(r.fulfilled_qty || 0) > 0 || Number(r.need_qty || 0) > 0);
+        return Number(r.fulfilled_qty || 0) > 0 || Number(r.need_qty || 0) > 0;
+      });
+
+      const pendingRows = candidateRows.filter((r) => {
+        const ful = Number(r.fulfilled_qty || 0);
+        if (ful <= 0) return false;
+        const key = wardItemKey(r.ward, r.item_code);
+        const prevLog = state.wardRefilledLogMap[key];
+        return !(prevLog && Number(prevLog.refilledQty) === ful);
+      });
+
+      if (!pendingRows.length) {
+        const alreadyCount = candidateRows.filter((r) => Number(r.fulfilled_qty || 0) > 0).length;
+        if (alreadyCount > 0) {
+          const forceAgain = window.confirm("此批項目已標示為「已補」（相同數量），確定要再次做 Refill 送出嗎？");
+          if (!forceAgain) {
+            showToast("已取消重複 Refill，避免誤補兩次");
+            return;
+          }
+        } else {
+          showToast("目前沒有需送出的實補數量");
+          return;
+        }
+      }
+
+      const rowsToSend = pendingRows.length ? pendingRows : candidateRows.filter((r) => Number(r.fulfilled_qty || 0) > 0);
+      const origText = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "送出中..."; }
+
       try {
-        for (const r of wardSupplyRows) await postToGoogleForm("Admin_Ward_Supply", { ...r, staff_id: staffId });
-        for (const t of tkohCheckRows) await postToGoogleForm("Admin_TKOH_Check", { ...t, staff_id: staffId });
+        for (const r of rowsToSend) {
+          await postToGoogleForm("Admin_Ward_Supply", { ...r, staff_id: staffId });
+          const key = wardItemKey(r.ward, r.item_code);
+          state.wardRefilledLogMap[key] = {
+            refilledQty: Number(r.fulfilled_qty || 0),
+            date: dt.recordDate,
+            time: dt.recordTime,
+            staffId,
+            type: r.item_type
+          };
+        }
+        saveAdminState();
+        renderAdminScreen();
         renderWard5Numbers();
-        showToast(`已送出 ${wardSupplyRows.length} 筆 Ward 補貨 + ${tkohCheckRows.length} 筆 TKOH 核對至 Google Form`);
+        const label = scope === "consumable" ? "消耗品 Request" : `${state.adminSelectedWard} Ward 補貨`;
+        showToast(`已獨立送出 ${rowsToSend.length} 筆 ${label} 並標記「已補」`);
       } catch (_) {
         showToast("送出時發生錯誤，已保留本機紀錄");
       } finally {
-        btn.disabled = false; btn.textContent = "送出儲存 (Google Form)";
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+      }
+    }
+
+    async function submitTkohBackupSection(btnEl = null) {
+      saveAdminState();
+      const { tkohCheckRows } = buildAdminSettlementPayload();
+      const staffId = state.empId || "";
+      const dt = getDateTimeParts();
+
+      const activeTkohRows = tkohCheckRows.filter((t) => Number(t.tkoh_returned_qty || 0) > 0 || Number(t.expected_return_qty || 0) > 0);
+      const pendingTkoh = activeTkohRows.filter((t) => {
+        const retQ = Number(t.tkoh_returned_qty || 0);
+        if (retQ <= 0) return false;
+        const prevLog = state.tkohRefilledLogMap[t.item_code];
+        return !(prevLog && Number(prevLog.returnedQty) === retQ);
+      });
+
+      if (!pendingTkoh.length) {
+        const alreadyCount = activeTkohRows.filter((t) => Number(t.tkoh_returned_qty || 0) > 0).length;
+        if (alreadyCount > 0) {
+          const forceAgain = window.confirm("TKOH 回貨補回 CSSD Backup 已標示為「已補」（相同數量），確定要再次送出嗎？");
+          if (!forceAgain) {
+            showToast("已取消重複送出 TKOH 補回");
+            return;
+          }
+        } else {
+          showToast("目前沒有需補回 CSSD Backup 的 TKOH 數量");
+          return;
+        }
+      }
+
+      const rowsToSend = pendingTkoh.length ? pendingTkoh : activeTkohRows.filter((t) => Number(t.tkoh_returned_qty || 0) > 0);
+      const origText = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "送出中..."; }
+
+      try {
+        for (const t of rowsToSend) {
+          await postToGoogleForm("Admin_TKOH_Check", { ...t, staff_id: staffId });
+          state.tkohRefilledLogMap[t.item_code] = {
+            returnedQty: Number(t.tkoh_returned_qty || 0),
+            date: dt.recordDate,
+            time: dt.recordTime,
+            staffId
+          };
+        }
+        saveAdminState();
+        renderAdminScreen();
+        renderWard5Numbers();
+        showToast(`已獨立送出 ${rowsToSend.length} 筆 TKOH 補回 CSSD Backup 並標記「已補」`);
+      } catch (_) {
+        showToast("送出時發生錯誤，已保留本機紀錄");
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
       }
     }
 
@@ -3717,9 +3862,30 @@
       saveAdminState();
       renderAdminScreen();
     });
-    document.getElementById("btnViewYesterdayReq").addEventListener("click", openYesterdayRequestsModal);
     document.getElementById("btnViewRedboxPhotos").addEventListener("click", openRedboxPhotosModal);
-    document.getElementById("btnSaveAdminForms").addEventListener("click", saveAdminFormsToGoogle);
+    document.getElementById("adminFooterBar").addEventListener("click", async (e) => {
+      if (e.target.closest("#btnViewYesterdayReq")) {
+        openYesterdayRequestsModal();
+      } else if (e.target.closest("#btnSubmitWardOnly")) {
+        const b = e.target.closest("#btnSubmitWardOnly");
+        await submitWardSupplySection("reusable", b);
+      } else if (e.target.closest("#btnSubmitTkohOnly")) {
+        const b = e.target.closest("#btnSubmitTkohOnly");
+        await submitTkohBackupSection(b);
+      }
+    });
+    document.getElementById("adminBodyContainer").addEventListener("click", async (e) => {
+      if (e.target.closest("#btnSecSubmitReusable")) {
+        const b = e.target.closest("#btnSecSubmitReusable");
+        await submitWardSupplySection("reusable", b);
+      } else if (e.target.closest("#btnSecSubmitRequest")) {
+        const b = e.target.closest("#btnSecSubmitRequest");
+        await submitWardSupplySection("consumable", b);
+      } else if (e.target.closest("#btnSecSubmitTkoh")) {
+        const b = e.target.closest("#btnSecSubmitTkoh");
+        await submitTkohBackupSection(b);
+      }
+    }, true);
 
     document.getElementById("adminBodyContainer").addEventListener("input", (e) => {
       const inp = e.target.closest("[data-admin-edit]");
