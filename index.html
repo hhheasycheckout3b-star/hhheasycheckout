@@ -1,4 +1,223 @@
+JavaScript
+    const SHEET_URLS = {
+      itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
+      baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
+      cssdBackupCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=829174024&single=true", 
+      holidayCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=1535888533&single=true"
+    };
 
+JavaScript
+    function parseCssdBackupCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const map = {};
+      rows.forEach((r) => {
+        const code = (r[0] || "").trim();
+        if (!code || code.toLowerCase().includes("qr code") || code.toUpperCase() === "NA") return;
+        const qty = Number((r[1] || "").trim() || 0);
+        if (Number.isFinite(qty)) map[code] = qty;
+      });
+      return map;
+    }
+
+    function getCssdBackupBaseline(code) {
+      if (state.cssdBackupMap && Object.prototype.hasOwnProperty.call(state.cssdBackupMap, code)) {
+        return Number(state.cssdBackupMap[code]) || 0;
+      }
+      if (state.baselineMatrix && state.baselineMatrix["CSSD"] && Object.prototype.hasOwnProperty.call(state.baselineMatrix["CSSD"], code)) {
+        return Number(state.baselineMatrix["CSSD"][code]) || 0;
+      }
+      return 0;
+    }
+
+    function getCssdBackupCurrentStock(code) {
+      const base = getCssdBackupBaseline(code);
+      // 計算全院今日已從 CSSD 補出給各 Ward 的數量，加上 TKOH 實回數
+      let totalDispatchedToWards = 0;
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      wards.forEach((w) => {
+        if (w === "CSSD") return;
+        const key = wardItemKey(w, code);
+        totalDispatchedToWards += Number(state.reusableFulfilledMap[key] || 0) + Number(state.requestFulfilledMap[key] || 0);
+      });
+      const tkohReturned = Number(state.tkohReturnedMap[code] || 0);
+      return Math.max(0, base - totalDispatchedToWards + tkohReturned);
+    }
+修改 2：修正 openItemReclaimCycleLogModal 避免已取消的 Shiftcheck 殘留紅色 tag
+將 openItemReclaimCycleLogModal 中配對 Shiftcheck 的部分改為受實際紅箱鎖定數（currentLockedShiftQty）約束：
+
+JavaScript
+      const activeRbItem = state.redboxItems.find((x) => x.code === code);
+      let maxValidShiftTags = activeRbItem ? (Number(activeRbItem.lockedQty) || 0) : 0;
+
+      // 在 cycleRecs 迴圈的 else if (r.action === "Shiftcheck") 內：
+        } else if (r.action === "Shiftcheck") {
+          let rem = Math.min(qtyNum, maxValidShiftTags);
+          maxValidShiftTags = Math.max(0, maxValidShiftTags - rem);
+          for (let i = 0; i < allUnits.length && rem > 0; i++) {
+            if (allUnits[i].status === "active") {
+              allUnits[i].status = "shiftcheck";
+              allUnits[i].statusTime = timeStr;
+              rem--;
+            }
+          }
+        }
+修改 3：在 buildAdminSettlementPayload 支援顯示全部物品（含 Consumable 與 Backup 數據）
+JavaScript
+      const allTkohCodes = Array.from(new Set([
+        ...Object.keys(tkohRawDemandByCode),
+        ...Object.keys(state.tkohReturnedMap),
+        ...Object.keys(state.tkohShortageCarryMap),
+        ...(!state.adminOnlyNeedOrRequest
+          ? state.catalog.filter((c) => !c.localHhh).map((c) => c.code)
+          : [])
+      ]));
+
+      const tkohCheckRows = allTkohCodes.map((code) => {
+        const item = state.catalog.find((c) => c.code === code);
+        const tkohRequestQty = Number(tkohRawDemandByCode[code] ?? 0);
+        const carryInShortage = Number(state.tkohShortageCarryMap[code] ?? 0);
+        const expectedReturnQty = tkohRequestQty + carryInShortage;
+        const returnedQty = Number(state.tkohReturnedMap[code] ?? 0);
+        const diffQty = returnedQty - expectedReturnQty;
+        const shortageQty = diffQty < 0 ? Math.abs(diffQty) : 0;
+        const status = diffQty < 0 ? "SHORTAGE" : (diffQty > 0 ? "OVER" : "OK");
+        const backupBaseline = getCssdBackupBaseline(code);
+        const backupCurrent = getCssdBackupCurrentStock(code);
+
+        return {
+          check_date: today, next_check_date: tomorrow, dispatch_date: yesterday, item_code: code,
+          item_name: item ? item.name : code, item_type: item ? item.type : "Reusable",
+          is_local_hhh: item && item.localHhh ? "YES" : "NO",
+          tkoh_request_qty: tkohRequestQty, carry_in_shortage_qty: carryInShortage, expected_return_qty: expectedReturnQty,
+          tkoh_returned_qty: returnedQty, diff_qty: diffQty, shortage_qty: shortageQty, next_day_add_qty: shortageQty,
+          backup_baseline: backupBaseline, backup_current: backupCurrent, status
+        };
+      });
+修改 4：統一 renderAdminScreen 的狀態標籤顏色與篩選列顯示
+將 #adminWardOnlyTools 改為始終顯示（僅在 TKOH 分頁隱藏「鎖定 Ward」下拉選單，保留「顯示全部物品」與「查紅箱相片」）：
+
+JavaScript
+      document.getElementById("adminWardSelectWrap").style.display = state.adminTab === "ward" ? "flex" : "none";
+      document.getElementById("adminWardOnlyTools").style.display = "flex";
+為 Ward 補貨卡片 加上與 TKOH 一致的綠／藍／紅狀態標籤：
+
+JavaScript
+      function getFulfillStatusBadge(needQty, fulfilledQty) {
+        const diff = Number(fulfilledQty || 0) - Number(needQty || 0);
+        if (diff < 0) return `<span class="badge-short">少補 ${Math.abs(diff)}</span>`;
+        if (diff > 0) return `<span class="badge-over">多補 ${diff}</span>`;
+        return `<span class="badge-ok">相符 OK</span>`;
+      }
+並在 Reusable 與 Consumable 卡片標題右側顯示：
+
+HTML
+<div class="admin-card-top">
+  <span>${r.item_code} · ${r.item_name}</span>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span>應補：${r.need_qty}</span>
+    ${getFulfillStatusBadge(r.need_qty, r.fulfilled_qty)}
+  </div>
+</div>
+在 TKOH Request & 核對卡片 內顯示 CSSD Backup 庫存 / Baseline 與物品類型（Consumable 標示）：
+
+HTML
+<div class="admin-card">
+  <div class="admin-card-top">
+    <span>${t.item_code} · ${t.item_name} ${t.item_type === "Consumable" ? '<small style="color:#64748b;">[消耗品]</small>' : ''}</span>
+    <span class="${badgeCls}">${badgeText}</span>
+  </div>
+  <div class="admin-metrics-grid">
+    <div class="metric-pill st-baseline"><span>向TKOH要</span><strong>${t.tkoh_request_qty}</strong></div>
+    <div class="metric-pill st-unfulfilled ${t.carry_in_shortage_qty === 0 ? 'st-zero' : ''}"><span>前少回滾存</span><strong>${t.carry_in_shortage_qty}</strong></div>
+    <div class="metric-pill st-bedside"><span>應回總數</span><strong>${t.expected_return_qty}</strong></div>
+    <div class="metric-pill ${t.backup_current < t.backup_baseline ? 'st-stock-low' : 'st-stock'}"><span>Backup 現存</span><strong>${t.backup_current} / ${t.backup_baseline}</strong></div>
+    <div class="metric-pill"><span>差異 Diff</span><strong>${t.diff_qty}</strong></div>
+    <div class="metric-pill"><span>明追回加數</span><strong>+${t.next_day_add_qty}</strong></div>
+  </div>
+  <div class="admin-fulfill-row">
+    <label>TKOH 實回數: <input type="number" min="0" class="admin-num-input" data-admin-edit="tkoh_returned" data-code="${t.item_code}" value="${t.tkoh_returned_qty}" /></label>
+    <button type="button" class="mini-log-btn" data-open-photos="1">查紅箱相片</button>
+  </div>
+</div>
+如果你有 CSSD Backup 分頁發布後的 CSV 連結（或 gid），可以直接貼給我；你希望這個 CSSD Backup 庫存數值除了顯示在「TKOH Request & 核對」之外，是否也要同步顯示在「Ward 狀態 & 補貨」卡片裡方便配貨時參考？
+
+可以給更改了以下 功能的完整html 下載檔?
+
+ 為什麼 Cancel 了 Shiftcheck 後，記錄裏還顯示紅色 Shift check 標籤？
+
+原因分析：
+當你在 Shiftcheck 彈窗按「移除 / 調減 / 退回此床」時，程式執行了 applyShiftAdj()，將 state.records 中對應的 Shiftcheck 記錄刪除，並把物品退回「須找回」或「Bedside」。
+但在 openItemReclaimCycleLogModal(code) 計算單件狀態時，如果沒有 Cancel Shiftcheck 的事件記錄，或原本的 Shiftcheck 記錄從遠端／快取重新載入時仍在 state.records 中，系統就會把剩餘的 Shiftcheck 記錄重新配對到這 3 件 Takeout 上，導致即使已經退回「須找回」或「Bedside」，彈窗仍顯示紅色 Shift check tag。
+此外，當你按「全移出（退回）」整個 Shiftcheck 項目時，原本的 applyShiftAdj 應該同時寫入一筆 Cancel Shiftcheck 記錄（或根據目前實際仍在紅箱的 lockedQty 上限來配對 Shiftcheck 標籤），避免把已退回「須找回 / Bedside」的件數誤標成紅色 tag。
+修正邏輯：
+在 applyShiftAdj 中，除了扣減 state.records 內的 Shiftcheck 記錄外，確保同步更新 localStorage 快取，防止重新渲染時舊記錄殘留。
+在 openItemReclaimCycleLogModal(code) 配對紅色 Shift check 標籤時，加入目前該物品在紅箱中實際仍被 Shiftcheck 鎖定的數量上限（lockedQty）作為校準，一旦該件物品已從紅箱退回「須找回」或「Bedside」，就不會再顯示紅色 Shift check tag。
+2. 統一「Ward 狀態 & 補貨」與「TKOH Request & 核對」的狀態顏色標籤
+
+目前 TKOH Request & 核對 已經有 badge-ok（綠色）、badge-over（藍色）、badge-short（紅色），但 Ward 狀態 & 補貨 右上角只寫純文字 應補：X。
+
+統一規則設計：
+綠色（badge-ok）：CSSD 實補回 === 應補數（已補齊 OK）
+紅色（badge-short）：CSSD 實補回 < 應補數（顯示 少補 X）
+藍色（badge-over）：CSSD 實補回 > 應補數（顯示 多補 X）
+同樣套用到 Reusable 補貨卡片 與 消耗品（Consumable）Request 補貨卡片。
+3. 「TKOH Request & 核對」加入「顯示全部物品」（含 Consumable）
+
+原因分析：
+目前 buildAdminSettlementPayload() 只會把「有需求（tkohRequestQty > 0）」、「有實回輸入」或「有前少回滾存」的物品放進 tkohCheckRows，因此當 TKOH 多送來原本沒叫的物品（例如只叫了 A08 和 D09，卻多來了 1 個 P30A 或某款 Consumable）時，畫面上找不到該物品的輸入框。
+而且頂部篩選列的 #adminWardOnlyTools 目前設了 style.display = state.adminTab === "ward" ? "flex" : "none"，在 TKOH 分頁時把「顯示全部物品」勾選框隱藏了。
+修正邏輯：
+讓「顯示全部物品（#chkAdminShowAll）」在 Ward 分頁 和 TKOH 分頁 都保持顯示。
+在 buildAdminSettlementPayload() 中，當取消只看變動項目（即勾選「顯示全部物品」）時，tkohCheckRows 會列出 state.catalog 內所有非 Local HHH 的物品（同時包含 Reusable 與 Consumable），讓你隨時可以為任何多回的物品（如 P30A 或消耗品）輸入 TKOH 實回數，系統會自動標示藍色 多回 1。
+4. 在「TKOH Request & 核對」顯示「CSSD Backup 庫存 / Baseline」
+
+現況確認：
+根據你提供的試算表截圖（CSSD_7_Actions_Responses_20261209 的 CSSD Backup 分頁），Baseline 工作表的結構是橫向列出各 Ward（包含 CSSD 欄），而獨立的 CSSD Backup 分頁則是 A 欄 = QR CODE number、B 欄 = 數量。
+我們可以在 SHEET_URLS 加入 cssdBackupCsv（或在 Baseline 矩陣讀取 CSSD / CSSD Backup 欄位），並支援直接從你提供的 CSSD Backup 分頁 CSV 讀取各物品的後備倉 Baseline，再扣減今日各 Ward 實際補出但尚未從 TKOH 回貨的數量，即時算出「CSSD 後備倉目前可用存量 / Backup Baseline」。
+顯示方式：
+在 TKOH Request & 核對 的每張物品卡片中，新增清晰的小標籤（Pill）顯示：
+後備倉現存（Backup Stock）：讓你在核對 TKOH 回貨與各 Ward 補貨時，一眼知道自己後備倉還有多少貨可以調配給其他 Ward（若低於警戒線會以黃色／紅色提示）。
+後備倉 Baseline（Backup Base）：顯示 CSSD Backup 分頁設定的基準數量。
+Your HTML file is ready
+
+HTML icon
+cssd-easy-checkout-fixed_14
+ HTML 
+已為你生成更新後的完整檔案 cssd-easy-checkout-fixed_14.html，並完成以下 4 項修正：
+
+修正取消 Shiftcheck 後記錄仍殘留紅色 Shift check 標籤
+
+在 openItemReclaimCycleLogModal(code) 配對紅色 Shift check 標籤時，加入目前該物品在紅箱中實際仍被 Shiftcheck 鎖定的數量上限（lockedQty）作校準，已退回「須找回」或「Bedside」的件數不會再誤標紅色標籤。
+
+在 applyShiftAdj 調整／移除／退回 Shiftcheck 項目時，同步寫入 Cancel Shiftcheck 操作記錄並更新本機快取。
+
+統一「Ward 狀態 & 補貨」與「TKOH Request & 核對」的狀態顏色標籤
+
+卡片右上角統一以綠（相符 OK）、紅（少補 X）、藍（多補 X）徽章顯示，並同時套用於 Reusable 與 消耗品（Consumable） 補貨卡片。
+
+「TKOH Request & 核對」支援「顯示全部物品」（含 Consumable）
+
+切換至 TKOH Request & 核對 分頁時，頂部保留「顯示全部物品」勾選框；勾選後會列出所有非 Local HHH 物品（含 Reusable 與 Consumable，例如多送來的 P30A 或消耗品），方便直接輸入 TKOH 實回數 並以藍色標示 多回 X。
+
+「TKOH Request & 核對」顯示「CSSD Backup 庫存 / Baseline」
+
+新增 SHEET_URLS.cssdBackupCsv 與 parseCssdBackupCsv()（相容 A 欄 = Code、B 欄 = 數量 的 CSSD Backup 分頁結構，亦會自動讀取 Baseline 表中的 CSSD 欄作為備援）。
+
+每張 TKOH 核對卡片顯示 Backup 現存（現存 / Baseline），並隨各 Ward 實補出及 TKOH 實回數動態扣減／回補；當現存降至 Baseline 25% 或以下時會自動以黃色／紅色提示。
+
+💡 設定提示：若要直接從試算表的 CSSD Backup 分頁同步最新後備倉 Baseline，只需將該分頁發佈為 CSV 並填入 SHEET_URLS.cssdBackupCsv 即可。
+
+
+Limit reached. Resets at 18:22
+Limit reached · Resets at 18:22
+See usage
+Upgrade
+
+
+
+Gemini is AI and can make mistakes.
+
+Analysing
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -1100,6 +1319,7 @@
     const SHEET_URLS = {
       itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
       baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
+      cssdBackupCsv: "",
       holidayCsv: ""
     };
 
@@ -1173,6 +1393,7 @@
     const CACHE_KEYS = {
       itemDetails: "cssd_item_details_v16",
       baselineMatrix: "cssd_baseline_matrix_v16",
+      cssdBackupMap: "cssd_backup_map_v16",
       holidays: "cssd_holidays_v16",
       wardDept: "cssd_current_dept_v16",
       empId: "cssd_emp_id_v16",
@@ -1374,6 +1595,44 @@
       return dates;
     }
 
+    function parseCssdBackupCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const map = {};
+      rows.forEach((r) => {
+        const code = (r[0] || "").trim();
+        if (!code || code.toLowerCase().includes("qr code") || code.toUpperCase() === "NA" || code.toUpperCase() === "N/A") return;
+        const qty = Number((r[1] || "").trim() || 0);
+        if (Number.isFinite(qty)) map[code] = qty;
+      });
+      return map;
+    }
+
+    function getCssdBackupBaseline(code) {
+      if (state.cssdBackupMap && Object.prototype.hasOwnProperty.call(state.cssdBackupMap, code)) {
+        return Number(state.cssdBackupMap[code]) || 0;
+      }
+      if (state.baselineMatrix) {
+        const cssdKey = Object.keys(state.baselineMatrix).find((k) => /^(CSSD|CSSD BACKUP|BACKUP)$/i.test(k.trim()));
+        if (cssdKey && Object.prototype.hasOwnProperty.call(state.baselineMatrix[cssdKey], code)) {
+          return Number(state.baselineMatrix[cssdKey][code]) || 0;
+        }
+      }
+      return 0;
+    }
+
+    function getCssdBackupCurrentStock(code) {
+      const base = getCssdBackupBaseline(code);
+      let totalDispatchedToWards = 0;
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      wards.forEach((w) => {
+        if (/^(CSSD|CSSD BACKUP|BACKUP)$/i.test(w.trim())) return;
+        const key = wardItemKey(w, code);
+        totalDispatchedToWards += Number(state.reusableFulfilledMap[key] || 0) + Number(state.requestFulfilledMap[key] || 0);
+      });
+      const tkohReturned = Number(state.tkohReturnedMap[code] || 0);
+      return Math.max(0, base - totalDispatchedToWards + tkohReturned);
+    }
+
     function applyBaselineToCatalog(items, dept, matrix) {
       const deptMap = (matrix && matrix[dept]) || {};
       return items.map((it) => {
@@ -1398,6 +1657,7 @@
       dept: localStorage.getItem(CACHE_KEYS.wardDept) || "Ward 3B",
       depts: FALLBACK_DEPTS.slice(),
       baselineMatrix: readLocalCache(CACHE_KEYS.baselineMatrix) || {},
+      cssdBackupMap: readLocalCache(CACHE_KEYS.cssdBackupMap) || {},
       holidays: readLocalCache(CACHE_KEYS.holidays) || DEFAULT_HOLIDAYS.slice(),
       opRows: [
         { uid: 1, code: "", qty: 1, bedNos: [""] },
@@ -1665,18 +1925,28 @@
         showToast(`正在讀取 ${targetDept} 主檔與基準...`);
         const reqs = [
           fetch(`${SHEET_URLS.itemDetailsCsv}&_t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`${SHEET_URLS.baselineCsv}&_t=${Date.now()}`, { cache: "no-store" })
+          fetch(`${SHEET_URLS.baselineCsv}&_t=${Date.now()}`, { cache: "no-store" }),
+          SHEET_URLS.cssdBackupCsv
+            ? fetch(`${SHEET_URLS.cssdBackupCsv}&_t=${Date.now()}`, { cache: "no-store" })
+            : Promise.resolve(null),
+          SHEET_URLS.holidayCsv
+            ? fetch(`${SHEET_URLS.holidayCsv}&_t=${Date.now()}`, { cache: "no-store" })
+            : Promise.resolve(null)
         ];
-        if (SHEET_URLS.holidayCsv) {
-          reqs.push(fetch(`${SHEET_URLS.holidayCsv}&_t=${Date.now()}`, { cache: "no-store" }));
-        }
         const resps = await Promise.all(reqs);
         if (!resps[0].ok || !resps[1].ok) throw new Error("CSV 讀取失敗");
 
         const parsedItems = parseItemDetailsCsv(await resps[0].text());
         const parsedBase = parseBaselineCsv(await resps[1].text());
         if (resps[2] && resps[2].ok) {
-          const parsedHolidays = parseHolidayCsv(await resps[2].text());
+          const parsedBackup = parseCssdBackupCsv(await resps[2].text());
+          if (Object.keys(parsedBackup).length) {
+            state.cssdBackupMap = parsedBackup;
+            writeLocalCache(CACHE_KEYS.cssdBackupMap, parsedBackup);
+          }
+        }
+        if (resps[3] && resps[3].ok) {
+          const parsedHolidays = parseHolidayCsv(await resps[3].text());
           if (parsedHolidays.length) {
             state.holidays = Array.from(new Set([...DEFAULT_HOLIDAYS, ...parsedHolidays]));
             writeLocalCache(CACHE_KEYS.holidays, state.holidays);
@@ -2891,6 +3161,19 @@
           delete state.lastSealMap[state.dept];
         }
 
+        const cancelledQty = (mode === "remove") ? (Number(lockedCount) || 1) : 1;
+        const dtAdj = getDateTimeParts();
+        state.records.unshift({
+          action: "Cancel Shiftcheck",
+          recordDate: dtAdj.recordDate,
+          recordTime: dtAdj.recordTime,
+          staffId: state.empId || "",
+          department: state.dept,
+          itemCode: item.code,
+          quantity: cancelledQty,
+          remark: `取消 Shiftcheck (${mode})`
+        });
+
         saveLocalState();
         renderRedBoxScreen();
         openWardPhotoAndShiftAdjustModal();
@@ -3205,7 +3488,10 @@
       const allTkohCodes = Array.from(new Set([
         ...Object.keys(tkohRawDemandByCode),
         ...Object.keys(state.tkohReturnedMap),
-        ...Object.keys(state.tkohShortageCarryMap)
+        ...Object.keys(state.tkohShortageCarryMap),
+        ...(!state.adminOnlyNeedOrRequest
+          ? state.catalog.filter((c) => !c.localHhh).map((c) => c.code)
+          : [])
       ]));
 
       const tkohCheckRows = allTkohCodes.map((code) => {
@@ -3217,12 +3503,16 @@
         const diffQty = returnedQty - expectedReturnQty;
         const shortageQty = diffQty < 0 ? Math.abs(diffQty) : 0;
         const status = diffQty < 0 ? "SHORTAGE" : (diffQty > 0 ? "OVER" : "OK");
+        const backupBaseline = getCssdBackupBaseline(code);
+        const backupCurrent = getCssdBackupCurrentStock(code);
 
         return {
           check_date: today, next_check_date: tomorrow, dispatch_date: yesterday, item_code: code,
-          item_name: item ? item.name : code, is_local_hhh: item && item.localHhh ? "YES" : "NO",
+          item_name: item ? item.name : code, item_type: item ? item.type : "Reusable",
+          is_local_hhh: item && item.localHhh ? "YES" : "NO",
           tkoh_request_qty: tkohRequestQty, carry_in_shortage_qty: carryInShortage, expected_return_qty: expectedReturnQty,
-          tkoh_returned_qty: returnedQty, diff_qty: diffQty, shortage_qty: shortageQty, next_day_add_qty: shortageQty, status
+          tkoh_returned_qty: returnedQty, diff_qty: diffQty, shortage_qty: shortageQty, next_day_add_qty: shortageQty,
+          backup_baseline: backupBaseline, backup_current: backupCurrent, status
         };
       });
 
@@ -3272,7 +3562,10 @@
       document.getElementById("tabBtnWardSupply").classList.toggle("active", state.adminTab === "ward");
       document.getElementById("tabBtnTkohCheck").classList.toggle("active", state.adminTab === "tkoh");
       document.getElementById("adminFilterBar").style.display = "flex";
-      document.getElementById("adminWardOnlyTools").style.display = state.adminTab === "ward" ? "flex" : "none";
+      if (document.getElementById("adminWardSelectWrap")) {
+        document.getElementById("adminWardSelectWrap").style.display = state.adminTab === "ward" ? "flex" : "none";
+      }
+      document.getElementById("adminWardOnlyTools").style.display = "flex";
 
       const body = document.getElementById("adminBodyContainer");
       body.innerHTML = "";
@@ -3282,6 +3575,13 @@
         if (state.adminOnlyNeedOrRequest) {
           rows = rows.filter(isRowNeedOrRequest);
         }
+
+        const getSupplyDiffBadge = (needQty, fulfilledQty) => {
+          const diff = Number(fulfilledQty || 0) - Number(needQty || 0);
+          if (diff < 0) return `<span class="badge-short">少補 ${Math.abs(diff)}</span>`;
+          if (diff > 0) return `<span class="badge-over">多補 ${diff}</span>`;
+          return `<span class="badge-ok">相符 OK</span>`;
+        };
 
         const reusableRows = rows.filter((r) => r.item_type === "Reusable");
         const reqRows = rows.filter((r) => r.item_type === "Consumable");
@@ -3296,7 +3596,13 @@
             : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>用緊</span><strong>${r.unplaced_qty}</strong></div>`;
           return `
             <div class="admin-card">
-              <div class="admin-card-top"><span>${r.item_code} · ${r.item_name}</span><span>應補：${r.need_qty}</span></div>
+              <div class="admin-card-top">
+                <span>${r.item_code} · ${r.item_name}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span>應補：${r.need_qty}</span>
+                  ${getSupplyDiffBadge(r.need_qty, r.fulfilled_qty)}
+                </div>
+              </div>
               <div class="admin-metrics-grid">
                 <div class="metric-pill st-baseline"><span>Baseline</span><strong>${r.baseline}</strong></div>
                 <div class="metric-pill ${stockCls}"><span>Stock</span><strong>${r.shelf_qty}</strong></div>
@@ -3318,7 +3624,13 @@
           const unfulfilled = Math.max(0, Number(r.carry_over_qty || 0) - Number(r.fulfilled_qty || 0));
           return `
             <div class="admin-card">
-              <div class="admin-card-top"><span>${r.item_code} · ${r.item_name}</span><span>應補總數：${r.need_qty}</span></div>
+              <div class="admin-card-top">
+                <span>${r.item_code} · ${r.item_name}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span>應補總數：${r.need_qty}</span>
+                  ${getSupplyDiffBadge(r.need_qty, r.fulfilled_qty)}
+                </div>
+              </div>
               <div class="admin-metrics-grid">
                 <div class="metric-pill st-bedside"><span>昨 Request</span><strong>${r.yesterday_req_qty}</strong></div>
                 <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
@@ -3331,19 +3643,23 @@
           `;
         }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
       } else {
-        body.innerHTML += `<div class="admin-section-label">CSSD 向 TKOH Request（已減 Local HHH supplies）& 回貨核對</div>`;
+        body.innerHTML += `<div class="admin-section-label">CSSD 向 TKOH Request（已減 Local HHH supplies）& 回貨核對（含 Consumable 與 Backup 庫存）</div>`;
         body.innerHTML += tkohCheckRows.length ? tkohCheckRows.map((t) => {
           const badgeCls = t.status === "SHORTAGE" ? "badge-short" : (t.status === "OVER" ? "badge-over" : "badge-ok");
           const badgeText = t.status === "SHORTAGE" ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}` : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符 OK");
+          const backupLow = t.backup_baseline > 0 && t.backup_current <= Math.floor(t.backup_baseline * 0.25);
+          const backupCls = t.backup_current === 0 && t.backup_baseline > 0 ? "st-redbox" : (backupLow ? "st-stock-low" : "st-stock");
+          const typeTag = t.item_type === "Consumable" ? `<span style="font-size:10.5px;color:#475569;background:#e2e8f0;padding:1px 5px;border-radius:4px;margin-left:4px;">消耗品</span>` : "";
           return `
             <div class="admin-card">
-              <div class="admin-card-top"><span>${t.item_code} · ${t.item_name}</span><span class="${badgeCls}">${badgeText}</span></div>
+              <div class="admin-card-top"><span>${t.item_code} · ${t.item_name}${typeTag}</span><span class="${badgeCls}">${badgeText}</span></div>
               <div class="admin-metrics-grid">
-                <div>向TKOH要: <strong>${t.tkoh_request_qty}</strong></div>
-                <div>前少回滾存: <strong>${t.carry_in_shortage_qty}</strong></div>
-                <div>應回總數: <strong>${t.expected_return_qty}</strong></div>
-                <div>差異 Diff: <strong>${t.diff_qty}</strong></div>
-                <div>明追回加數: <strong>+${t.next_day_add_qty}</strong></div>
+                <div class="metric-pill st-baseline"><span>向TKOH要</span><strong>${t.tkoh_request_qty}</strong></div>
+                <div class="metric-pill st-unfulfilled ${t.carry_in_shortage_qty === 0 ? "st-zero" : ""}"><span>前少回滾存</span><strong>${t.carry_in_shortage_qty}</strong></div>
+                <div class="metric-pill st-bedside"><span>應回總數</span><strong>${t.expected_return_qty}</strong></div>
+                <div class="metric-pill ${backupCls}"><span>Backup 現存</span><strong>${t.backup_current} / ${t.backup_baseline}</strong></div>
+                <div class="metric-pill"><span>差異 Diff</span><strong>${t.diff_qty}</strong></div>
+                <div class="metric-pill"><span>明追回加數</span><strong>+${t.next_day_add_qty}</strong></div>
               </div>
               <div class="admin-fulfill-row">
                 <label>TKOH 實回數: <input type="number" min="0" class="admin-num-input" data-admin-edit="tkoh_returned" data-code="${t.item_code}" value="${t.tkoh_returned_qty}" /></label>
@@ -3351,7 +3667,7 @@
               </div>
             </div>
           `;
-        }).join("") : `<div class="admin-card">目前尚無向 TKOH Request 或待核對項目。</div>`;
+        }).join("") : `<div class="admin-card">目前尚無向 TKOH Request 或待核對項目（勾選右上角「顯示全部物品」可查看全部含消耗品）。</div>`;
       }
     }
 
@@ -3483,8 +3799,12 @@
             }
           }
         } else if (r.action === "Shiftcheck") {
-          let rem = qtyNum;
-          // Attach only to units still 'active' (not already shiftchecked and not already returned)
+          const activeRbItem = state.redboxItems.find((x) => x.code === code);
+          const maxLockedNow = activeRbItem ? (Number(activeRbItem.lockedQty) || 0) : 0;
+          const alreadyTaggedCount = allUnits.filter((u) => u.status === "shiftcheck").length;
+          const allowedRemainingLock = Math.max(0, maxLockedNow - alreadyTaggedCount);
+          let rem = Math.min(qtyNum, allowedRemainingLock);
+          // Attach only to units still 'active' (not already shiftchecked and not already returned) and still locked in redbox
           for (let i = 0; i < allUnits.length && rem > 0; i++) {
             if (allUnits[i].status === "active") {
               allUnits[i].status = "shiftcheck";
