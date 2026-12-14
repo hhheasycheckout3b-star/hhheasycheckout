@@ -1400,17 +1400,31 @@
       const rows = parseSheetRowsFlexible(csvText);
       const map = {};
       rows.forEach((r) => {
-        const code = (r[0] || "").trim();
-        if (!code || code.toLowerCase().includes("qr code") || code.toUpperCase() === "NA" || code.toUpperCase() === "N/A") return;
-        const qty = Number((r[1] || "").trim() || 0);
-        if (Number.isFinite(qty)) map[code] = qty;
+        // Google Sheets pubhtml often includes a leading row-number column (e.g. ["28", "D13", "50"])
+        let code = (r[0] || "").trim();
+        let qtyIdx = 1;
+        if (/^\d+$/.test(code) && r.length >= 3 && /^[A-Z]{1,3}\d{1,3}$/i.test((r[1] || "").trim())) {
+          code = (r[1] || "").trim();
+          qtyIdx = 2;
+        }
+        code = code.toUpperCase();
+        if (!code || code.toLowerCase().includes("qr code") || code === "NA" || code === "N/A") return;
+        const rawQty = String(r[qtyIdx] ?? r[1] ?? "").replace(/,/g, "").trim();
+        const qty = Number(rawQty);
+        if (rawQty !== "" && Number.isFinite(qty)) map[code] = qty;
       });
       return map;
     }
 
     function getCssdBackupBaseline(code) {
-      if (state.cssdBackupMap && Object.prototype.hasOwnProperty.call(state.cssdBackupMap, code)) {
-        return Number(state.cssdBackupMap[code]) || 0;
+      const normCode = String(code || "").trim().toUpperCase();
+      if (state.cssdBackupMap) {
+        if (Object.prototype.hasOwnProperty.call(state.cssdBackupMap, normCode)) {
+          return Number(state.cssdBackupMap[normCode]) || 0;
+        }
+        if (Object.prototype.hasOwnProperty.call(state.cssdBackupMap, code)) {
+          return Number(state.cssdBackupMap[code]) || 0;
+        }
       }
       if (state.baselineMatrix) {
         const cssdKey = Object.keys(state.baselineMatrix).find((k) => /^(CSSD|CSSD BACKUP|BACKUP)$/i.test(k.trim()));
@@ -1422,16 +1436,22 @@
     }
 
     function getCssdBackupCurrentStock(code) {
-      const base = getCssdBackupBaseline(code);
-      let totalDispatchedToWards = 0;
+      const normCode = String(code || "").trim().toUpperCase();
+      const base = getCssdBackupBaseline(normCode);
+      let totalRefilledToWards = 0;
       const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
       wards.forEach((w) => {
         if (/^(CSSD|CSSD BACKUP|BACKUP)$/i.test(w.trim())) return;
         const key = wardItemKey(w, code);
-        totalDispatchedToWards += Number(state.reusableFulfilledMap[key] || 0) + Number(state.requestFulfilledMap[key] || 0);
+        const normKey = wardItemKey(w, normCode);
+        const logEntry = state.wardRefilledLogMap[key] || state.wardRefilledLogMap[normKey] || null;
+        if (logEntry && Number(logEntry.refilledQty) > 0) {
+          totalRefilledToWards += Number(logEntry.refilledQty) || 0;
+        }
       });
-      const tkohReturned = Number(state.tkohReturnedMap[code] || 0);
-      return Math.max(0, base - totalDispatchedToWards + tkohReturned);
+      const tkohLog = state.tkohRefilledLogMap[code] || state.tkohRefilledLogMap[normCode] || null;
+      const tkohReturned = tkohLog ? (Number(tkohLog.returnedQty) || 0) : 0;
+      return Math.max(0, base - totalRefilledToWards + tkohReturned);
     }
 
     function applyBaselineToCatalog(items, dept, matrix) {
@@ -3431,6 +3451,7 @@
                 ${adminThirdPill}
                 <div class="metric-pill st-redbox ${r.redbox_qty === 0 ? "st-zero" : ""}"><span>紅箱</span><strong>${r.redbox_qty}</strong></div>
                 <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
+                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>Backup 現存</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
               </div>
               <div class="admin-fulfill-row">
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
@@ -3463,6 +3484,7 @@
               <div class="admin-metrics-grid">
                 <div class="metric-pill st-bedside"><span>昨 Request</span><strong>${r.yesterday_req_qty}</strong></div>
                 <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
+                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>Backup 現存</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
               </div>
               <div class="admin-fulfill-row">
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
@@ -3727,6 +3749,17 @@
         return Number(r.fulfilled_qty || 0) > 0 || Number(r.need_qty || 0) > 0;
       });
 
+      for (const r of candidateRows) {
+        const key = wardItemKey(r.ward, r.item_code);
+        const maxAvail = getMaxAllowedRefillForWardItem(r.ward, r.item_code, r.item_type);
+        if (Number(r.fulfilled_qty || 0) > maxAvail) {
+          r.fulfilled_qty = maxAvail;
+          if (r.item_type === "Reusable") state.reusableFulfilledMap[key] = maxAvail;
+          else state.requestFulfilledMap[key] = maxAvail;
+          showToast(`${r.item_code} Backup 現存不足，已上限調整為 ${maxAvail}`);
+        }
+      }
+
       const pendingRows = candidateRows.filter((r) => {
         const ful = Number(r.fulfilled_qty || 0);
         if (ful <= 0) return false;
@@ -3887,12 +3920,43 @@
       }
     }, true);
 
+    function getMaxAllowedRefillForWardItem(ward, code, editType) {
+      const normCode = String(code || "").trim().toUpperCase();
+      const base = getCssdBackupBaseline(normCode);
+      const tkohLog = state.tkohRefilledLogMap[code] || state.tkohRefilledLogMap[normCode] || null;
+      const tkohReturned = tkohLog ? (Number(tkohLog.returnedQty) || 0) : 0;
+      let otherRefilled = 0;
+      const wards = state.depts.length ? state.depts : FALLBACK_DEPTS;
+      const targetKey = wardItemKey(ward, code);
+      const targetNormKey = wardItemKey(ward, normCode);
+      wards.forEach((w) => {
+        if (/^(CSSD|CSSD BACKUP|BACKUP)$/i.test(w.trim())) return;
+        const k1 = wardItemKey(w, code);
+        const k2 = wardItemKey(w, normCode);
+        if (k1 === targetKey || k2 === targetKey || k1 === targetNormKey || k2 === targetNormKey) return;
+        const lg = state.wardRefilledLogMap[k1] || state.wardRefilledLogMap[k2] || null;
+        if (lg && Number(lg.refilledQty) > 0) otherRefilled += Number(lg.refilledQty) || 0;
+      });
+      return Math.max(0, base + tkohReturned - otherRefilled);
+    }
+
     document.getElementById("adminBodyContainer").addEventListener("input", (e) => {
       const inp = e.target.closest("[data-admin-edit]");
       if (!inp) return;
-      const val = Math.max(0, Number(inp.value || 0));
-      if (inp.dataset.adminEdit === "reusable_fulfilled") state.reusableFulfilledMap[inp.dataset.key] = val;
-      if (inp.dataset.adminEdit === "req_fulfilled") state.requestFulfilledMap[inp.dataset.key] = val;
+      let val = Math.max(0, Number(inp.value || 0));
+      if (inp.dataset.adminEdit === "reusable_fulfilled" || inp.dataset.adminEdit === "req_fulfilled") {
+        const parts = String(inp.dataset.key || "").split("::");
+        const wName = parts[0] || state.adminSelectedWard;
+        const iCode = parts[1] || "";
+        const maxAvail = getMaxAllowedRefillForWardItem(wName, iCode, inp.dataset.adminEdit);
+        if (val > maxAvail) {
+          val = maxAvail;
+          inp.value = String(maxAvail);
+          showToast(`${iCode} CSSD Backup 現存僅剩 ${maxAvail}，無法補出更多`);
+        }
+        if (inp.dataset.adminEdit === "reusable_fulfilled") state.reusableFulfilledMap[inp.dataset.key] = val;
+        if (inp.dataset.adminEdit === "req_fulfilled") state.requestFulfilledMap[inp.dataset.key] = val;
+      }
       if (inp.dataset.adminEdit === "tkoh_returned") state.tkohReturnedMap[inp.dataset.code] = val;
       saveAdminState();
       renderAdminScreen();
@@ -4149,7 +4213,7 @@
     restoreActiveWorkStateForDept(state.dept);
     renderHomeScreen();
     refreshWorkdayBanner();
-    fetchAndCacheWardData(state.dept, false);
+    fetchAndCacheWardData(state.dept, true);
   </script>
 </body>
 </html>
