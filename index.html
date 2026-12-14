@@ -1,10 +1,12 @@
+<script>
 JavaScript
     const SHEET_URLS = {
       itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
       baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
-      cssdBackupCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=829174024&single=true&output=csv", 
-      holidayCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=1535888533&single=true&output=csv"
+      cssdBackupCsv: "", // 請填入 CSSD Backup 分頁發布為 CSV 的連結（若留空則自動讀取 Baseline 表中的 CSSD 欄）
+      holidayCsv: ""
     };
+並新增解析函數 parseCssdBackupCsv(csvText)（格式對應你截圖中的 A 欄 = Code、B 欄 = 數量）：
 
 JavaScript
     function parseCssdBackupCsv(csvText) {
@@ -206,6 +208,31 @@ cssd-easy-checkout-fixed_14
 每張 TKOH 核對卡片顯示 Backup 現存（現存 / Baseline），並隨各 Ward 實補出及 TKOH 實回數動態扣減／回補；當現存降至 Baseline 25% 或以下時會自動以黃色／紅色提示。
 
 💡 設定提示：若要直接從試算表的 CSSD Backup 分頁同步最新後備倉 Baseline，只需將該分頁發佈為 CSV 並填入 SHEET_URLS.cssdBackupCsv 即可。
+
+JavaScript
+
+const SHEET_URLS = {
+
+itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
+
+baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
+
+cssdBackupCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=829174024&single=true",
+
+holidayCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=1535888533&single=true"
+
+};
+
+Your HTML file is ready
+
+HTML icon
+cssd-easy-checkout-fixed_15
+ HTML 
+已為你更新 SHEET_URLS 並生成完整下載檔 cssd-easy-checkout-fixed_15.html：
+
+已填入 cssdBackupCsv（gid=829174024）與 holidayCsv（gid=1535888533）的 pubhtml 網址。
+
+同步加入 parseSheetRowsFlexible()，可自動偵測並解析 Google Sheets 匯出的 pubhtml 表格或一般 CSV 格式，確保後備倉 Baseline 與假期日曆都能正確讀取。
 
 
 Limit reached. Resets at 18:22
@@ -1319,8 +1346,8 @@ Analysing
     const SHEET_URLS = {
       itemDetailsCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=471146731&single=true&output=csv",
       baselineCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pub?gid=741819783&single=true&output=csv",
-      cssdBackupCsv: "",
-      holidayCsv: ""
+      cssdBackupCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=829174024&single=true",
+      holidayCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwC0-nUUTqBpyQ6yaEA8UrgNEtMAriL3-ozbBzhe2ccVyCYJmGd7vGTv9G6NfnXaIdBhd7N8Z5uiqy/pubhtml?gid=1535888533&single=true"
     };
 
     const FORMS_CONFIG = {
@@ -1584,8 +1611,24 @@ Analysing
       return { depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS, matrix };
     }
 
+    function parseSheetRowsFlexible(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (trimmed.startsWith("<") || /<table[\s>]/i.test(trimmed)) {
+        try {
+          const doc = new DOMParser().parseFromString(trimmed, "text/html");
+          const trList = Array.from(doc.querySelectorAll("table tr"));
+          if (trList.length) {
+            return trList
+              .map((tr) => Array.from(tr.querySelectorAll("th,td")).map((cell) => (cell.textContent || "").trim()))
+              .filter((r) => r.some((c) => c !== ""));
+          }
+        } catch (_) {}
+      }
+      return parseCsvRows(trimmed);
+    }
+
     function parseHolidayCsv(csvText) {
-      const rows = parseCsvRows(csvText);
+      const rows = parseSheetRowsFlexible(csvText);
       const dates = [];
       rows.forEach((r) => {
         const joined = r.join(" ");
@@ -1596,7 +1639,7 @@ Analysing
     }
 
     function parseCssdBackupCsv(csvText) {
-      const rows = parseCsvRows(csvText);
+      const rows = parseSheetRowsFlexible(csvText);
       const map = {};
       rows.forEach((r) => {
         const code = (r[0] || "").trim();
