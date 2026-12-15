@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v18 - 9 Forms CSV Linked)</title>
+  <title>CSSD Easy Checkout X (v20 - Multi-Device CSV + SQL Sync)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1100,16 +1100,14 @@
 
   <div class="toast-banner" id="toastBanner"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4/dist/alasql.min.js"></script>
   <script>
-    // 已連結至最新「CSSD Easy Checkout X - 9 Forms 設定與回應總表」發布 CSV 連結
-    // 若各分頁有各自獨立的 gid，可在對應網址加上 &single=true&gid=<你的分頁GID>&output=csv
-    const NEW_PUB_CSV_BASE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRnDCi334tq_HiCpHeE3buGWPDoMy_10bv6ak7kOH-3y_IhjxTH_JSum9ZuTwCIf7XZBbCTas2kqODA/pub?output=csv";
-
+    const PUB_BASE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRnDCi334tq_HiCpHeE3buGWPDoMy_10bv6ak7kOH-3y_IhjxTH_JSum9ZuTwCIf7XZBbCTas2kqODA/pub";
     const SHEET_URLS = {
-      itemDetailsCsv: NEW_PUB_CSV_BASE,
-      baselineCsv: NEW_PUB_CSV_BASE,
-      cssdBackupCsv: NEW_PUB_CSV_BASE,
-      holidayCsv: NEW_PUB_CSV_BASE
+      itemDetailsCsv: `${PUB_BASE}?gid=1130212999&single=true&output=csv`,
+      baselineCsv: `${PUB_BASE}?gid=1485508963&single=true&output=csv`,
+      cssdBackupCsv: `${PUB_BASE}?gid=1012357863&single=true&output=csv`,
+      holidayCsv: `${PUB_BASE}?gid=1038460608&single=true&output=csv`
     };
 
     const FORMS_CONFIG = {
@@ -1159,6 +1157,19 @@
           next_day_add_qty: "entry.9000013", status: "entry.9000014", staff_id: "entry.9000015"
         }
       }
+    };
+
+    const RESPONSE_SHEET_GIDS = {
+      // 填入試算表中「Form Responses 1」～「Form Responses 9」各自對應的分頁 GID（留空則略過該分頁）
+      Takeout: "",
+      Return: "",
+      Request: "",
+      Bedside: "",
+      Shiftcheck: "",
+      Reclaim: "",
+      "Cancel Reclaim": "",
+      Admin_Ward_Supply: "",
+      Admin_TKOH_Check: ""
     };
 
     const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
@@ -4214,10 +4225,333 @@
     document.getElementById("btnSubmitShiftcheck").addEventListener("click", () => submitRedBoxAction("Shiftcheck"));
     document.getElementById("btnSubmitReclaim").addEventListener("click", () => submitRedBoxAction("Reclaim"));
 
+
+    // =========================================================================
+    // 跨裝置同步：讀取 Form Responses CSV + AlaSQL 聚合重建即時狀態
+    // =========================================================================
+    function buildFormResponseCsvUrl(gid) {
+      const cleanGid = String(gid || "").trim();
+      if (!cleanGid || cleanGid.startsWith("REPLACE_")) return "";
+      return `${PUB_BASE}?gid=${encodeURIComponent(cleanGid)}&single=true&output=csv&_t=${Date.now()}`;
+    }
+
+    function normalizeResponseRow(rawObj, defaultAction) {
+      const getField = (...keys) => {
+        for (const k of keys) {
+          if (rawObj[k] !== undefined && String(rawObj[k]).trim() !== "") return String(rawObj[k]).trim();
+        }
+        return "";
+      };
+      const numField = (...keys) => {
+        const v = getField(...keys).replace(/,/g, "");
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      const action = getField("action") || defaultAction;
+      const recordDate = getField("record_date", "check_date") || (getField("Timestamp").split(" ")[0] || "");
+      const recordTime = getField("record_time") || (getField("Timestamp").split(" ")[1] || "00:00:00");
+      const staffId = getField("staff_id");
+      const department = getField("department", "ward");
+      const itemCode = getField("item_code").toUpperCase();
+      const qty = numField("quantity", "fulfilled_qty", "tkoh_returned_qty");
+
+      return {
+        timestamp: getField("Timestamp"),
+        action,
+        recordDate,
+        recordTime,
+        staffId,
+        department,
+        itemCode,
+        quantity: qty,
+        bedNo: getField("bed_no"),
+        redboxQty: numField("redbox_qty"),
+        bedsideQty: numField("bedside_qty"),
+        unplacedFindQty: numField("unplaced_find_qty"),
+        unplacedBedsideQty: numField("unplaced_bedside_qty"),
+        photoRef: getField("photo_ref"),
+        remark: getField("remark"),
+        carryOverQty: numField("carry_over_qty"),
+        fulfilledQty: numField("fulfilled_qty"),
+        nextCarryOverQty: numField("next_carry_over_qty"),
+        tkohReturnedQty: numField("tkoh_returned_qty"),
+        shortageQty: numField("shortage_qty"),
+        nextDayAddQty: numField("next_day_add_qty"),
+        status: getField("status"),
+        _sortKey: `${recordDate} ${recordTime} ${getField("Timestamp")}`
+      };
+    }
+
+    function runSqlAggregationOnRecords(allNormalizedRows) {
+      if (typeof alasql === "undefined") return null;
+
+      alasql("DROP TABLE IF EXISTS all_responses");
+      alasql("CREATE TABLE all_responses");
+      alasql.tables.all_responses.data = allNormalizedRows;
+
+      // 1. 病房操作事件（依時間正序排列，方便還原狀態）
+      const wardEvents = alasql(
+        `SELECT * FROM all_responses
+         WHERE action IN ('Takeout','Return','Request','Bedside','Shiftcheck','Reclaim','Cancel Reclaim')
+           AND itemCode <> ''
+         ORDER BY _sortKey ASC`
+      );
+
+      // 2. 今日各病房消耗品 Request 加總 (GROUP BY + SUM)
+      const todayStr = getTodayStr();
+      const todayRequestAgg = alasql(
+        `SELECT department, itemCode, SUM(quantity) AS totalReq
+         FROM all_responses
+         WHERE action = 'Request' AND recordDate = ? AND department <> '' AND itemCode <> ''
+         GROUP BY department, itemCode`,
+        [todayStr]
+      );
+
+      // 3. Admin Ward Supply 最新補貨紀錄
+      const adminWardAgg = alasql(
+        `SELECT department, itemCode, SUM(fulfilledQty) AS totalFulfilled, MAX(_sortKey) AS lastKey
+         FROM all_responses
+         WHERE action = 'Admin_Ward_Supply' AND department <> '' AND itemCode <> ''
+         GROUP BY department, itemCode`
+      );
+
+      // 4. Admin TKOH 回貨與 Shortage 聚合
+      const adminTkohAgg = alasql(
+        `SELECT itemCode, SUM(tkohReturnedQty) AS totalReturned, SUM(shortageQty) AS totalShortage
+         FROM all_responses
+         WHERE action = 'Admin_TKOH_Check' AND itemCode <> ''
+         GROUP BY itemCode`
+      );
+
+      return { wardEvents, todayRequestAgg, adminWardAgg, adminTkohAgg };
+    }
+
+    function rebuildAppStateFromSqlResult(sqlRes, targetDept = state.dept) {
+      if (!sqlRes) return;
+      const { wardEvents, adminWardAgg, adminTkohAgg } = sqlRes;
+
+      // 反向存入 state.records（最新在前，維持既有畫面邏輯相容）
+      state.records = wardEvents.slice().reverse().map((r) => ({
+        action: r.action,
+        recordDate: r.recordDate,
+        recordTime: r.recordTime,
+        staffId: r.staffId,
+        department: r.department,
+        itemCode: r.itemCode,
+        quantity: r.quantity,
+        bedNo: r.bedNo,
+        redboxQty: r.redboxQty,
+        bedsideQty: r.bedsideQty,
+        unplacedFindQty: r.unplacedFindQty,
+        unplacedBedsideQty: r.unplacedBedsideQty,
+        photoRef: r.photoRef,
+        remark: r.remark
+      }));
+
+      // 重建 Admin 補貨與 TKOH 核對映射
+      (adminWardAgg || []).forEach((row) => {
+        const it = state.catalog.find((c) => c.code === row.itemCode);
+        const key = wardItemKey(row.department, row.itemCode);
+        if (it && it.reusable) {
+          state.reusableFulfilledMap[key] = Number(row.totalFulfilled) || 0;
+        } else {
+          state.requestFulfilledMap[key] = Number(row.totalFulfilled) || 0;
+        }
+      });
+
+      (adminTkohAgg || []).forEach((row) => {
+        state.tkohReturnedMap[row.itemCode] = Number(row.totalReturned) || 0;
+        if (Number(row.totalShortage) > 0) {
+          state.tkohShortageCarryMap[row.itemCode] = Number(row.totalShortage) || 0;
+        }
+      });
+
+      // 依正序事件重建指定病房的目前 Bedside / 未放置 / 紅箱 / 上次 Reclaim 或 Shiftcheck
+      const deptEvents = wardEvents.filter((r) => r.department === targetDept);
+      let bedsideList = [];
+      let findList = [];
+      let redboxList = [];
+      let lastSeal = null;
+
+      deptEvents.forEach((ev) => {
+        const item = state.catalog.find((c) => c.code === ev.itemCode);
+        const name = item ? item.name : ev.itemCode;
+        const q = Math.max(0, Number(ev.quantity) || 0);
+        const bNo = (ev.bedNo || "").trim();
+
+        if (ev.action === "Bedside") {
+          for (let i = 0; i < q; i++) {
+            bedsideList.push({
+              id: `BS-SQL-${ev.recordDate}-${ev.recordTime}-${ev.itemCode}-${i}`,
+              code: ev.itemCode,
+              name,
+              qty: 1,
+              bedNo: bNo
+            });
+          }
+        } else if (ev.action === "Takeout") {
+          if (item && item.reusable && !item.bedside) {
+            const ex = findList.find((f) => f.code === ev.itemCode);
+            if (ex) ex.qty += q;
+            else findList.push({ id: `FN-SQL-${ev.recordDate}-${ev.recordTime}-${ev.itemCode}`, code: ev.itemCode, name, qty: q, origin: "find", bedNos: [] });
+          }
+        } else if (ev.action === "Return") {
+          let rem = q;
+          for (let i = bedsideList.length - 1; i >= 0 && rem > 0; i--) {
+            if (bedsideList[i].code === ev.itemCode && (!bNo || (bedsideList[i].bedNo || "").trim() === bNo)) {
+              const take = Math.min(rem, Number(bedsideList[i].qty) || 0);
+              bedsideList[i].qty -= take;
+              rem -= take;
+              if (bedsideList[i].qty <= 0) bedsideList.splice(i, 1);
+            }
+          }
+          for (let i = findList.length - 1; i >= 0 && rem > 0; i--) {
+            if (findList[i].code === ev.itemCode) {
+              const take = Math.min(rem, Number(findList[i].qty) || 0);
+              findList[i].qty -= take;
+              rem -= take;
+              if (findList[i].qty <= 0) findList.splice(i, 1);
+            }
+          }
+        } else if (ev.action === "Shiftcheck") {
+          lastSeal = {
+            ward: targetDept,
+            action: "Shiftcheck",
+            date: ev.recordDate,
+            time: ev.recordTime,
+            staffId: ev.staffId,
+            photoRef: ev.photoRef || "",
+            sealedItems: []
+          };
+        } else if (ev.action === "Reclaim") {
+          const sealedSnap = redboxList.map((x) => ({
+            code: x.code,
+            name: x.name,
+            qty: Number(x.qty) || 0,
+            origin: x.origin || "find",
+            bedNos: Array.isArray(x.bedNos) ? x.bedNos.slice() : []
+          }));
+          lastSeal = {
+            ward: targetDept,
+            action: "Reclaim",
+            date: ev.recordDate,
+            time: ev.recordTime,
+            staffId: ev.staffId,
+            photoRef: ev.photoRef || "",
+            sealedItems: sealedSnap
+          };
+          redboxList = [];
+        } else if (ev.action === "Cancel Reclaim") {
+          if (lastSeal && lastSeal.action === "Reclaim" && Array.isArray(lastSeal.sealedItems)) {
+            lastSeal.sealedItems.forEach((s) => {
+              redboxList.push({
+                id: `RB-UNSEAL-${s.code}-${Math.random().toString(36).slice(2, 6)}`,
+                code: s.code,
+                name: s.name || s.code,
+                qty: Number(s.qty) || 1,
+                origin: s.origin || "find",
+                fromShiftcheck: false,
+                lockedQty: 0,
+                lockedBedNos: [],
+                bedNos: Array.isArray(s.bedNos) ? s.bedNos.slice() : []
+              });
+            });
+          }
+          lastSeal = null;
+        }
+      });
+
+      state.bedsideActiveItems = bedsideList;
+      state.findItems = findList;
+      state.redboxItems = redboxList;
+      if (lastSeal) {
+        state.lastSealMap[targetDept] = lastSeal;
+      }
+      saveLocalState();
+      saveAdminState();
+    }
+
+    async function syncFromFormResponsesCsv(options = {}) {
+      const { silent = false } = options;
+      const entries = Object.entries(RESPONSE_SHEET_GIDS).filter(([, gid]) => {
+        const g = String(gid || "").trim();
+        return g && !g.startsWith("REPLACE_");
+      });
+
+      const cachedRecords = readLocalCache(CACHE_KEYS.records) || [];
+      const fallbackRows = cachedRecords.map((r) => ({
+        timestamp: `${r.recordDate || ""} ${r.recordTime || ""}`,
+        action: r.action || "",
+        recordDate: r.recordDate || "",
+        recordTime: r.recordTime || "",
+        staffId: r.staffId || "",
+        department: r.department || "",
+        itemCode: (r.itemCode || "").toUpperCase(),
+        quantity: Number(r.quantity) || 0,
+        bedNo: r.bedNo || "",
+        redboxQty: Number(r.redboxQty) || 0,
+        bedsideQty: Number(r.bedsideQty) || 0,
+        unplacedFindQty: Number(r.unplacedFindQty) || 0,
+        unplacedBedsideQty: Number(r.unplacedBedsideQty) || 0,
+        photoRef: r.photoRef || "",
+        remark: r.remark || "",
+        carryOverQty: 0,
+        fulfilledQty: 0,
+        nextCarryOverQty: 0,
+        tkohReturnedQty: 0,
+        shortageQty: 0,
+        nextDayAddQty: 0,
+        status: "",
+        _sortKey: `${r.recordDate || ""} ${r.recordTime || ""}`
+      }));
+
+      if (!entries.length) {
+        if (fallbackRows.length && typeof alasql !== "undefined") {
+          const sqlRes = runSqlAggregationOnRecords(fallbackRows);
+          rebuildAppStateFromSqlResult(sqlRes, state.dept);
+        }
+        return;
+      }
+
+      try {
+        const fetched = await Promise.all(
+          entries.map(async ([actionKey, gid]) => {
+            const url = buildFormResponseCsvUrl(gid);
+            const resp = await fetch(url, { cache: "no-store" });
+            if (!resp.ok) return [];
+            const csvText = await resp.text();
+            const parsed = parseCsvRows(csvText);
+            if (parsed.length < 2) return [];
+            const headers = parsed[0].map((h) => h.trim());
+            return parsed.slice(1).map((r) => {
+              const obj = {};
+              headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
+              return normalizeResponseRow(obj, actionKey);
+            });
+          })
+        );
+
+        const combined = fetched.flat().filter((r) => r.action);
+        if (combined.length && typeof alasql !== "undefined") {
+          const sqlRes = runSqlAggregationOnRecords(combined);
+          rebuildAppStateFromSqlResult(sqlRes, state.dept);
+          renderHomeScreen();
+          refreshWorkdayBanner();
+          if (!silent) showToast(`已從 Form Responses CSV 同步最新狀態（${combined.length} 筆）`);
+        }
+      } catch (_) {
+        if (fallbackRows.length && typeof alasql !== "undefined") {
+          const sqlRes = runSqlAggregationOnRecords(fallbackRows);
+          rebuildAppStateFromSqlResult(sqlRes, state.dept);
+        }
+      }
+    }
+
     restoreActiveWorkStateForDept(state.dept);
     renderHomeScreen();
     refreshWorkdayBanner();
-    fetchAndCacheWardData(state.dept, true);
+    fetchAndCacheWardData(state.dept, true).then(() => syncFromFormResponsesCsv({ silent: true }));
   </script>
 </body>
 </html>
