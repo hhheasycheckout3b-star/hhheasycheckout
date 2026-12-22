@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v21 - Full CSV + AlaSQL Sync)</title>
+  <title>CSSD Easy Checkout X (v22 - Reclaim-Bound Request & TKOH Refill Sync)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -3306,15 +3306,47 @@
         .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
     }
 
+    function hasReclaimRecordForWard(ward, targetDates = null) {
+      return state.records.some((r) => {
+        if (r.department !== ward || r.action !== "Reclaim") return false;
+        if (!targetDates) return true;
+        return targetDates.includes(r.recordDate);
+      });
+    }
+
     function getWardRedboxQty(ward, code) {
-      if (ward === state.dept) {
-        const inRb = state.redboxItems.filter((x) => x.code === code).reduce((s, x) => s + (Number(x.qty) || 0), 0);
-        if (inRb > 0) return inRb;
-      }
+      // 嚴格只計算已送出 Reclaim 的紀錄（紅箱暫存區未封箱前不計入應補）
       const today = getTodayStr(), yStr = getYesterdayStr();
       return state.records
         .filter((r) => r.action === "Reclaim" && r.itemCode === code && r.department === ward && (r.recordDate === today || r.recordDate === yStr))
         .reduce((sum, r) => sum + (Number(r.redboxQty ?? r.quantity) || 0), 0);
+    }
+
+    function getYesterdayWardRefilledMap() {
+      const yStr = getYesterdayStr();
+      const map = {};
+      state.records
+        .filter((r) => r.action === "Admin_Ward_Supply" && r.recordDate === yStr && r.itemCode)
+        .forEach((r) => {
+          const ful = Number(r.fulfilledQty ?? r.quantity ?? 0) || 0;
+          if (ful > 0) {
+            map[r.itemCode] = (map[r.itemCode] || 0) + ful;
+          }
+        });
+
+      // 若本機 wardRefilledLogMap 有昨日補貨紀錄，也一併納入（避免未重拉 CSV 前漏算）
+      Object.entries(state.wardRefilledLogMap || {}).forEach(([key, entry]) => {
+        if (!entry || entry.date !== yStr) return;
+        const ful = Number(entry.refilledQty || 0) || 0;
+        if (ful <= 0) return;
+        const parts = String(key).split("::");
+        const code = (parts[1] || "").toUpperCase();
+        if (!code) return;
+        if (!state.records.some((r) => r.action === "Admin_Ward_Supply" && r.recordDate === yStr && r.department === parts[0] && r.itemCode === code)) {
+          map[code] = (map[code] || 0) + ful;
+        }
+      });
+      return map;
     }
 
     function getWardBedsideQty(ward, code) {
@@ -3331,6 +3363,7 @@
       const wardSupplyRows = [];
 
       wards.forEach((ward) => {
+        const wardHasReclaim = hasReclaimRecordForWard(ward, [today, yesterday]);
         state.catalog.forEach((item) => {
           const baseQty = getWardBaseline(ward, item.code);
           const key = wardItemKey(ward, item.code);
@@ -3339,7 +3372,6 @@
           if (item.reusable) {
             const redboxQty = getWardRedboxQty(ward, item.code);
             const bedsideQty = getWardBedsideQty(ward, item.code);
-            const specialTaken = getSpecialD13U06TakenQty(ward, item.code);
             const unplacedQty = ward === state.dept
               ? state.findItems.filter((x) => x.code === item.code).reduce((s, x) => s + (Number(x.qty) || 0), 0)
               : 0;
@@ -3348,11 +3380,10 @@
             const unfulfilledQty = Math.max(0, carryOverQty - fulfilledQty);
 
             const activeOutQty = bedsideQty + unplacedQty;
-            const shelfQty = isSpecial
-              ? Math.max(0, baseQty - activeOutQty - redboxQty)
-              : Math.max(0, baseQty - activeOutQty - redboxQty - unfulfilledQty);
+            const shelfQty = Math.max(0, baseQty - activeOutQty - redboxQty - unfulfilledQty);
 
-            const baseTriggerQty = isSpecial ? Math.max(redboxQty, specialTaken, bedsideQty) : redboxQty;
+            // 連同 D13 也只算 Reclaim（不再以 Takeout / Bedside 自動觸發）
+            const baseTriggerQty = redboxQty;
             const needQty = baseTriggerQty + carryOverQty;
             const nextCarryOverQty = Math.max(0, needQty - fulfilledQty);
 
@@ -3360,14 +3391,18 @@
               wardSupplyRows.push({
                 record_date: today, source_date: yesterday, ward, item_code: item.code, item_name: item.name,
                 item_type: "Reusable", is_bedside_item: Boolean(item.bedside), is_local_hhh: item.localHhh ? "YES" : "NO", baseline: baseQty,
-                shelf_qty: shelfQty, bedside_qty: bedsideQty, redbox_qty: redboxQty, unplaced_qty: unplacedQty, special_taken_qty: specialTaken,
+                shelf_qty: shelfQty, bedside_qty: bedsideQty, redbox_qty: redboxQty, unplaced_qty: unplacedQty, special_taken_qty: 0,
                 yesterday_req_qty: 0, carry_over_qty: carryOverQty, need_qty: needQty, fulfilled_qty: fulfilledQty, next_carry_over_qty: nextCarryOverQty
               });
             }
           } else {
-            const yReqQty = getYesterdayRequestQty(ward, item.code);
-            const carryOverQty = Number(state.requestCarryOverMap[key] ?? 0);
-            const needQty = Math.min(baseQty > 0 && !isSpecial ? baseQty : 9999, yReqQty + carryOverQty);
+            // Request 與 Reclaim 綁定：未 Reclaim 則不顯示/不觸發 Request 補貨
+            const rawYReqQty = getYesterdayRequestQty(ward, item.code);
+            const yReqQty = wardHasReclaim ? rawYReqQty : 0;
+            const carryOverQty = wardHasReclaim ? Number(state.requestCarryOverMap[key] ?? 0) : 0;
+            const needQty = wardHasReclaim
+              ? Math.min(baseQty > 0 && !isSpecial ? baseQty : 9999, yReqQty + carryOverQty)
+              : 0;
             const fulfilledQty = Number(state.requestFulfilledMap[key] ?? 0);
             const nextCarryOverQty = Math.max(0, needQty - fulfilledQty);
 
@@ -3383,14 +3418,8 @@
         });
       });
 
-      const tkohRawDemandByCode = {};
-      wardSupplyRows.forEach((r) => {
-        if (r.is_local_hhh === "YES") return;
-        const addQty = r.item_type === "Reusable"
-          ? Math.max(r.redbox_qty, r.special_taken_qty, SPECIAL_TKOH_REQUEST_CODES.has(r.item_code) ? r.bedside_qty : 0)
-          : r.yesterday_req_qty;
-        if (addQty > 0) tkohRawDemandByCode[r.item_code] = (tkohRawDemandByCode[r.item_code] || 0) + addQty;
-      });
+      // TKOH 核對：當昨天有幫 Ward 補貨（Admin_Ward_Supply），默認有向 TKOH request
+      const tkohRawDemandByCode = getYesterdayWardRefilledMap();
 
       const allTkohCodes = Array.from(new Set([
         ...Object.keys(tkohRawDemandByCode),
@@ -3877,6 +3906,15 @@
             staffId,
             type: r.item_type
           };
+          state.records.unshift({
+            action: "Admin_Ward_Supply",
+            recordDate: dt.recordDate,
+            recordTime: dt.recordTime,
+            staffId,
+            department: r.ward,
+            itemCode: r.item_code,
+            quantity: Number(r.fulfilled_qty || 0)
+          });
         }
         saveAdminState();
         renderAdminScreen();
@@ -4426,15 +4464,20 @@
       if (!sqlRes) return;
       const { wardEvents, adminWardRows, adminTkohRows } = sqlRes;
 
-      // 1. 覆寫 records（以 Google Sheet 為單一真實來源）
-      state.records = (wardEvents || []).slice().reverse().map((r) => ({
+      // 1. 覆寫 records（以 Google Sheet 為單一真實來源，含 Admin_Ward_Supply 補貨紀錄供 TKOH 核對）
+      const combinedHistory = [
+        ...(wardEvents || []),
+        ...(adminWardRows || [])
+      ].sort((a, b) => String(a._sortKey || "").localeCompare(String(b._sortKey || "")));
+
+      state.records = combinedHistory.slice().reverse().map((r) => ({
         action: r.action,
         recordDate: r.recordDate,
         recordTime: r.recordTime,
         staffId: r.staffId,
         department: r.department,
         itemCode: r.itemCode,
-        quantity: r.quantity,
+        quantity: r.action === "Admin_Ward_Supply" ? (Number(r.fulfilledQty) || Number(r.quantity) || 0) : r.quantity,
         bedNo: r.bedNo,
         redboxQty: r.redboxQty,
         bedsideQty: r.bedsideQty,
