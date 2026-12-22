@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v22 - Reclaim-Bound Request & TKOH Refill Sync)</title>
+  <title>CSSD Easy Checkout X (v23 - Unified Ward Dispatch & Photo Log)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1059,6 +1059,15 @@
         </div>
       </div>
 
+      <div class="photo-capture-bar" id="adminDispatchPhotoBar" style="background:#eff6ff;border-bottom-color:#bfdbfe;color:#1e3a8a;">
+        <span id="adminDispatchPhotoStatus">📷 CSSD 送出貨物相片：尚未拍攝</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="photo-btn" id="btnCaptureDispatchPhoto" style="border-color:#1d4ed8;color:#1d4ed8;">拍送貨相片</button>
+          <button type="button" class="photo-btn" id="btnViewDispatchPhotos" style="border-color:#334155;color:#334155;">查送貨相片</button>
+        </div>
+        <input type="file" id="dispatchPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+      </div>
+
       <div class="admin-scroll-body" id="adminBodyContainer"></div>
 
       <div class="admin-footer-bar" id="adminFooterBar">
@@ -1591,6 +1600,8 @@
       reclaimWindowMap: readLocalCache(CACHE_KEYS.reclaimWindowMap) || {},
       currentPhotoDataUrl: "",
       currentPhotoRef: "",
+      dispatchPhotoDataUrl: "",
+      dispatchPhotoRef: "",
       redboxItems: [],
       findItems: [],
       bedsideActiveItems: [],
@@ -3511,8 +3522,15 @@
       if (state.adminTab === "ward") {
         footerEl.innerHTML = `
           <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
-          <button type="button" class="admin-btn-save" id="btnSubmitWardOnly">獨立送出 Ward 補貨</button>
+          <button type="button" class="admin-btn-save" id="btnSubmitWardUnified">送出 Ward 補貨（含 Request）</button>
         `;
+
+        const dispStatusEl = document.getElementById("adminDispatchPhotoStatus");
+        if (dispStatusEl) {
+          dispStatusEl.textContent = state.dispatchPhotoRef
+            ? `📷 CSSD 送貨相片已拍 (${state.dispatchPhotoRef})`
+            : "📷 CSSD 送貨相片：尚未拍攝";
+        }
 
         let rows = wardSupplyRows.filter((r) => r.ward === state.adminSelectedWard);
         if (state.adminOnlyNeedOrRequest) {
@@ -3535,8 +3553,8 @@
 
         body.innerHTML += `
           <div class="admin-section-header">
-            <span class="admin-section-label">${state.adminSelectedWard} · Reusable 補貨（先補 Ward）</span>
-            <button type="button" class="section-submit-btn" id="btnSecSubmitReusable">送出 Ward 補貨</button>
+            <span class="admin-section-label">${state.adminSelectedWard} · Reusable 補貨（與 Request 合併送出）</span>
+            <button type="button" class="section-submit-btn" id="btnSecSubmitWardAll">送出 Ward 補貨</button>
           </div>`;
         body.innerHTML += reusableRows.length ? reusableRows.map((r) => {
           const key = wardItemKey(r.ward, r.item_code);
@@ -3568,15 +3586,14 @@
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
                 <label>CSSD 實補回: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
-              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補回 ${logEntry.refilledQty} 件，避免重複 Refill；如需再補請修改數量後再送出。</div>` : ""}
+              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補回 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
         }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動 Reusable 項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無 Reusable 項目。"}</div>`;
 
         body.innerHTML += `
           <div class="admin-section-header">
-            <span class="admin-section-label">${state.adminSelectedWard} · 消耗品 Request 補貨</span>
-            <button type="button" class="section-submit-btn" id="btnSecSubmitRequest">獨立送出 Request</button>
+            <span class="admin-section-label">${state.adminSelectedWard} · 消耗品 Request 補貨（隨上方一併送出）</span>
           </div>`;
         body.innerHTML += reqRows.length ? reqRows.map((r) => {
           const key = wardItemKey(r.ward, r.item_code);
@@ -3601,7 +3618,7 @@
                 <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
                 <label>CSSD 實補出: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
-              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補出 ${logEntry.refilledQty} 件，避免重複 Refill；如需再補請修改數量後再送出。</div>` : ""}
+              ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補出 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
         }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
@@ -3845,7 +3862,16 @@
       document.getElementById("itemLogModal").classList.add("open");
     }
 
-    async function submitWardSupplySection(scope = "reusable", btnEl = null) {
+    function openDispatchPhotosModal() {
+      document.getElementById("itemLogModalTitle").textContent = "CSSD 送出貨物拍照記錄";
+      const list = state.redboxPhotos.filter((p) => p.action === "Admin_Ward_Supply");
+      document.getElementById("itemLogModalBody").innerHTML = list.length
+        ? list.map((p) => `<div class="log-entry-card"><div><strong>${p.ward}</strong> · ${p.date} ${p.time} [送貨紀錄]（品項:${p.itemCount || 0} / 總件數:${p.totalQty || 0}）</div><img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" /></div>`).join("")
+        : `<div class="log-entry-card">目前尚未有 CSSD 送貨拍照記錄。</div>`;
+      document.getElementById("itemLogModal").classList.add("open");
+    }
+
+    async function submitWardSupplySection(scope = "all", btnEl = null) {
       saveAdminState();
       const { wardSupplyRows } = buildAdminSettlementPayload();
       const staffId = state.empId || "";
@@ -3896,6 +3922,24 @@
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = "送出中..."; }
 
       try {
+        const dispatchPhotoRef = state.dispatchPhotoRef || `DISPATCH_${state.adminSelectedWard}_${dt.recordDate}_${dt.recordTime.replace(/:/g, "")}`;
+        const totalSentQty = rowsToSend.reduce((s, x) => s + (Number(x.fulfilled_qty || 0)), 0);
+
+        if (state.dispatchPhotoDataUrl) {
+          state.redboxPhotos.unshift({
+            photoRef: dispatchPhotoRef,
+            date: dt.recordDate,
+            time: dt.recordTime,
+            ward: state.adminSelectedWard,
+            action: "Admin_Ward_Supply",
+            itemCount: rowsToSend.length,
+            totalQty: totalSentQty,
+            redboxTotal: 0,
+            bedsideTotal: 0,
+            dataUrl: state.dispatchPhotoDataUrl
+          });
+        }
+
         for (const r of rowsToSend) {
           await postToGoogleForm("Admin_Ward_Supply", { ...r, staff_id: staffId });
           const key = wardItemKey(r.ward, r.item_code);
@@ -3904,7 +3948,8 @@
             date: dt.recordDate,
             time: dt.recordTime,
             staffId,
-            type: r.item_type
+            type: r.item_type,
+            photoRef: state.dispatchPhotoDataUrl ? dispatchPhotoRef : ""
           };
           state.records.unshift({
             action: "Admin_Ward_Supply",
@@ -3913,14 +3958,17 @@
             staffId,
             department: r.ward,
             itemCode: r.item_code,
-            quantity: Number(r.fulfilled_qty || 0)
+            quantity: Number(r.fulfilled_qty || 0),
+            photoRef: state.dispatchPhotoDataUrl ? dispatchPhotoRef : ""
           });
         }
+        state.dispatchPhotoDataUrl = "";
+        state.dispatchPhotoRef = "";
+        saveLocalState();
         saveAdminState();
         renderAdminScreen();
         renderWard5Numbers();
-        const label = scope === "consumable" ? "消耗品 Request" : `${state.adminSelectedWard} Ward 補貨`;
-        showToast(`已獨立送出 ${rowsToSend.length} 筆 ${label} 並標記「已補」`);
+        showToast(`已送出 ${rowsToSend.length} 筆 ${state.adminSelectedWard} 補貨（含 Request）並標記「已補」`);
       } catch (_) {
         showToast("送出時發生錯誤，已保留本機紀錄");
       } finally {
@@ -4017,24 +4065,34 @@
       renderAdminScreen();
     });
     document.getElementById("btnViewRedboxPhotos").addEventListener("click", openRedboxPhotosModal);
+    document.getElementById("btnCaptureDispatchPhoto").addEventListener("click", () => document.getElementById("dispatchPhotoInput").click());
+    document.getElementById("dispatchPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file);
+      const dt = getDateTimeParts();
+      state.dispatchPhotoDataUrl = dataUrl;
+      state.dispatchPhotoRef = `DISPATCH_${state.adminSelectedWard}_${dt.recordDate}_${dt.recordTime.replace(/:/g, "")}`;
+      renderAdminScreen();
+      showToast("已拍攝 CSSD 送貨相片");
+    });
+    document.getElementById("btnViewDispatchPhotos").addEventListener("click", openDispatchPhotosModal);
+
     document.getElementById("adminFooterBar").addEventListener("click", async (e) => {
       if (e.target.closest("#btnViewYesterdayReq")) {
         openYesterdayRequestsModal();
-      } else if (e.target.closest("#btnSubmitWardOnly")) {
-        const b = e.target.closest("#btnSubmitWardOnly");
-        await submitWardSupplySection("reusable", b);
+      } else if (e.target.closest("#btnSubmitWardUnified")) {
+        const b = e.target.closest("#btnSubmitWardUnified");
+        await submitWardSupplySection("all", b);
       } else if (e.target.closest("#btnSubmitTkohOnly")) {
         const b = e.target.closest("#btnSubmitTkohOnly");
         await submitTkohBackupSection(b);
       }
     });
     document.getElementById("adminBodyContainer").addEventListener("click", async (e) => {
-      if (e.target.closest("#btnSecSubmitReusable")) {
-        const b = e.target.closest("#btnSecSubmitReusable");
-        await submitWardSupplySection("reusable", b);
-      } else if (e.target.closest("#btnSecSubmitRequest")) {
-        const b = e.target.closest("#btnSecSubmitRequest");
-        await submitWardSupplySection("consumable", b);
+      if (e.target.closest("#btnSecSubmitWardAll")) {
+        const b = e.target.closest("#btnSecSubmitWardAll");
+        await submitWardSupplySection("all", b);
       } else if (e.target.closest("#btnSecSubmitTkoh")) {
         const b = e.target.closest("#btnSecSubmitTkoh");
         await submitTkohBackupSection(b);
