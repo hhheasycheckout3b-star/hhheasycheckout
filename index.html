@@ -1255,16 +1255,15 @@
         }
       };
     const RESPONSE_SHEET_GIDS = {
-      // 填入試算表中「Form Responses 1」～「Form Responses 9」各自對應的分頁 GID（留空則略過該分頁）
-      "Takeout": "93879645",
-      "Return": "480474961",
+      "Takeout": "1374649182",
+      "Return": "300620349",
       "Request": "336782275",
       "Bedside": "308512149",
       "Shiftcheck": "1128941864",
       "Reclaim": "2108566811",
       "Cancel Reclaim": "1967488622",
-      "Admin_Ward_Supply": "300620349",
-      "Admin_TKOH_Check": "1374649182"
+      "Admin_Ward_Supply": "480474961",
+      "Admin_TKOH_Check": "93879645"
     };
 
     const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
@@ -4473,6 +4472,7 @@
         carryOverQty: numField("carry_over_qty"),
         fulfilledQty: numField("fulfilled_qty"),
         nextCarryOverQty: numField("next_carry_over_qty"),
+        
         tkohReturnedQty: numField("tkoh_returned_qty"),
         shortageQty: numField("shortage_qty"),
         nextDayAddQty: numField("next_day_add_qty"),
