@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v20 - Multi-Device CSV + SQL Sync)</title>
+  <title>CSSD Easy Checkout X (v21 - Full CSV + AlaSQL Sync)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -2320,7 +2320,10 @@
       state.reqNewRows.push({ uid: state.reqNextUid++, code: "", qty: 1 });
       renderRequestScreen();
     });
-    document.getElementById("btnReqReload").addEventListener("click", renderRequestScreen);
+    document.getElementById("btnReqReload").addEventListener("click", async () => {
+      await syncFromFormResponsesCsv({ silent: false });
+      renderRequestScreen();
+    });
 
     document.getElementById("reqNewRowsZone").addEventListener("change", (e) => {
       const sel = e.target.closest("[data-req-row-select]");
@@ -3953,7 +3956,10 @@
     });
 
     document.getElementById("btnAdminBack").addEventListener("click", () => { saveAdminState(); navigateTo("screen-home"); });
-    document.getElementById("btnAdminRecalc").addEventListener("click", () => { saveAdminState(); renderAdminScreen(); showToast("已重新計算"); });
+    document.getElementById("btnAdminRecalc").addEventListener("click", async () => {
+      await syncFromFormResponsesCsv({ silent: false });
+      renderAdminScreen();
+    });
     document.getElementById("tabBtnWardSupply").addEventListener("click", () => { state.adminTab = "ward"; renderAdminScreen(); });
     document.getElementById("tabBtnTkohCheck").addEventListener("click", () => { state.adminTab = "tkoh"; renderAdminScreen(); });
     document.getElementById("adminWardSelect").addEventListener("change", async (e) => {
@@ -4058,13 +4064,19 @@
       showToast("病房已鎖定，如需更改請進入 Admin Page 切換");
     });
 
-    document.getElementById("btnHomeReload").addEventListener("click", async () => { await fetchAndCacheWardData(state.dept, true); });
+    document.getElementById("btnHomeReload").addEventListener("click", async () => {
+      await fetchAndCacheWardData(state.dept, true);
+      await syncFromFormResponsesCsv({ silent: false });
+    });
     document.getElementById("btnGoTakeout").addEventListener("click", () => openOperation("Takeout"));
     document.getElementById("btnGoReturn").addEventListener("click", () => openOperation("Return"));
     document.getElementById("btnGoRedBox").addEventListener("click", () => navigateTo("screen-redbox"));
     document.getElementById("btnGoStockView").addEventListener("click", () => navigateTo("screen-stock"));
     document.getElementById("btnStockBack").addEventListener("click", () => navigateTo("screen-home"));
-    document.getElementById("btnStockReload").addEventListener("click", () => { renderStockScreen(); showToast("已重新整理庫存"); });
+    document.getElementById("btnStockReload").addEventListener("click", async () => {
+      await syncFromFormResponsesCsv({ silent: false });
+      renderStockScreen();
+    });
     document.getElementById("chkStockShowAll").addEventListener("change", renderStockScreen);
     document.getElementById("stockBodyContainer").addEventListener("click", (e) => {
       const bedBtn = e.target.closest("[data-open-bedside-beds]");
@@ -4258,7 +4270,10 @@
 
     document.getElementById("btnOpenPrevShiftPhoto").addEventListener("click", openWardPhotoAndShiftAdjustModal);
     document.getElementById("btnRedboxBack").addEventListener("click", () => navigateTo("screen-home"));
-    document.getElementById("btnRedboxReload").addEventListener("click", () => { renderRedBoxScreen(); showToast("已重新整理清單"); });
+    document.getElementById("btnRedboxReload").addEventListener("click", async () => {
+      await syncFromFormResponsesCsv({ silent: false });
+      renderRedBoxScreen();
+    });
 
     document.getElementById("screen-redbox").addEventListener("click", (e) => {
       const logBtn = e.target.closest("[data-open-item-log]");
@@ -4292,6 +4307,31 @@
       return `${EXPORT_BASE}&gid=${encodeURIComponent(cleanGid)}&single=true&output=csv&_t=${Date.now()}`;
     }
 
+    function toIsoDate(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) {
+        // Google Sheets US timestamp default: MM/DD/YYYY
+        const mm = String(m[1]).padStart(2, "0");
+        const dd = String(m[2]).padStart(2, "0");
+        return `${m[3]}-${mm}-${dd}`;
+      }
+      return "";
+    }
+
+    function normalizeTimeStr(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return "00:00:00";
+      let hh = Number(m[1]);
+      if (/下午|pm/i.test(s) && hh < 12) hh += 12;
+      if (/上午|am/i.test(s) && hh === 12) hh = 0;
+      return `${String(hh).padStart(2, "0")}:${m[2]}:${m[3] || "00"}`;
+    }
+
     function normalizeResponseRow(rawObj, defaultAction) {
       const getField = (...keys) => {
         for (const k of keys) {
@@ -4305,16 +4345,20 @@
         return Number.isFinite(n) ? n : 0;
       };
 
+      const ts = getField("Timestamp", "時間戳記");
       const action = getField("action") || defaultAction;
-      const recordDate = getField("record_date", "check_date") || (getField("Timestamp").split(" ")[0] || "");
-      const recordTime = getField("record_time") || (getField("Timestamp").split(" ")[1] || "00:00:00");
-      const staffId = getField("staff_id");
-      const department = getField("department", "ward");
-      const itemCode = getField("item_code").toUpperCase();
+      const recordDate = toIsoDate(getField("record_date", "check_date", "日期") || ts);
+      const recordTime = normalizeTimeStr(getField("record_time", "時間") || (ts.split(/\s+/).slice(1).join(" ") || "00:00:00"));
+      const staffId = getField("staff_id", "員工編號");
+      const department = getField("department", "ward", "部門", "病房");
+      const itemCode = getField("item_code", "物品編號").toUpperCase();
       const qty = numField("quantity", "fulfilled_qty", "tkoh_returned_qty");
 
+      const tsDateIso = toIsoDate(ts) || recordDate;
+      const tsTimeIso = normalizeTimeStr(ts.split(/\s+/).slice(1).join(" ") || recordTime);
+
       return {
-        timestamp: getField("Timestamp"),
+        timestamp: ts,
         action,
         recordDate,
         recordTime,
@@ -4322,7 +4366,7 @@
         department,
         itemCode,
         quantity: qty,
-        bedNo: getField("bed_no"),
+        bedNo: getField("bed_no", "床號"),
         redboxQty: numField("redbox_qty"),
         bedsideQty: numField("bedside_qty"),
         unplacedFindQty: numField("unplaced_find_qty"),
@@ -4336,7 +4380,7 @@
         shortageQty: numField("shortage_qty"),
         nextDayAddQty: numField("next_day_add_qty"),
         status: getField("status"),
-        _sortKey: `${recordDate} ${recordTime} ${getField("Timestamp")}`
+        _sortKey: `${recordDate} ${recordTime} ${tsDateIso} ${tsTimeIso}`
       };
     }
 
@@ -4363,28 +4407,27 @@
         [todayStr]
       );
 
-      const adminWardAgg = alasql(
-        `SELECT department, itemCode, SUM(fulfilledQty) AS totalFulfilled, MAX(_sortKey) AS lastKey
-         FROM all_responses
+      const adminWardRows = alasql(
+        `SELECT * FROM all_responses
          WHERE action = 'Admin_Ward_Supply' AND department <> '' AND itemCode <> ''
-         GROUP BY department, itemCode`
+         ORDER BY _sortKey ASC`
       );
 
-      const adminTkohAgg = alasql(
-        `SELECT itemCode, SUM(tkohReturnedQty) AS totalReturned, SUM(shortageQty) AS totalShortage
-         FROM all_responses
+      const adminTkohRows = alasql(
+        `SELECT * FROM all_responses
          WHERE action = 'Admin_TKOH_Check' AND itemCode <> ''
-         GROUP BY itemCode`
+         ORDER BY _sortKey ASC`
       );
 
-      return { wardEvents, todayRequestAgg, adminWardAgg, adminTkohAgg };
+      return { wardEvents, todayRequestAgg, adminWardRows, adminTkohRows };
     }
 
     function rebuildAppStateFromSqlResult(sqlRes, targetDept = state.dept) {
       if (!sqlRes) return;
-      const { wardEvents, adminWardAgg, adminTkohAgg } = sqlRes;
+      const { wardEvents, adminWardRows, adminTkohRows } = sqlRes;
 
-      state.records = wardEvents.slice().reverse().map((r) => ({
+      // 1. 覆寫 records（以 Google Sheet 為單一真實來源）
+      state.records = (wardEvents || []).slice().reverse().map((r) => ({
         action: r.action,
         recordDate: r.recordDate,
         recordTime: r.recordTime,
@@ -4401,24 +4444,45 @@
         remark: r.remark
       }));
 
-      (adminWardAgg || []).forEach((row) => {
+      // 2. 覆寫 Admin_Ward_Supply：取每個 (ward, item_code) 最新一筆的 next_carry_over_qty / fulfilled_qty
+      const nextReusableCarry = {};
+      const nextReusableFul = {};
+      const nextRequestCarry = {};
+      const nextRequestFul = {};
+
+      (adminWardRows || []).forEach((row) => {
         const it = state.catalog.find((c) => c.code === row.itemCode);
         const key = wardItemKey(row.department, row.itemCode);
+        const carryVal = Number(row.nextCarryOverQty) || Math.max(0, (Number(row.carryOverQty) || 0) - (Number(row.fulfilledQty) || 0));
+        const fulVal = Number(row.fulfilledQty) || 0;
         if (it && it.reusable) {
-          state.reusableFulfilledMap[key] = Number(row.totalFulfilled) || 0;
+          nextReusableCarry[key] = carryVal;
+          nextReusableFul[key] = fulVal;
         } else {
-          state.requestFulfilledMap[key] = Number(row.totalFulfilled) || 0;
+          nextRequestCarry[key] = carryVal;
+          nextRequestFul[key] = fulVal;
         }
       });
 
-      (adminTkohAgg || []).forEach((row) => {
-        state.tkohReturnedMap[row.itemCode] = Number(row.totalReturned) || 0;
-        if (Number(row.totalShortage) > 0) {
-          state.tkohShortageCarryMap[row.itemCode] = Number(row.totalShortage) || 0;
-        }
-      });
+      state.reusableCarryOverMap = nextReusableCarry;
+      state.reusableFulfilledMap = nextReusableFul;
+      state.requestCarryOverMap = nextRequestCarry;
+      state.requestFulfilledMap = nextRequestFul;
 
-      const deptEvents = wardEvents.filter((r) => r.department === targetDept);
+      // 3. 覆寫 Admin_TKOH_Check：取每個 item_code 最新一筆的 returned / shortage
+      const nextTkohReturned = {};
+      const nextTkohShortage = {};
+      (adminTkohRows || []).forEach((row) => {
+        nextTkohReturned[row.itemCode] = Number(row.tkohReturnedQty) || 0;
+        const carry = Number(row.shortageQty || row.nextDayAddQty) || 0;
+        if (carry > 0) nextTkohShortage[row.itemCode] = carry;
+        else delete nextTkohShortage[row.itemCode];
+      });
+      state.tkohReturnedMap = nextTkohReturned;
+      state.tkohShortageCarryMap = nextTkohShortage;
+
+      // 4. 依序重播目標病房事件，覆寫 bedsideActiveItems / findItems / redboxItems
+      const deptEvents = (wardEvents || []).filter((r) => r.department === targetDept);
       let bedsideList = [];
       let findList = [];
       let redboxList = [];
@@ -4465,6 +4529,27 @@
             }
           }
         } else if (ev.action === "Shiftcheck") {
+          const rbTargetQty = Math.max(0, Number(ev.redboxQty) || 0);
+          if (rbTargetQty > 0) {
+            const exRb = redboxList.find((x) => x.code === ev.itemCode);
+            if (exRb) {
+              exRb.qty = Math.max(Number(exRb.qty) || 0, rbTargetQty);
+              exRb.lockedQty = rbTargetQty;
+              exRb.fromShiftcheck = true;
+            } else {
+              redboxList.push({
+                id: `RB-SHIFT-${ev.recordDate}-${ev.recordTime}-${ev.itemCode}`,
+                code: ev.itemCode,
+                name,
+                qty: rbTargetQty,
+                lockedQty: rbTargetQty,
+                lockedBedNos: [],
+                origin: "find",
+                fromShiftcheck: true,
+                bedNos: []
+              });
+            }
+          }
           lastSeal = {
             ward: targetDept,
             action: "Shiftcheck",
@@ -4515,11 +4600,22 @@
       state.bedsideActiveItems = bedsideList;
       state.findItems = findList;
       state.redboxItems = redboxList;
-      if (lastSeal) {
-        state.lastSealMap[targetDept] = lastSeal;
-      }
+      if (lastSeal) state.lastSealMap[targetDept] = lastSeal;
+      else delete state.lastSealMap[targetDept];
+
       saveLocalState();
       saveAdminState();
+    }
+
+    function rerenderActiveScreen() {
+      renderHomeScreen();
+      refreshWorkdayBanner();
+      const active = document.querySelector(".screen.active");
+      if (!active) return;
+      if (active.id === "screen-stock") renderStockScreen();
+      if (active.id === "screen-redbox") renderRedBoxScreen();
+      if (active.id === "screen-admin") renderAdminScreen();
+      if (active.id === "screen-request") renderRequestScreen();
     }
 
     async function syncFromFormResponsesCsv(options = {}) {
@@ -4529,72 +4625,62 @@
         return g && !g.startsWith("REPLACE_");
       });
 
-      const cachedRecords = readLocalCache(CACHE_KEYS.records) || [];
-      const fallbackRows = cachedRecords.map((r) => ({
-        timestamp: `${r.recordDate || ""} ${r.recordTime || ""}`,
-        action: r.action || "",
-        recordDate: r.recordDate || "",
-        recordTime: r.recordTime || "",
-        staffId: r.staffId || "",
-        department: r.department || "",
-        itemCode: (r.itemCode || "").toUpperCase(),
-        quantity: Number(r.quantity) || 0,
-        bedNo: r.bedNo || "",
-        redboxQty: Number(r.redboxQty) || 0,
-        bedsideQty: Number(r.bedsideQty) || 0,
-        unplacedFindQty: Number(r.unplacedFindQty) || 0,
-        unplacedBedsideQty: Number(r.unplacedBedsideQty) || 0,
-        photoRef: r.photoRef || "",
-        remark: r.remark || "",
-        carryOverQty: 0,
-        fulfilledQty: 0,
-        nextCarryOverQty: 0,
-        tkohReturnedQty: 0,
-        shortageQty: 0,
-        nextDayAddQty: 0,
-        status: "",
-        _sortKey: `${r.recordDate || ""} ${r.recordTime || ""}`
-      }));
-
       if (!entries.length) {
-        if (fallbackRows.length && typeof alasql !== "undefined") {
-          const sqlRes = runSqlAggregationOnRecords(fallbackRows);
-          rebuildAppStateFromSqlResult(sqlRes, state.dept);
-        }
+        if (!silent) showToast("未設定 RESPONSE_SHEET_GIDS");
         return;
       }
 
+      if (typeof alasql === "undefined") {
+        if (!silent) showToast("AlaSQL 尚未載入，請檢查網路");
+        return;
+      }
+
+      const failedSheets = [];
       try {
         const fetched = await Promise.all(
           entries.map(async ([actionKey, gid]) => {
             const url = buildFormResponseCsvUrl(gid);
-            const resp = await fetch(url, { cache: "no-store" });
-            if (!resp.ok) return [];
-            const csvText = await resp.text();
-            const parsed = parseCsvRows(csvText);
-            if (parsed.length < 2) return [];
-            const headers = parsed[0].map((h) => h.trim());
-            return parsed.slice(1).map((r) => {
-              const obj = {};
-              headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
-              return normalizeResponseRow(obj, actionKey);
-            });
+            try {
+              const resp = await fetch(url, { cache: "no-store" });
+              if (!resp.ok) {
+                failedSheets.push(`${actionKey}(HTTP ${resp.status})`);
+                return [];
+              }
+              const csvText = await resp.text();
+              const headTrim = csvText.trim().slice(0, 80).toLowerCase();
+              if (headTrim.startsWith("<!doctype html") || headTrim.startsWith("<html")) {
+                failedSheets.push(`${actionKey}(未開放公開CSV)`);
+                return [];
+              }
+              const parsed = parseCsvRows(csvText);
+              if (parsed.length < 2) return [];
+              const headers = parsed[0].map((h) => h.trim());
+              return parsed.slice(1).map((r) => {
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
+                return normalizeResponseRow(obj, actionKey);
+              });
+            } catch (e) {
+              failedSheets.push(`${actionKey}(${e.message || "FETCH_ERR"})`);
+              return [];
+            }
           })
         );
 
-        const combined = fetched.flat().filter((r) => r.action);
-        if (combined.length && typeof alasql !== "undefined") {
-          const sqlRes = runSqlAggregationOnRecords(combined);
-          rebuildAppStateFromSqlResult(sqlRes, state.dept);
-          renderHomeScreen();
-          refreshWorkdayBanner();
-          if (!silent) showToast(`已從 Form Responses CSV 同步最新狀態（${combined.length} 筆）`);
+        const combined = fetched.flat().filter((r) => r.action && r.itemCode);
+        const sqlRes = runSqlAggregationOnRecords(combined);
+        rebuildAppStateFromSqlResult(sqlRes, state.dept);
+        rerenderActiveScreen();
+
+        if (!silent) {
+          if (failedSheets.length) {
+            showToast(`已同步 ${combined.length} 筆；失敗分頁：${failedSheets.join(", ")}`);
+          } else {
+            showToast(`已從 Google Sheet 同步並覆寫（${combined.length} 筆）`);
+          }
         }
-      } catch (_) {
-        if (fallbackRows.length && typeof alasql !== "undefined") {
-          const sqlRes = runSqlAggregationOnRecords(fallbackRows);
-          rebuildAppStateFromSqlResult(sqlRes, state.dept);
-        }
+      } catch (err) {
+        if (!silent) showToast(`同步失敗：${err.message || "未知錯誤"}`);
       }
     }
 
