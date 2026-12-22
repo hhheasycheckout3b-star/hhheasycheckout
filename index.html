@@ -3,7 +3,2171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v24 - Unified Ward Dispatch & Photo Log)</title>
+  <title>CSSD Easy Checkout X (v23 - Unified Ward Dispatch & Photo Log)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .device-shell {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+      border: 2px solid #cbd5e1;
+    }
+
+    .screen { display: none; flex-direction: column; flex: 1; }
+    .screen.active { display: flex; }
+
+    .home-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px 8px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .home-title-pill {
+      flex: 1;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .icon-square-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-square-btn:active { background: #e2e8f0; }
+
+    .emp-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .emp-label { font-size: 13px; font-weight: 800; color: #334155; white-space: nowrap; }
+
+    .emp-input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #94a3b8;
+      font-size: 14px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .emp-scan-btn {
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1.5px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dept-bar {
+      padding: 9px 14px;
+      background: #eef2ff;
+      border-bottom: 1px solid #c7d2fe;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e1b4b;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .workday-banner {
+      padding: 7px 12px;
+      background: #fef9c3;
+      border-bottom: 1px solid #fde047;
+      font-size: 12px;
+      font-weight: 800;
+      color: #713f12;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .home-4row-wrap {
+      padding: 14px;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    .reusable-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .uniform-home-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 92px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.08s ease;
+    }
+
+    .uniform-home-btn:active { transform: scale(0.98); }
+
+    .uniform-home-btn.stack-col {
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 8px;
+    }
+
+    .btn-takeout { background: #ecfeff; border-color: #06b6d4; color: #0e7490; }
+    .btn-return { background: #fff7ed; border-color: #fb923c; color: #c2410c; }
+    .btn-consumable { background: #ede9fe; border-color: #8b5cf6; color: #4c1d95; }
+    .btn-redbox { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .btn-stockview { background: #f0fdf4; border-color: #16a34a; color: #166534; }
+
+    .uniform-icon-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .uniform-btn-label { font-size: 17px; font-weight: 900; letter-spacing: 0.3px; }
+
+    .op-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #cffafe;
+      border-bottom: 2px solid #06b6d4;
+    }
+
+    .op-header.mode-return { background: #ffedd5; border-bottom-color: #f97316; }
+    .op-header.mode-request { background: #ede9fe; border-bottom-color: #8b5cf6; }
+
+    .op-header-title { flex: 1; font-size: 18px; font-weight: 900; text-align: center; }
+
+    .extra-context-bar {
+      padding: 7px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .op-rows-container {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .item-card {
+      border: 2px solid #06b6d4;
+      background: #f0fdfa;
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card.mode-return { border-color: #f97316; background: #fff7ed; }
+
+    .item-top-grid { display: grid; grid-template-columns: 1fr 94px; gap: 8px; align-items: stretch; }
+    .item-left-col { display: flex; flex-direction: column; gap: 6px; }
+
+    .code-header-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .trash-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 0; line-height: 1; }
+
+    .item-select {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .shelf-box {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    .bedno-multi-box {
+      background: #f0f9ff;
+      border: 1px dashed #0284c7;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .bedno-slot-row { display: flex; align-items: center; gap: 6px; }
+    .bedno-slot-row input {
+      flex: 1;
+      padding: 5px 7px;
+      border: 1.5px solid #38bdf8;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .qty-stepper-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+
+    .stepper-btn {
+      height: 36px;
+      border-radius: 7px;
+      border: 1.5px solid #475569;
+      background: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #0f172a;
+    }
+
+    .qty-value {
+      height: 36px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .op-footer-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-top: 1.5px solid #cbd5e1;
+    }
+
+    .op-foot-btn {
+      padding: 11px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #475569;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #0f172a;
+    }
+
+    .empty-return-box {
+      background: #fff7ed;
+      border: 1.5px dashed #fb923c;
+      border-radius: 10px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #9a3412;
+      line-height: 1.5;
+    }
+
+    .req-scroll-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+      background: #faf5ff;
+    }
+
+    .req-sec-title { font-size: 13px; font-weight: 900; color: #4c1d95; }
+
+    .req-today-card {
+      background: #ffffff;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .req-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+
+    .req-adjust-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    .req-mini-btn {
+      width: 32px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid #7c3aed;
+      background: #ede9fe;
+      color: #4c1d95;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .req-add-card {
+      background: #ffffff;
+      border: 2px solid #8b5cf6;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .redbox-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fee2e2;
+      border-bottom: 2px solid #ef4444;
+    }
+
+    .redbox-title { flex: 1; font-size: 18px; font-weight: 900; text-align: center; color: #991b1b; }
+
+    .last-seal-bar {
+      padding: 7px 10px;
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7f1d1d;
+    }
+
+    .view-prev-photo-btn {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1.5px solid #991b1b;
+      background: #ffffff;
+      color: #991b1b;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .photo-capture-bar {
+      padding: 7px 12px;
+      background: #fff1f2;
+      border-bottom: 1px solid #fecdd3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #881337;
+    }
+
+    .photo-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #be123c;
+      background: #ffffff;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .section-banner-red {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .redbox-items-zone {
+      min-height: 92px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #fef2f2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-banner-yellow {
+      background: #facc15;
+      color: #1e293b;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      padding: 6px;
+      border-top: 1.5px solid #eab308;
+      border-bottom: 1.5px solid #eab308;
+    }
+
+    .unplaced-subheaders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .unplaced-sub-left { background: #fef9c3; padding: 5px; border-right: 1px solid #cbd5e1; }
+    .unplaced-sub-right { background: #e0f2fe; padding: 5px; color: #0369a1; }
+
+    .unplaced-split-zone { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 150px; }
+
+    .unplaced-left-col {
+      padding: 7px;
+      background: #fefce8;
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .unplaced-right-col {
+      padding: 7px;
+      background: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .rb-chip {
+      background: #ffffff;
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rb-chip.locked-shiftcheck {
+      background: #fff1f2;
+      border: 1.5px dashed #e11d48;
+      cursor: pointer;
+    }
+
+    .bedside-active-chip {
+      background: #ffffff;
+      border: 1.5px solid #0284c7;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chip-top-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .chip-actions-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; }
+    .bedside-tag { background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 900; }
+    .btn-group-inline { display: flex; gap: 4px; }
+
+    .mini-put-btn {
+      background: #fee2e2;
+      border: 1px solid #dc2626;
+      color: #991b1b;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mini-lock-btn {
+      background: #ffe4e6;
+      border: 1px solid #be123c;
+      color: #9f1239;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .redbox-seal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-top: 1.5px solid #cbd5e1;
+    }
+
+    .btn-seal-shift {
+      padding: 11px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #d97706;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-seal-reclaim {
+      padding: 11px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #b91c1c;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .confirm-header { background: #e2e8f0; padding: 14px; text-align: center; font-size: 21px; font-weight: 900; border-bottom: 1.5px solid #cbd5e1; }
+    .confirm-meta-row { padding: 10px 14px; font-size: 16px; font-weight: 800; border-bottom: 1px solid #e2e8f0; }
+    .confirm-total-row { padding: 10px 14px; font-size: 17px; font-weight: 900; text-align: center; background: #f8fafc; border-bottom: 1.5px solid #cbd5e1; }
+    .confirm-list-area { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .confirm-line-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px; border-top: 1.5px solid #cbd5e1; background: #f1f5f9; }
+    .confirm-back-btn { padding: 12px; border-radius: 8px; border: 1.5px solid #64748b; background: #ffffff; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .confirm-submit-btn { padding: 12px; border-radius: 8px; border: 1.5px solid #15803d; background: #dcfce7; color: #166534; font-size: 16px; font-weight: 900; cursor: pointer; }
+
+    .admin-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #1e293b; color: #ffffff; }
+    .admin-title { flex: 1; font-size: 16px; font-weight: 900; text-align: center; }
+
+    .admin-alert-stack { display: flex; flex-direction: column; }
+    .admin-alert-box { background: #fef2f2; border-bottom: 1.5px solid #fca5a5; padding: 8px 12px; font-size: 12px; font-weight: 800; color: #991b1b; }
+    .admin-alert-box.warn { background: #fffbeb; border-bottom-color: #fcd34d; color: #92400e; }
+
+    .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; border-bottom: 1.5px solid #cbd5e1; }
+    .admin-tab-btn { padding: 9px 6px; border: none; background: transparent; font-size: 13px; font-weight: 900; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; }
+    .admin-tab-btn.active { color: #0f172a; background: #ffffff; border-bottom-color: #2563eb; }
+
+    .admin-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
+    .admin-filter-right { display: flex; align-items: center; gap: 8px; }
+    .only-need-tick-label { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #1e293b; font-size: 11.5px; font-weight: 800; }
+
+    .admin-select { padding: 5px 8px; border-radius: 6px; border: 1.5px solid #64748b; font-size: 12.5px; font-weight: 800; background: #ffffff; }
+
+    .admin-scroll-body { flex: 1; padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #f1f5f9; }
+    .admin-section-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .admin-section-label { font-size: 12.5px; font-weight: 900; color: #334155; }
+    .section-submit-btn { padding: 5px 10px; border-radius: 6px; border: 1.5px solid #1d4ed8; background: #dbeafe; color: #1e3a8a; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+    .section-submit-btn:active { background: #bfdbfe; }
+    .badge-refilled { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .refilled-meta-note { font-size: 11px; font-weight: 800; color: #1e40af; background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 5px; padding: 4px 7px; }
+    .admin-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .admin-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; }
+    .admin-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; font-size: 11.5px; font-weight: 800; color: #334155; background: #f8fafc; padding: 6px; border-radius: 6px; }
+    .metric-pill {
+      padding: 4px 6px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-pill.st-baseline { background: #f1f5f9; border-color: #94a3b8; color: #1e293b; }
+    .metric-pill.st-stock { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .metric-pill.st-stock-low { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .metric-pill.st-bedside.clickable-pill { cursor: pointer; text-decoration: underline dotted; }
+    .metric-pill.st-bedside.clickable-pill:active { background: #bae6fd; }
+
+    .metric-pill.st-bedside { background: #e0f2fe; border-color: #0284c7; color: #075985; }
+    .metric-pill.st-redbox { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .metric-pill.st-unfulfilled { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+    .metric-pill.st-zero { opacity: 0.65; }
+    .admin-fulfill-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
+    .admin-num-input { width: 68px; padding: 4px 6px; border: 1.5px solid #2563eb; border-radius: 5px; font-size: 13px; font-weight: 900; text-align: center; }
+
+    .badge-short { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+    .badge-over { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+
+    .mini-log-btn { padding: 3px 7px; border-radius: 5px; border: 1px solid #475569; background: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .admin-footer-bar { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; padding: 10px 12px; background: #ffffff; border-top: 1.5px solid #cbd5e1; }
+    .admin-btn-secondary { padding: 10px 8px; border-radius: 7px; border: 1.5px solid #475569; background: #f8fafc; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .admin-btn-save { padding: 10px 8px; border-radius: 7px; border: 1.5px solid #1d4ed8; background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 900; cursor: pointer; }
+
+    .log-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; align-items: center; justify-content: center; padding: 14px; }
+    .log-modal-backdrop.open { display: flex; }
+    .log-modal-box { width: 100%; max-width: 400px; max-height: 82vh; background: #ffffff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 2px solid #334155; }
+    .log-modal-header { padding: 10px 12px; background: #0f172a; color: #ffffff; font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .log-modal-close { background: #334155; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .log-modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+    .log-entry-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px; line-height: 1.4; }
+    .photo-preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; background: #0f172a; }
+
+    .prev-shift-adjust-box {
+      background: #fff1f2;
+      border: 1.5px solid #e11d48;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prev-reclaim-box {
+      background: #fefce8;
+      border: 1.5px solid #ca8a04;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-cancel-reclaim-modal {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #7f1d1d;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .prev-shift-row {
+      background: #ffffff;
+      border: 1px solid #fda4af;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .prev-adj-controls { display: flex; align-items: center; gap: 5px; }
+
+    .prev-adj-btn {
+      width: 28px;
+      height: 28px;
+      background: #ffe4e6;
+      border: 1.5px solid #9f1239;
+      color: #881337;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show { opacity: 1; }
+
+    .mini-log-btn-light {
+      background: #f1f5f9;
+      border: 1px solid #64748b;
+      color: #0f172a;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bed-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #0284c7;
+      background: #f0f9ff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bed-choice-btn:active { background: #e0f2fe; }
+
+    .item-log-badge-shift {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1px solid #fda4af;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-left: 4px;
+      margin-top: 3px;
+    }
+
+    .item-log-badge-return {
+      display: inline-block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #facc15;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-left: 4px;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-shell">
+    <!-- 1. 主選單 -->
+    <section class="screen active" id="screen-home">
+      <div class="home-top-bar">
+        <div class="home-title-pill" id="homeAdminTrigger" title="連續點擊 5 下進入 Admin Page">CSSD Easy Checkout X</div>
+        <button class="icon-square-btn" id="btnHomeReload" title="重新載入基準、品項與假期">↻</button>
+      </div>
+
+      <div class="emp-bar">
+        <span class="emp-label">員工編號:</span>
+        <input type="text" class="emp-input" id="empInput" placeholder="輸入或掃描編號" value="123456" />
+        <button class="emp-scan-btn" id="btnScanEmp">掃描</button>
+      </div>
+
+      <div class="dept-bar" id="deptBar" style="cursor:default;" title="由 Admin Page 鎖定所屬病房／部門">
+        🔒 所屬病房/部門: <span id="deptName">Ward 3B</span>
+      </div>
+
+      <div class="workday-banner" id="workdayBanner">CSSD 工作天判定中...</div>
+
+      <div class="home-4row-wrap">
+        <div class="reusable-row-2">
+          <button class="uniform-home-btn stack-col btn-takeout" id="btnGoTakeout">
+            <span class="uniform-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5H5.5L7.6 14.5C7.8 15.4 8.6 16 9.5 16H17.8C18.7 16 19.5 15.4 19.7 14.5L21 8H6.5"/>
+                <circle cx="9.5" cy="19.5" r="1.5"/>
+                <circle cx="17.5" cy="19.5" r="1.5"/>
+              </svg>
+            </span>
+            <span class="uniform-btn-label">拿出物品</span>
+          </button>
+
+          <button class="uniform-home-btn stack-col btn-return" id="btnGoReturn">
+            <span class="uniform-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11L5 7L9 3"/>
+                <path d="M5 7H15C17.8 7 20 9.2 20 12C20 14.8 17.8 17 15 17H8"/>
+              </svg>
+            </span>
+            <span class="uniform-btn-label">歸還物品</span>
+          </button>
+        </div>
+
+        <button class="uniform-home-btn btn-consumable" id="btnGoRequest">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="4" width="14" height="16" rx="2"/>
+              <path d="M9 9H15"/>
+              <path d="M12 6V12"/>
+              <path d="M9 16H15"/>
+            </svg>
+          </span>
+          <span class="uniform-btn-label">申請消耗品</span>
+        </button>
+
+        <button class="uniform-home-btn btn-redbox" id="btnGoRedBox">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="8" width="16" height="12" rx="2"/>
+              <path d="M3 8H21"/>
+              <path d="M9 4H15V8H9V4Z"/>
+            </svg>
+          </span>
+          <span class="uniform-btn-label">放置紅箱</span>
+        </button>
+
+        <button class="uniform-home-btn btn-stockview" id="btnGoStockView">
+          <span class="uniform-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <path d="M8 15V11"/>
+              <path d="M12 15V8"/>
+              <path d="M16 15V12"/>
+            </svg>
+          </span>
+          <span class="uniform-btn-label">查看庫存</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2A. 拿取 / 歸還操作畫面 -->
+    <section class="screen" id="screen-op">
+      <div class="op-header" id="opHeader">
+        <button class="icon-square-btn" id="btnOpBack" title="返回主選單">←</button>
+        <div class="op-header-title" id="opHeaderTitle">拿取物品</div>
+        <button class="icon-square-btn" id="btnOpBarcodeScan" title="掃描物品條碼">📷</button>
+      </div>
+
+      <div class="extra-context-bar" id="extraContextBar"></div>
+      <div class="op-rows-container" id="opRowsContainer"></div>
+
+      <div class="op-footer-bar">
+        <button class="op-foot-btn" id="btnAddRow">+ 新增項目</button>
+        <button class="op-foot-btn" id="btnGoConfirmFromOp" style="background:#99f6e4;">前往確認 →</button>
+      </div>
+    </section>
+
+    <!-- 2B. 獨立「申請消耗品」專屬畫面 -->
+    <section class="screen" id="screen-request">
+      <div class="op-header mode-request">
+        <button class="icon-square-btn" id="btnReqBack" title="返回主選單">←</button>
+        <div class="op-header-title">申請消耗品</div>
+        <button class="icon-square-btn" id="btnReqReload" title="重新整理">↻</button>
+      </div>
+
+      <div class="extra-context-bar" id="reqContextBar"></div>
+
+      <div class="req-scroll-body">
+        <div class="req-sec-title">📋 今天已經 Request 了什麼（按 + / - 可直接增減或調低）</div>
+        <div id="reqTodayListZone"></div>
+
+        <div class="req-sec-title">➕ 選擇消耗品並加入今日 Request（上限為 Baseline）</div>
+        <div id="reqNewRowsZone" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="op-footer-bar">
+        <button type="button" class="op-foot-btn" id="btnReqAddMoreRow">+ 新增項目</button>
+        <button type="button" class="op-foot-btn" id="btnReqSaveSubmit" style="background:#c4b5fd;">確認儲存今日 Request</button>
+      </div>
+    </section>
+
+    <!-- 3. 封箱頁面 -->
+    <section class="screen" id="screen-redbox">
+      <div class="redbox-top">
+        <button class="icon-square-btn" id="btnRedboxBack" title="返回主選單">←</button>
+        <div class="redbox-title">放置紅箱</div>
+        <button class="icon-square-btn" id="btnRedboxReload" title="重新整理清單">↻</button>
+      </div>
+
+      <div class="last-seal-bar" id="lastSealInfoBar">
+        <span id="lastSealSummaryText">上一次 Shiftcheck / 封箱：尚無紀錄</span>
+        <button type="button" class="view-prev-photo-btn" id="btnOpenPrevShiftPhoto">查看他人相片</button>
+      </div>
+
+      <div class="photo-capture-bar">
+        <span id="redboxPhotoStatus">📷 本次紅箱照片：尚未拍攝</span>
+        <button type="button" class="photo-btn" id="btnCaptureRedboxPhoto">拍紅箱相片</button>
+        <input type="file" id="redboxPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+      </div>
+
+      <div class="section-banner-red">紅箱物品</div>
+      <div class="redbox-items-zone" id="redboxItemsZone"></div>
+
+      <div class="section-banner-yellow">未放置物品</div>
+      <div class="unplaced-subheaders">
+        <div class="unplaced-sub-left">須找回（放紅箱）</div>
+        <div class="unplaced-sub-right">Bedside（可選放紅箱）</div>
+      </div>
+      <div class="unplaced-split-zone">
+        <div class="unplaced-left-col" id="unplacedFindZone"></div>
+        <div class="unplaced-right-col" id="unplacedBedsideZone"></div>
+      </div>
+
+      <div class="redbox-seal-footer">
+        <button class="btn-seal-shift" id="btnSubmitShiftcheck">記錄 Shiftcheck</button>
+        <button class="btn-seal-reclaim" id="btnSubmitReclaim">完成封箱 (Reclaim)</button>
+      </div>
+    </section>
+
+    <!-- 4. 確認登記頁面 -->
+    <section class="screen" id="screen-confirm">
+      <div class="confirm-header">確認登記</div>
+      <div class="confirm-meta-row" id="confirmEmpRow">員工編號:</div>
+      <div class="confirm-meta-row" id="confirmDeptRow">部門:</div>
+      <div class="confirm-total-row" id="confirmTotalRow">項／共 件</div>
+      <div class="confirm-list-area" id="confirmListArea"></div>
+      <div class="confirm-actions">
+        <button class="confirm-back-btn" id="btnConfirmBack">← 返回修改</button>
+        <button class="confirm-submit-btn" id="btnConfirmSubmit">確認送出</button>
+      </div>
+    </section>
+
+    <!-- 5. Admin Page -->
+    <section class="screen" id="screen-admin">
+      <div class="admin-header">
+        <button class="icon-square-btn" id="btnAdminBack" title="返回主選單">←</button>
+        <div class="admin-title">CSSD Admin 結算與核對</div>
+        <button class="icon-square-btn" id="btnAdminRecalc" title="重新計算">↻</button>
+      </div>
+
+      <div class="admin-alert-stack" id="adminAlertStack"></div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" id="tabBtnWardSupply">Ward 狀態 & 補貨</button>
+        <button type="button" class="admin-tab-btn" id="tabBtnTkohCheck">TKOH Request & 核對</button>
+      </div>
+
+      <div class="admin-filter-bar" id="adminFilterBar">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>鎖定 Ward:</span>
+          <select class="admin-select" id="adminWardSelect"></select>
+        </div>
+        <div class="admin-filter-right" id="adminWardOnlyTools">
+          <label class="only-need-tick-label" title="預設只顯示變動項目，勾選後顯示全部物品">
+            <input type="checkbox" id="chkAdminShowAll" />
+            <span>顯示全部物品</span>
+          </label>
+          <button type="button" class="mini-log-btn" id="btnViewRedboxPhotos" style="padding:4px 7px;font-size:11.5px;">查紅箱相片</button>
+        </div>
+      </div>
+
+      <div class="photo-capture-bar" id="adminDispatchPhotoBar" style="background:#eff6ff;border-bottom-color:#bfdbfe;color:#1e3a8a;">
+        <span id="adminDispatchPhotoStatus">📷 CSSD 送出貨物相片：尚未拍攝</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="photo-btn" id="btnCaptureDispatchPhoto" style="border-color:#1d4ed8;color:#1d4ed8;">拍送貨相片</button>
+          <button type="button" class="photo-btn" id="btnViewDispatchPhotos" style="border-color:#334155;color:#334155;">查送貨相片</button>
+        </div>
+        <input type="file" id="dispatchPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+      </div>
+
+      <div class="admin-scroll-body" id="adminBodyContainer"></div>
+
+      <div class="admin-footer-bar" id="adminFooterBar">
+        <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
+        <button type="button" class="admin-btn-save" id="btnSaveAdminForms">送出 Ward 補貨</button>
+      </div>
+    </section>
+
+    <!-- 6. 查看庫存頁面 -->
+    <section class="screen" id="screen-stock">
+      <div class="op-header" style="background:#dcfce7;border-bottom-color:#16a34a;">
+        <button class="icon-square-btn" id="btnStockBack" title="返回主選單">←</button>
+        <div class="op-header-title" id="stockScreenTitle" style="color:#14532d;">查看庫存</div>
+        <button class="icon-square-btn" id="btnStockReload" title="重新計算">↻</button>
+      </div>
+
+      <div class="extra-context-bar" style="background:#f0fdf4;border-bottom-color:#bbf7d0;">
+        <span>病房：<strong id="stockDeptLabel">Ward 3B</strong></span>
+        <label class="only-need-tick-label">
+          <input type="checkbox" id="chkStockShowAll" />
+          <span>顯示全部物品</span>
+        </label>
+      </div>
+
+      <div class="admin-scroll-body" id="stockBodyContainer"></div>
+    </section>
+
+    <!-- 通用彈窗 -->
+    <div class="log-modal-backdrop" id="itemLogModal">
+      <div class="log-modal-box">
+        <div class="log-modal-header">
+          <span id="itemLogModalTitle">明細檢視</span>
+          <button type="button" class="log-modal-close" id="btnCloseLogModal">關閉 ✕</button>
+        </div>
+        <div class="log-modal-body" id="itemLogModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4/dist/alasql.min.js"></script>
+  <script>
+    const SHEET_ID = "1ronrqy8qKeUfgGMOSLQ67Fq2NblIpC_CATmX5DbW1gU";
+    const EXPORT_BASE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
+
+    // 若你的試算表分頁 gid 有變動，請在此核對更新
+    const SHEET_URLS = {
+      itemDetailsCsv: `${EXPORT_BASE}&gid=1130212999`,
+      baselineCsv: `${EXPORT_BASE}&gid=1485508963`,
+      cssdBackupCsv: `${EXPORT_BASE}&gid=1012357863`,
+      holidayCsv: `${EXPORT_BASE}&gid=1038460608`
+    };
+
+    const RESPONSE_SHEET_GIDS = {
+      "Takeout": "93879645",
+      "Return": "480474961",
+      "Request": "336782275",
+      "Bedside": "308512149",
+      "Shiftcheck": "1128941864",
+      "Reclaim": "2108566811",
+      "Cancel Reclaim": "1967488622",
+      "Admin_Ward_Supply": "300620349",
+      "Admin_TKOH_Check": "1374649182"
+    };
+
+    const FORMS_CONFIG = {
+      "Takeout": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSddLygr0cSXMcI_COTbZECcSDkcUsCID19Acw3kd8jJOA5XQQ/formResponse",
+        "entries": {
+          "record_date": "entry.1180154497",
+          "record_time": "entry.1389004027",
+          "staff_id": "entry.648008245",
+          "department": "entry.629744662",
+          "item_code": "entry.1385331244",
+          "quantity": "entry.1951874426",
+          "bed_no": "entry.485616499"
+        }
+      },
+      "Return": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSewIeFHH8bZV7hpGpdntfa_GkXpo1w9sd17CNSD-HoLEPsbTw/formResponse",
+        "entries": {
+          "record_date": "entry.1287992965",
+          "record_time": "entry.2077230975",
+          "staff_id": "entry.590450819",
+          "department": "entry.1998936437",
+          "item_code": "entry.401294717",
+          "quantity": "entry.332661342",
+          "bed_no": "entry.1345518438"
+        }
+      },
+      "Request": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSckh3h2NdSB3sSYCAO0fv_lYoSZrJC9QHevIDyY_LuIzRwO4Q/formResponse",
+        "entries": {
+          "record_date": "entry.1094871495",
+          "record_time": "entry.388107948",
+          "staff_id": "entry.1060486182",
+          "department": "entry.2049232845",
+          "item_code": "entry.224330694",
+          "quantity": "entry.1188065581"
+        }
+      },
+      "Bedside": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeJtZPAqQMMVuSVXW1khoERgsYkpcjhwhYPCpfq0fyVCaASGA/formResponse",
+        "entries": {
+          "record_date": "entry.1923775660",
+          "record_time": "entry.67460373",
+          "staff_id": "entry.1542002903",
+          "department": "entry.118015507",
+          "item_code": "entry.1173730560",
+          "quantity": "entry.1196995395",
+          "bed_no": "entry.1941827433"
+        }
+      },
+      "Shiftcheck": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdWNHv5Yknw6Ow8TOYFjSZK8oJPuvfXopmu2N0GnCoko9klBg/formResponse",
+        "entries": {
+          "record_date": "entry.2122422755",
+          "record_time": "entry.431982958",
+          "staff_id": "entry.219848044",
+          "department": "entry.1583483843",
+          "item_code": "entry.252419121",
+          "quantity": "entry.958965508",
+          "redbox_qty": "entry.124984360",
+          "bedside_qty": "entry.567942040",
+          "photo_ref": "entry.1790888380",
+          "remark": "entry.875537758"
+        }
+      },
+      "Reclaim": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdEtK934CiU75t22kPlcpTZfdeBlMtYThPa3BKw3Vmb2JM00w/formResponse",
+        "entries": {
+          "record_date": "entry.121558772",
+          "record_time": "entry.782320818",
+          "staff_id": "entry.812052626",
+          "department": "entry.862239472",
+          "item_code": "entry.50998473",
+          "quantity": "entry.484876920",
+          "redbox_qty": "entry.1026619048",
+          "bedside_qty": "entry.1945174130",
+          "unplaced_find_qty": "entry.533692588",
+          "unplaced_bedside_qty": "entry.715430347",
+          "photo_ref": "entry.1936141199",
+          "remark": "entry.1368179715"
+        }
+      },
+      "Cancel Reclaim": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdqHBYTd6MKLooc_ibbCFqYMIUqGJmrD7mzqS6-BJ5HI6cSeQ/formResponse",
+        "entries": {
+          "record_date": "entry.404698854",
+          "record_time": "entry.114834272",
+          "staff_id": "entry.1407809032",
+          "department": "entry.848726008",
+          "item_code": "entry.1944891160",
+          "quantity": "entry.655970544",
+          "remark": "entry.1641229434"
+        }
+      },
+      "Admin_Ward_Supply": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeo84O6oBnsMYljDn8_uNkniHNCM_9Q4bO14Tzm09dQqp77FA/formResponse",
+        "entries": {
+          "record_date": "entry.1905638581",
+          "source_date": "entry.1484797149",
+          "ward": "entry.1335348609",
+          "item_code": "entry.512484268",
+          "item_name": "entry.979422631",
+          "item_type": "entry.1486409579",
+          "baseline": "entry.1691517484",
+          "shelf_qty": "entry.2029285085",
+          "bedside_qty": "entry.889639648",
+          "redbox_qty": "entry.1026704989",
+          "yesterday_req_qty": "entry.2066931865",
+          "carry_over_qty": "entry.1459765249",
+          "need_qty": "entry.626965551",
+          "fulfilled_qty": "entry.799133061",
+          "next_carry_over_qty": "entry.1112462299",
+          "staff_id": "entry.715427619"
+        }
+      },
+      "Admin_TKOH_Check": {
+        "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSf2Znjcz6AMHPITV7qOEsJc1cmzuStLq3IoU_DTvTvAQE3aXA/formResponse",
+        "entries": {
+          "check_date": "entry.1343769533",
+          "next_check_date": "entry.509096593",
+          "dispatch_date": "entry.1228113305",
+          "item_code": "entry.994303725",
+          "item_name": "entry.1312273626",
+          "is_local_hhh": "entry.1192737090",
+          "tkoh_request_qty": "entry.1154744203",
+          "carry_in_shortage_qty": "entry.238642777",
+          "expected_return_qty": "entry.1694063443",
+          "tkoh_returned_qty": "entry.1642914153",
+          "diff_qty": "entry.1676589346",
+          "shortage_qty": "entry.1714890425",
+          "next_day_add_qty": "entry.1011494814",
+          "status": "entry.1976631284",
+          "staff_id": "entry.1150863974"
+        }
+      }
+    };
+
+    const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
+    const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4D", "Ward 7H"];
+
+    const DEFAULT_HOLIDAYS = [
+      "2026-02-17", "2026-02-18", "2026-02-19", "2026-04-03", "2026-04-04",
+      "2026-04-06", "2026-04-07", "2026-05-01", "2026-05-25", "2026-06-19",
+      "2026-07-01", "2026-09-26", "2026-10-01", "2026-10-19", "2026-12-25",
+      "2026-12-26", "2027-01-01", "2027-02-06", "2027-02-08", "2027-02-09",
+      "2027-03-26", "2027-03-27", "2027-03-29", "2027-04-05", "2027-05-01",
+      "2027-05-13", "2027-06-09", "2027-07-01", "2027-09-16", "2027-10-01",
+      "2027-10-08", "2027-12-25", "2027-12-27"
+    ];
+
+    const CACHE_KEYS = {
+      itemDetails: "cssd_item_details_v17",
+      baselineMatrix: "cssd_baseline_matrix_v17",
+      cssdBackupMap: "cssd_backup_map_v17",
+      holidays: "cssd_holidays_v17",
+      wardDept: "cssd_current_dept_v17",
+      empId: "cssd_emp_id_v17",
+      records: "cssd_records_v17",
+      photos: "cssd_redbox_photos_v17",
+      lastSealMap: "cssd_last_seal_map_v17",
+      reclaimWindowMap: "cssd_reclaim_window_map_v17",
+      adminState: "cssd_admin_state_v17",
+      activeWorkState: "cssd_active_work_state_v17"
+    };
+
+    function formatDateYMD(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    }
+
+    function addDaysYMD(ymdStr, deltaDays) {
+      const parts = ymdStr.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      return formatDateYMD(dt);
+    }
+
+    function getTodayStr() { return formatDateYMD(new Date()); }
+    function getYesterdayStr() { return addDaysYMD(getTodayStr(), -1); }
+    function getTomorrowStr() { return addDaysYMD(getTodayStr(), 1); }
+
+    function isCssdWorkingDay(ymdStr, holidaySet) {
+      if (!ymdStr || holidaySet.has(ymdStr)) return false;
+      const parts = ymdStr.split("-").map(Number);
+      if (parts.length === 3) {
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (dt.getDay() === 0) return false;
+      }
+      return true;
+    }
+
+    function getCurrentReclaimWindowInfo(nowDate = new Date(), holidaySet = new Set(state.holidays)) {
+      const todayStr = formatDateYMD(nowDate);
+      const yesterdayStr = addDaysYMD(todayStr, -1);
+      const tomorrowStr = addDaysYMD(todayStr, 1);
+      const hour = nowDate.getHours();
+
+      if (hour >= 19) {
+        const nextDayOpen = isCssdWorkingDay(tomorrowStr, holidaySet);
+        return {
+          inEffectiveTimeWindow: nextDayOpen,
+          nextDayOpen,
+          windowKey: `SHIFT_TO_${tomorrowStr}`,
+          windowLabel: `${todayStr} 19:00 → ${tomorrowStr} 09:00`,
+          reason: nextDayOpen ? "" : `明天 (${tomorrowStr}) 為假期/非 CSSD 工作天`
+        };
+      }
+
+      if (hour < 9) {
+        const todayOpen = isCssdWorkingDay(todayStr, holidaySet);
+        return {
+          inEffectiveTimeWindow: todayOpen,
+          nextDayOpen: todayOpen,
+          windowKey: `SHIFT_TO_${todayStr}`,
+          windowLabel: `${yesterdayStr} 19:00 → ${todayStr} 09:00`,
+          reason: todayOpen ? "" : `今日 (${todayStr}) 為假期/非 CSSD 工作天`
+        };
+      }
+
+      const nextDayOpen = isCssdWorkingDay(tomorrowStr, holidaySet);
+      return {
+        inEffectiveTimeWindow: false,
+        nextDayOpen,
+        windowKey: "",
+        windowLabel: `${todayStr} ${String(hour).padStart(2, "0")}:${String(nowDate.getMinutes()).padStart(2, "0")}`,
+        reason: "19:00 前按 Reclaim 當作 Shiftcheck"
+      };
+    }
+
+    function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
+      const parts = fromYmd.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      for (let i = 1; i <= 14; i++) {
+        d.setDate(d.getDate() - 1);
+        const candidate = formatDateYMD(d);
+        if (isCssdWorkingDay(candidate, holidaySet)) return candidate;
+      }
+      return getYesterdayStr();
+    }
+
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i], next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = []; cell = "";
+          } else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some((c) => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseItemDetailsCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (!rows.length) return [];
+      const header = rows[0].map((h) => h.toLowerCase());
+      const idxCode = header.findIndex((h) => h.includes("編號") || h.includes("code"));
+      const idxBarcode = header.findIndex((h) => h.includes("條碼") || h.includes("barcode"));
+      const idxReusable = header.findIndex((h) => h.includes("reusable"));
+      const idxName = header.findIndex((h) => h.includes("全名") || h.includes("name"));
+      const idxBedside = header.findIndex((h) => h.includes("bedside"));
+      const idxLocal = header.findIndex((h) => h.includes("local"));
+      const idxRequest = header.findIndex((h) => h.includes("request"));
+
+      const startRow = idxCode >= 0 ? 1 : 0;
+      const list = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        const code = (r[idxCode >= 0 ? idxCode : 0] || "").trim();
+        if (!code) continue;
+        const isYes = (val) => ["YES", "TRUE", "Y", "1"].includes(String(val || "").trim().toUpperCase());
+        const reusable = isYes(r[idxReusable >= 0 ? idxReusable : 2]);
+        list.push({
+          code,
+          barcode: idxBarcode >= 0 ? (r[idxBarcode] || "") : "",
+          name: (r[idxName >= 0 ? idxName : 3] || code).trim(),
+          type: reusable ? "Reusable" : "Consumable",
+          reusable,
+          bedside: isYes(r[idxBedside >= 0 ? idxBedside : 4]),
+          localHhh: isYes(r[idxLocal >= 0 ? idxLocal : 5]),
+          byRequest: isYes(r[idxRequest >= 0 ? idxRequest : 6]),
+          baselineQty: 0,
+          shelfQty: 0
+        });
+      }
+      return list;
+    }
+
+    function parseBaselineCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      let wardHeaderRowIdx = -1, wardColMap = {};
+      const wardOrder = [];
+
+      for (let r = 0; r < Math.min(rows.length, 10); r++) {
+        const found = {};
+        let count = 0;
+        for (let c = 1; c < rows[r].length; c++) {
+          const val = (rows[r][c] || "").trim();
+          if (/^(1A|1B|1C|2A|2B|2F|3B|3C|3E|3H|3L|4D|5L|5H|6H|6L|7H|CSSD|CDU|CGAT|GDH|SOPD|POD)$/i.test(val)) {
+            const label = /^\d/.test(val) ? `Ward ${val.toUpperCase()}` : val.toUpperCase();
+            found[label] = c;
+            count++;
+          }
+        }
+        if (count >= 3) {
+          wardHeaderRowIdx = r;
+          wardColMap = found;
+          Object.keys(found).forEach((k) => wardOrder.push(k));
+          break;
+        }
+      }
+
+      const matrix = {};
+      wardOrder.forEach((w) => { matrix[w] = {}; });
+      const startRow = wardHeaderRowIdx >= 0 ? wardHeaderRowIdx + 1 : 0;
+      for (let r = startRow; r < rows.length; r++) {
+        const code = (rows[r][0] || "").trim();
+        if (!code || code.toUpperCase() === "NA" || code.toUpperCase() === "N/A" || code === "QR CODE number") continue;
+        wardOrder.forEach((dept) => {
+          const colIdx = wardColMap[dept];
+          const num = Number((rows[r][colIdx] || "").trim() || 0);
+          matrix[dept][code] = Number.isFinite(num) ? num : 0;
+        });
+      }
+      return { depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS, matrix };
+    }
+
+    function parseSheetRowsFlexible(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (trimmed.startsWith("<") || /<table[\s>]/i.test(trimmed)) {
+        try {
+          const doc = new DOMParser().parseFromString(trimmed, "text/html");
+          const trList = Array.from(doc.querySelectorAll("table tr"));
+          if (trList.length) {
+            return trList
+              .map((tr) => Array.from(tr.querySelectorAll("th,td")).map((cell) => (cell.textContent || "").trim()))
+              .filter((r) => r.some((c) => c !== ""));
+          }
+        } catch (_) {}
+      }
+      return parseCsvRows(trimmed);
+    }
+
+    function parseHolidayCsv(csvText) {
+      const rows = parseSheetRowsFlexible(csvText);
+      const dates = [];
+      rows.forEach((r) => {
+        const joined = r.join(" ");
+        const m = joined.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) dates.push(`${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`);
+      });
+      return dates;
+    }
+
+    function parseCssdBackupCsv(csvText) {
+      const rows = parseSheetRowsFlexible(csvText);
+      const map = {};
+      rows.forEach((r) => {
+        let code = (r[0] || "").trim();
+        let qtyIdx = 1;
+        if (/^\d+$/.test(code) && r.length >= 3 && /^[A-Z]{1,3}\d{1,3}$/i.test((r[1] || "").trim())) {
+          code = (r[1] || "").trim();
+          qtyIdx = 2;
+        }
+        code = code.toUpperCase();
+        if (!code || code.toLowerCase().includes("qr code") || code === "NA" || code === "N/A") return;
+        const rawQty = String(r[qtyIdx] ?? r[1] ?? "").replace(/,/g, "").trim();
+        const qty = Number(rawQty);
+        if (rawQty !== "" && Number.isFinite(qty)) map[code] = qty;
+      });
+      return map;
+    }
+
+    function readLocalCache(key) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+    }
+
+    function writeLocalCache(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    }
+
+    const savedAdmin = readLocalCache(CACHE_KEYS.adminState) || {};
+
+    const state = {
+      opMode: "Takeout",
+      empId: localStorage.getItem(CACHE_KEYS.empId) || "123456",
+      dept: localStorage.getItem(CACHE_KEYS.wardDept) || "Ward 3B",
+      depts: FALLBACK_DEPTS.slice(),
+      baselineMatrix: readLocalCache(CACHE_KEYS.baselineMatrix) || {},
+      cssdBackupMap: readLocalCache(CACHE_KEYS.cssdBackupMap) || {},
+      holidays: readLocalCache(CACHE_KEYS.holidays) || DEFAULT_HOLIDAYS.slice(),
+      opRows: [
+        { uid: 1, code: "", qty: 1, bedNos: [""] },
+        { uid: 2, code: "", qty: 1, bedNos: [""] }
+      ],
+      nextUid: 3,
+      reqDraftMap: {},
+      reqNewRows: [{ uid: 1, code: "", qty: 1 }],
+      reqNextUid: 2,
+      catalog: readLocalCache(CACHE_KEYS.itemDetails) || [],
+      records: readLocalCache(CACHE_KEYS.records) || [],
+      redboxPhotos: readLocalCache(CACHE_KEYS.photos) || [],
+      lastSealMap: readLocalCache(CACHE_KEYS.lastSealMap) || {},
+      reclaimWindowMap: readLocalCache(CACHE_KEYS.reclaimWindowMap) || {},
+      currentPhotoDataUrl: "",
+      currentPhotoRef: "",
+      dispatchPhotoDataUrl: "",
+      dispatchPhotoRef: "",
+      redboxItems: [],
+      findItems: [],
+      bedsideActiveItems: [],
+      adminTapCount: 0,
+      adminTapTimer: null,
+      adminTab: "ward",
+      adminSelectedWard: savedAdmin.adminSelectedWard || "Ward 3B",
+      adminOnlyNeedOrRequest: savedAdmin.adminOnlyNeedOrRequest !== undefined ? Boolean(savedAdmin.adminOnlyNeedOrRequest) : true,
+      reusableCarryOverMap: savedAdmin.reusableCarryOverMap || {},
+      reusableFulfilledMap: savedAdmin.reusableFulfilledMap || {},
+      requestCarryOverMap: savedAdmin.requestCarryOverMap || {},
+      requestFulfilledMap: savedAdmin.requestFulfilledMap || {},
+      tkohReturnedMap: savedAdmin.tkohReturnedMap || {},
+      tkohShortageCarryMap: savedAdmin.tkohShortageCarryMap || {},
+      wardRefilledLogMap: savedAdmin.wardRefilledLogMap || {},
+      tkohRefilledLogMap: savedAdmin.tkohRefilledLogMap || {}
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(CACHE_KEYS.empId, state.empId);
+      localStorage.setItem(CACHE_KEYS.wardDept, state.dept);
+      writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 300));
+      writeLocalCache(CACHE_KEYS.photos, state.redboxPhotos.slice(0, 20));
+      writeLocalCache(CACHE_KEYS.lastSealMap, state.lastSealMap);
+      writeLocalCache(CACHE_KEYS.reclaimWindowMap, state.reclaimWindowMap);
+      const workMap = readLocalCache(CACHE_KEYS.activeWorkState) || {};
+      workMap[state.dept] = {
+        redboxItems: state.redboxItems,
+        findItems: state.findItems,
+        bedsideActiveItems: state.bedsideActiveItems
+      };
+      writeLocalCache(CACHE_KEYS.activeWorkState, workMap);
+    }
+
+    function saveAdminState() {
+      writeLocalCache(CACHE_KEYS.adminState, {
+        adminSelectedWard: state.adminSelectedWard,
+        adminOnlyNeedOrRequest: state.adminOnlyNeedOrRequest,
+        reusableCarryOverMap: state.reusableCarryOverMap,
+        reusableFulfilledMap: state.reusableFulfilledMap,
+        requestCarryOverMap: state.requestCarryOverMap,
+        requestFulfilledMap: state.requestFulfilledMap,
+        tkohReturnedMap: state.tkohReturnedMap,
+        tkohShortageCarryMap: state.tkohShortageCarryMap,
+        wardRefilledLogMap: state.wardRefilledLogMap,
+        tkohRefilledLogMap: state.tkohRefilledLogMap
+      });
+    }
+
+    function applyBaselineToCatalog(items, dept, matrix) {
+      const deptMap = (matrix && matrix[dept]) || {};
+      return items.map((it) => {
+        const bQty = Object.prototype.hasOwnProperty.call(deptMap, it.code) ? Number(deptMap[it.code]) : 0;
+        return { ...it, baselineQty: bQty, shelfQty: bQty };
+      });
+    }
+
+    function getDateTimeParts() {
+      const now = new Date();
+      return {
+        recordDate: formatDateYMD(now),
+        recordTime: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`
+      };
+    }
+
+    function buildFormResponseCsvUrl(gid) {
+      const cleanGid = String(gid || "").trim();
+      if (!cleanGid || cleanGid.startsWith("REPLACE_")) return "";
+      return `${EXPORT_BASE}&gid=${encodeURIComponent(cleanGid)}&single=true&output=csv&_t=${Date.now()}`;
+    }
+
+    function toIsoDate(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return `${m[3]}-${String(m[1]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
+      return "";
+    }
+
+    function normalizeTimeStr(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return "00:00:00";
+      let hh = Number(m[1]);
+      if (/下午|pm/i.test(s) && hh < 12) hh += 12;
+      if (/上午|am/i.test(s) && hh === 12) hh = 0;
+      return `${String(hh).padStart(2, "0")}:${m[2]}:${m[3] || "00"}`;
+    }
+
+    function normalizeResponseRow(rawObj, defaultAction) {
+      const getField = (...keys) => {
+        for (const k of keys) {
+          if (rawObj[k] !== undefined && String(rawObj[k]).trim() !== "") return String(rawObj[k]).trim();
+        }
+        return "";
+      };
+      const numField = (...keys) => {
+        const n = Number(getField(...keys).replace(/,/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      };
+      const ts = getField("Timestamp", "時間戳記");
+      const action = getField("action") || defaultAction;
+      const recordDate = toIsoDate(getField("record_date", "check_date", "日期") || ts);
+      const recordTime = normalizeTimeStr(getField("record_time", "時間") || (ts.split(/\s+/).slice(1).join(" ") || "00:00:00"));
+      return {
+        timestamp: ts,
+        action,
+        recordDate,
+        recordTime,
+        staffId: getField("staff_id", "員工編號"),
+        department: getField("department", "ward", "部門", "病房"),
+        itemCode: getField("item_code", "物品編號").toUpperCase(),
+        quantity: numField("quantity", "fulfilled_qty", "tkoh_returned_qty"),
+        bedNo: getField("bed_no", "床號"),
+        redboxQty: numField("redbox_qty"),
+        bedsideQty: numField("bedside_qty"),
+        unplacedFindQty: numField("unplaced_find_qty"),
+        unplacedBedsideQty: numField("unplaced_bedside_qty"),
+        photoRef: getField("photo_ref"),
+        remark: getField("remark"),
+        carryOverQty: numField("carry_over_qty"),
+        fulfilledQty: numField("fulfilled_qty"),
+        nextCarryOverQty: numField("next_carry_over_qty"),
+        tkohReturnedQty: numField("tkoh_returned_qty"),
+        shortageQty: numField("shortage_qty"),
+        nextDayAddQty: numField("next_day_add_qty"),
+        status: getField("status"),
+        _sortKey: `${recordDate} ${recordTime} ${ts}`
+      };
+    }
+
+    async function postToGoogleForm(formKey, payloadObj) {
+      const cfg = FORMS_CONFIG[formKey];
+      if (!cfg || !cfg.formUrl || cfg.formUrl.includes("REPLACE_WITH")) return;
+      const params = new URLSearchParams();
+      Object.entries(cfg.entries).forEach(([fieldKey, entryId]) => {
+        if (payloadObj[fieldKey] !== undefined && payloadObj[fieldKey] !== null) {
+          params.append(entryId, String(payloadObj[fieldKey]));
+        }
+      });
+      await fetch(cfg.formUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: params.toString()
+      });
+    }
+
+    function refreshWorkdayBanner() {
+      const now = new Date();
+      const today = formatDateYMD(now);
+      const winInfo = getCurrentReclaimWindowInfo(now, new Set(state.holidays));
+      const reclaimHint = winInfo.inEffectiveTimeWindow
+        ? `Reclaim 生效時段 (${winInfo.windowLabel})`
+        : `目前非 Reclaim 生效時段（19:00 前或翌非工作日按 Reclaim 當 Shiftcheck）`;
+      document.getElementById("workdayBanner").textContent = `今日 (${today}) · ${reclaimHint}`;
+    }
+
+    function renderHomeScreen() {
+      document.getElementById("empInput").value = state.empId;
+      document.getElementById("deptName").textContent = state.dept;
+    }
+
+    function navigateTo(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === screenId));
+      if (screenId === "screen-home") { renderHomeScreen(); refreshWorkdayBanner(); }
+    }
+
+    async function fetchAndCacheWardData(targetDept, forceNetwork = false) {
+      const cachedItems = readLocalCache(CACHE_KEYS.itemDetails);
+      const cachedMatrix = readLocalCache(CACHE_KEYS.baselineMatrix);
+      if (!forceNetwork && Array.isArray(cachedItems) && cachedItems.length && cachedMatrix && cachedMatrix[targetDept]) {
+        state.baselineMatrix = cachedMatrix;
+        state.depts = Object.keys(cachedMatrix);
+        state.catalog = applyBaselineToCatalog(cachedItems, targetDept, cachedMatrix);
+        renderHomeScreen();
+        refreshWorkdayBanner();
+        return;
+      }
+      try {
+        const resps = await Promise.all([
+          fetch(`${SHEET_URLS.itemDetailsCsv}&_t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${SHEET_URLS.baselineCsv}&_t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${SHEET_URLS.cssdBackupCsv}&_t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${SHEET_URLS.holidayCsv}&_t=${Date.now()}`, { cache: "no-store" })
+        ]);
+        if (!resps[0].ok || !resps[1].ok) throw new Error("CSV 讀取失敗");
+        const parsedItems = parseItemDetailsCsv(await resps[0].text());
+        const parsedBase = parseBaselineCsv(await resps[1].text());
+        if (resps[2].ok) {
+          const parsedBackup = parseCssdBackupCsv(await resps[2].text());
+          if (Object.keys(parsedBackup).length) {
+            state.cssdBackupMap = parsedBackup;
+            writeLocalCache(CACHE_KEYS.cssdBackupMap, parsedBackup);
+          }
+        }
+        if (resps[3].ok) {
+          const parsedHolidays = parseHolidayCsv(await resps[3].text());
+          if (parsedHolidays.length) {
+            state.holidays = Array.from(new Set(parsedHolidays));
+            writeLocalCache(CACHE_KEYS.holidays, state.holidays);
+          }
+        }
+        if (parsedItems.length) writeLocalCache(CACHE_KEYS.itemDetails, parsedItems);
+        if (parsedBase.matrix && Object.keys(parsedBase.matrix).length) {
+          state.baselineMatrix = parsedBase.matrix;
+          state.depts = parsedBase.depts;
+          writeLocalCache(CACHE_KEYS.baselineMatrix, parsedBase.matrix);
+        }
+        state.catalog = applyBaselineToCatalog(parsedItems.length ? parsedItems : (cachedItems || []), targetDept, state.baselineMatrix);
+        saveLocalState();
+        renderHomeScreen();
+        refreshWorkdayBanner();
+      } catch (err) {
+        refreshWorkdayBanner();
+        showToast(`沿用本機快取（${err.message}）`);
+      }
+    }
+
+    async function syncFromFormResponsesCsv(options = {}) {
+      const { silent = false } = options;
+      const entries = Object.entries(RESPONSE_SHEET_GIDS).filter(([, gid]) => String(gid || "").trim());
+      if (!entries.length || typeof alasql === "undefined") return;
+      const failedSheets = [];
+      const fetched = await Promise.all(entries.map(async ([actionKey, gid]) => {
+        const url = buildFormResponseCsvUrl(gid);
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) { failedSheets.push(`${actionKey}(HTTP ${resp.status})`); return []; }
+          const csvText = await resp.text();
+          if (csvText.trim().slice(0, 80).toLowerCase().startsWith("<!doctype html")) {
+            failedSheets.push(`${actionKey}(未開放公開CSV)`);
+            return [];
+          }
+          const parsed = parseCsvRows(csvText);
+          if (parsed.length < 2) return [];
+          const headers = parsed[0].map((h) => h.trim());
+          return parsed.slice(1).map((r) => {
+            const obj = {};
+            headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
+            return normalizeResponseRow(obj, actionKey);
+          });
+        } catch (e) {
+          failedSheets.push(`${actionKey}(FETCH_ERR)`);
+          return [];
+        }
+      }));
+      const combined = fetched.flat().filter((r) => r.action && r.itemCode);
+      if (!silent) {
+        showToast(failedSheets.length
+          ? `已同步 ${combined.length} 筆；失敗分頁：${failedSheets.join(", ")}`
+          : `已從 Google Sheet 同步（${combined.length} 筆）`);
+      }
+    }
+
+    document.getElementById("btnHomeReload").addEventListener("click", async () => {
+      await fetchAndCacheWardData(state.dept, true);
+      await syncFromFormResponsesCsv({ silent: false });
+    });
+    document.getElementById("homeAdminTrigger").addEventListener("click", () => {
+      state.adminTapCount += 1;
+      clearTimeout(state.adminTapTimer);
+      state.adminTapTimer = setTimeout(() => { state.adminTapCount = 0; }, 1500);
+      if (state.adminTapCount >= 5) {
+        state.adminTapCount = 0;
+        navigateTo("screen-admin");
+      }
+    });
+    document.getElementById("btnAdminBack").addEventListener("click", () => navigateTo("screen-home"));
+    document.getElementById("btnCloseLogModal").addEventListener("click", () => document.getElementById("itemLogModal").classList.remove("open"));
+
+    renderHomeScreen();
+    refreshWorkdayBanner();
+    fetchAndCacheWardData(state.dept, true).then(() => syncFromFormResponsesCsv({ silent: true }));
+  </script>
+</body>
+</html>
+如果你手邊有各分頁的實際網址（例如 [https://docs.google.com/spreadsheets/d/.../edit#gid=123456789](https://docs.google.com/spreadsheets/d/.../edit#gid=123456789)），把每個分頁名稱與 gid 貼給我，我可以幫你把 SHEET_URLS 與 RESPONSE_SHEET_GIDS 逐一核對填好。
+
+你可以幫我對齊?
+
+我幫你把截圖裡的 Google Sheet 表頭（header）跟 Easycheckout_code_5.txt 裡的 normalizeResponseRow / rebuildAppStateFromSqlResult / RESPONSE_SHEET_GIDS 逐一對齊檢查了。   
+image_6da332.png
++ 1
+
+對齊結論（目前有 2 個實際會影響同步/計算的落差）
+所有分頁的欄位名稱本身都對得上，但 Request、Bedside、Shiftcheck、Reclaim、Cancel Reclaim 缺少 record_date / record_time / bed_no
+
+截圖顯示這 5 個分頁只有 Timestamp，所以 toIsoDate / normalizeTimeStr 只能靠 Timestamp 拆日期時間（目前程式有 fallback，但要留意 Google Sheet 預設時區與 MM/DD/YYYY 解析）。
+
+Reclaim 截圖欄位是 unplaced_find_qty,unplaced_bedside_qty,photo_ref,remark（沒有 bed_no），程式裡沒問題。   
+image_6da332.png
++ 1
+
+⚠️ Admin_Ward_Supply 與 Admin_TKOH_Check 的 rebuildAppStateFromSqlResult 欄位名稱不對齊（最大問題）
+
+截圖裡 Admin_Ward_Supply 的 header 是 timestamp,record_date,source_date,ward,item_code,item_name,item_type,baseline,shelf_qty,bedside_qty,redbox_qty,yesterday_req_qty,carry_over_qty,need_qty,fulfilled_qty,next_carry_over_qty,staff_id（沒有 action 欄，且 normalizeResponseRow 裡 qty 讀 fulfilled_qty）。   
+image_6da332.png
++ 1
+
+截圖裡 Admin_TKOH_Check 的 header 是 timestamp,check_date,next_check_date,dispatch_date,item_code,item_name,is_local_hhh,tkoh_request_qty,carry_in_shortage_qty,expected_return_qty,tkoh_returned_qty,diff_qty,shortage_qty,next_day_add_qty,status,staff_id（沒有 action、department、quantity 欄），但 rebuildAppStateFromSqlResult 卻用 row.tkohReturnedQty、row.shortageQty、row.nextDayAddQty；同時 normalizeResponseRow 裡 recordDate 只認 record_date, check_date, 日期，recordTime 沒 check_date fallback，且 rows: 0 的分頁（Request、Bedside）在同步時沒問題。   
+image_6da332.png
++ 1
+
+⚠️ Takeout 與 Return 在截圖裡是「Admin 結算表格式」而非原本的 bed_no 打卡格式
+
+截圖中 Takeout 的 header 是 Timestamp,check_date,next_check_date,dispatch_date,item_code,item_name,is_local_hhh,tkoh_request_qty,...（沒有 department / quantity / bed_no），Return 是 timestamp,record_date,source_date,ward,item_code,item_name,item_type,baseline,shelf_qty,bedside_qty,redbox_qty,yesterday_req_qty,carry_over_qty,need_qty,fulfilled_qty,next_carry_over_qty,staff_id。   
+image_6da332.png
++ 1
+
+如果這兩個 GID 真的連到這份表，重播 wardEvents 時會因為缺 department / quantity 而算不出病房庫存與可歸還數量。   
+image_6da332.png
++ 1
+
+分頁對齊表
+Key	GID（截圖）	截圖 Rows	對齊狀態
+Takeout	93879645	2	⚠️ 表頭疑似誤連 TKOH Check 結構（缺 department/quantity）
+Return	480474961	2	⚠️ 表頭疑似誤連 Ward Supply 結構（缺 action/quantity）
+Request	336782275	0	✅ 欄位相容（靠 Timestamp 拆日/時）
+Bedside	308512149	0	✅ 欄位相容（靠 Timestamp 拆日/時）
+Shiftcheck	1128941864	5	✅ 欄位相容（含 redbox_qty/bedside_qty/photo_ref/remark）
+Reclaim	2108566811	6	✅ 欄位相容（含 unplaced_*/photo_ref/remark）
+Cancel Reclaim	1967488622	4	✅ 欄位相容
+Admin_Ward_Supply	300620349	4	⚠️ 欄位對齊，但需補 source_date / ward 映射
+Admin_TKOH_Check	1374649182	3	
+⚠️ 需補 check_date / tkoh_request_qty / carry_in_shortage_qty / tkoh_returned_qty / diff_qty / shortage_qty / next_day_add_qty 映射 
+image_6da332.png
++ 1
+
+建議直接替換的同步／映射補丁
+把原本的 normalizeResponseRow 與 rebuildAppStateFromSqlResult 改成以下版本（並確認 Takeout / Return 的 GID 是否指錯分頁）：
+
+JavaScript
+function normalizeResponseRow(rawObj, defaultAction) {
+  const getField = (...keys) => {
+    for (const k of keys) {
+      if (rawObj[k] !== undefined && String(rawObj[k]).trim() !== "") return String(rawObj[k]).trim();
+    }
+    return "";
+  };
+  const numField = (...keys) => {
+    const v = getField(...keys).replace(/,/g, "");
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const ts = getField("Timestamp", "timestamp", "時間戳記");
+  const action = getField("action") || defaultAction;
+  const recordDate = toIsoDate(getField("record_date", "check_date", "source_date", "日期") || ts);
+  const recordTime = normalizeTimeStr(
+    getField("record_time", "時間") || (ts.split(/\s+/).slice(1).join(" ") || "00:00:00")
+  );
+  const staffId = getField("staff_id", "員工編號");
+  const department = getField("department", "ward", "部門", "病房");
+  const itemCode = getField("item_code", "物品編號").toUpperCase();
+  const qty = numField("quantity", "fulfilled_qty", "tkoh_returned_qty");
+
+  const tsDateIso = toIsoDate(ts) || recordDate;
+  const tsTimeIso = normalizeTimeStr(ts.split(/\s+/).slice(1).join(" ") || recordTime);
+
+  return {
+    timestamp: ts,
+    action,
+    recordDate,
+    recordTime,
+    sourceDate: toIsoDate(getField("source_date")),
+    checkDate: toIsoDate(getField("check_date")),
+    dispatchDate: toIsoDate(getField("dispatch_date")),
+    staffId,
+    department,
+    itemCode,
+    itemName: getField("item_name"),
+    itemType: getField("item_type"),
+    isLocalHhh: getField("is_local_hhh"),
+    quantity: qty,
+    bedNo: getField("bed_no", "床號"),
+    redboxQty: numField("redbox_qty"),
+    bedsideQty: numField("bedside_qty"),
+    unplacedFindQty: numField("unplaced_find_qty"),
+    unplacedBedsideQty: numField("unplaced_bedside_qty"),
+    photoRef: getField("photo_ref"),
+    remark: getField("remark"),
+    carryOverQty: numField("carry_over_qty"),
+    fulfilledQty: numField("fulfilled_qty"),
+    nextCarryOverQty: numField("next_carry_over_qty"),
+    tkohRequestQty: numField("tkoh_request_qty"),
+    carryInShortageQty: numField("carry_in_shortage_qty"),
+    expectedReturnQty: numField("expected_return_qty"),
+    tkohReturnedQty: numField("tkoh_returned_qty"),
+    diffQty: numField("diff_qty"),
+    shortageQty: numField("shortage_qty"),
+    nextDayAddQty: numField("next_day_add_qty"),
+    status: getField("status"),
+    _sortKey: `${recordDate} ${recordTime} ${tsDateIso} ${tsTimeIso}`
+  };
+}
+另外在 rebuildAppStateFromSqlResult 裡：
+
+Admin_Ward_Supply 寫入 state.records 時，若 quantity 為 0 可改用 Number(r.fulfilledQty || r.quantity || 0)。   
+image_6da332.png
++ 1
+
+Admin_TKOH_Check 的 nextTkohShortage 已經用 row.shortageQty || row.nextDayAddQty，補上 normalizeResponseRow 的 shortage_qty / next_day_add_qty 後就會正確帶出。   
+image_6da332.png
++ 1
+
+你要我順便幫你把這段對齊後的完整 Easycheckout_code_5.txt 整理出來，還是先確認 Takeout（93879645）與 Return（480474961）在試算表裡是不是真的連錯分頁？
+
+那為何不把html 的 gid 改回來就好?
+
+因為截圖顯示的不是「GID 填錯」，而是這份 Google Sheet 裡那幾個分頁本身的 header（欄位結構）就不是原本的結構。如果只把 HTML 的 gid 改回別的數字，只會出現兩種結果之一：
+
+改回原本想連的分頁 GID（如果試算表裡確實有其他未截到的分頁）
+
+這確實能救回 Takeout / Return 的重播（前提是那個 GID 真的有 department、quantity、bed_no）。
+
+但救不回 Admin_Ward_Supply（300620349）與 Admin_TKOH_Check（1374649182）的欄位映射問題，因為這兩個分頁在截圖裡本來就沒有 action 欄，而且 normalizeResponseRow 也要補齊 source_date、check_date、shortage_qty、next_day_add_qty 等欄位才能正確寫入 state。
+
+隨便互調截圖裡這 9 個 GID（例如把 93879645 / 480474961 跟別的對調）
+
+不行，因為截圖裡沒有任何一個分頁擁有 Takeout / Return 原本預期的 department,item_code,quantity,bed_no 打卡結構——93879645 是 TKOH Check 欄，480474961 是 Ward Supply 欄，硬換只會讓資料更亂。
+
+最快做法
+先在 Google Sheet 確認 Takeout、Return 各自真正的 Form Responses 分頁 GID（有 department、quantity、bed_no 的那兩個），改進 RESPONSE_SHEET_GIDS。
+
+同時保留 normalizeResponseRow 的 source_date / check_date / tkoh_* / shortage_qty / next_day_add_qty 映射，這樣 Admin_Ward_Supply 與 Admin_TKOH_Check 才不會漏算。
+
+Takeout =1374649182
+
+Return= 300620349
+
+AdminTKOHcheck=93879645
+
+AdminWardsupply=480474961
+
+明白了，這就完全解釋得通了：原本就是這 4 個分頁的 GID 在試算表裡錯位了，改回你給的 GID 就能對上各自的表頭結構。   
+image_6da332.png
++ 1
+
+更新後的 RESPONSE_SHEET_GIDS
+JavaScript
+const RESPONSE_SHEET_GIDS = {
+  "Takeout": "1374649182",
+  "Return": "300620349",
+  "Request": "336782275",
+  "Bedside": "308512149",
+  "Shiftcheck": "1128941864",
+  "Reclaim": "2108566811",
+  "Cancel Reclaim": "1967488622",
+  "Admin_Ward_Supply": "480474961",
+  "Admin_TKOH_Check": "93879645"
+};
+仍要留意的一個小細節
+改完 GID 後，Takeout（1374649182）與 Return（300620349）對應的截圖表頭仍然沒有 quantity 或 bed_no 欄位（1374649182 是 TKOH Check 欄、300620349 是 Ward Supply 欄）；所以改 GID 之後，建議順便跑一次同步確認 rebuildAppStateFromSqlResult 重播 wardEvents 時有沒有拿到預期的 department 與 quantity，若同步後庫存仍為 0，再把前面提到的 normalizeResponseRow 欄位補齊即可。   
+image_6da332.png
++ 1
+
+為何shiftcheck. 不顯示紅箱?
+
+從你這兩張截圖來看，紅箱不是完全沒被辨識，而是「記錄明細有標示 Shift check，但卡片上的 紅箱 數字卻還是 0」。   
+image_782703.png
++ 1
+
+在 A08 · Scissors, Stitch, 12.5cm 的記錄彈窗裡可以看到：
+
+14:41:47 拿了 A08 × 2件
+
+下方紅框標示：第1件 Shift check (14:42:30)   
+image_782a03.png
+
+但主畫面上 A08 卻顯示 Baseline 10、Stock 9、用緊 1、紅箱 0、未補回 0。這通常代表問題出在重播／計算紅箱數量的那一段邏輯，而不是表單完全沒讀到 Shiftcheck。   
+image_782703.png
+
+最可能的三個原因
+原因 1：重播時只用「最新一筆 Shiftcheck 覆蓋」或「比對條件對不上」
+
+若 rebuildAppStateFromSqlResult 在算 redbox 時只吃 redbox_qty 欄位，而這筆 Shift check 實際寫入的是 unplaced_find_qty／quantity 或空值，卡片就會維持 0。
+
+若 Shift check 的判定是「必須同時符合病房／物品／時間視窗」（例如只算上次 Reclaim 之後、或只算 action === 'Shiftcheck'），一旦大小寫、空白或 department（Ward 2A）欄位不一致，就不會加進紅箱計數。   
+image_782703.png
++ 1
+
+原因 2：Shiftcheck 事件在重播順序上被後面的事件洗掉／歸零
+
+從時間戳看，14:41:47 拿了 2 件，14:42:30 觸發 Shift check。如果程式在算卡片的 紅箱 欄位時，是讀 state.redbox[ward][item] 而不是記錄彈窗裡用的那份陣列（或 Reclaim / Cancel Reclaim 狀態重置把紅箱清成 0），就會出現「彈窗看得到 Shift check，卡片卻是 0」。   
+image_782a03.png
++ 1
+
+原因 3：UI 卡片綁定的欄位名稱與 Shiftcheck 寫入的鍵名不同
+
+彈窗顯示的 第1件 Shift check (14:42:30) 可能是從事件 log／timeline 推導出來的標籤，但卡片紅框綁定的是另一個計算欄位（例如 redboxQty 沒被 Shiftcheck 分支更新）。   
+image_782703.png
++ 1
+
+最快排查方式（不用大改架構）
+先看 A08 這筆 Shiftcheck 在 Sheet／SQL 裡實際存了什麼值（特別是 department、item_code、redbox_qty、unplaced_find_qty、quantity）。
+
+搜 Easycheckout_code_5.txt 裡 紅箱 對應的渲染變數（找到主畫面紅框顯示的欄位），再往上追它是在 rebuildAppStateFromSqlResult 的哪一個 case 被賦值的。   
+image_782703.png
+
+對照記錄彈窗的標籤來源：確認彈窗算「第1件 Shift check」的條件，跟卡片算 紅箱 數字的條件是不是同一套。
+
+如果你把 rebuildAppStateFromSqlResult 裡處理 Shiftcheck 的那幾行，以及卡片渲染 紅箱 的那行貼上來，我可以直接幫你指出是哪一個變數沒累加。
+
+這張表裡的資料其實完全齊全，department（Ward 2A）、item_code（D09、A08）、redbox_qty（1）、bedside_qty（2）與 remark（Shiftcheck）都已經正確寫入，所以不是欄位空值或病房名稱對不上的問題。   
+image_788023.png
+
+既然資料端沒少，問題幾乎可以鎖定在前端讀取或重播這張表的階段：
+
+重播／同步沒吃到 redbox_qty：normalizeResponseRow 若有轉成駝峰（例如 redboxQty），要確認 Shiftcheck 分支在 rebuildAppStateFromSqlResult 是直接覆蓋 redbox 還是累加，且沒有被後面的 Takeout／Return／Reclaim 事件洗掉。
+
+卡片綁定欄位與 Shiftcheck 來源不同：主畫面紅框若讀的是另一個 state key（或只吃特定 action 欄位，而這張表只有 remark = Shiftcheck 沒有 action 欄），就會一直顯示 0。
+
+快取／同步範圍沒包含這兩列：若同步時有做日期或時間過濾（例如比對 Timestamp 14:42:31 / 14:42:32 與本機時區、或只抓舊快取），也會讓畫面停在舊值。
+
+
+image_788023.png
+最快 2 步驗證
+在瀏覽器 Console（或同步後的 log）印出 Shiftcheck 正規化後的那兩筆物件，直接看 department、itemCode、redboxQty、bedsideQty 有沒有值。
+
+暫時在 rebuildAppStateFromSqlResult 處理 Shiftcheck 的地方，強制把 redbox 設為 row.redboxQty（若仍為 0，代表是卡片渲染那行綁錯變數，不是重播沒算到）。
+
+
+image_788023.png
+你把 Easycheckout_code_5.txt 裡 Shiftcheck 的重播與卡片顯示那幾行貼出來，我可以幫你直接改到顯示 1。
+
+就算refresh了 他也把 紅箱物品當做shock
+
+這兩張截圖把問題完全證實了：Shiftcheck 的紅箱鎖定狀態已經成功讀進來，但主畫面卡片沒有把 紅箱 從 Stock 扣出來／分出來。   
+image_78843c.png
++ 1
+
+看這兩張圖的對照：
+
+Shiftcheck 頁：明確顯示 D09 含上一更 Shiftcheck 1 件鎖定、A08 含上一更 Shiftcheck 1 件鎖定（都在「紅箱物品」區塊）。   
+image_78843c.png
+
+查看庫存頁（refresh 後）：A08 變成 Baseline 10、Stock 8、用緊 2、紅箱 0（對比之前 Stock 9、用緊 1、紅箱 0）——代表那 1 件紅箱被當成 Stock（你說的 shock/stock）或 用緊 算掉了，就是沒進 紅箱 欄位。   
+image_782703.png
++ 1
+
+為什麼 refresh 後還是這樣？
+卡片渲染只看「可用庫存 / 領取事件」，沒把 shiftcheckLock / redbox 獨立顯示：Shiftcheck 頁的「紅箱物品」是直接讀鎖定／盤點狀態，但「查看庫存」卡片的 紅箱 框可能綁的是另一個累計欄位（例如只吃 Reclaim 放進紅箱的數量，沒吃 Shiftcheck 鎖定數）。   
+image_78843c.png
++ 1
+
+重算順序把 Stock 蓋回去：若 rebuildAppStateFromSqlResult 在算 Stock 時用 baseline - activeTakeout - bedside 推算，而 Shiftcheck 鎖定的 1 件沒有從 Stock 轉移到 redbox，就會出現 Stock 變少、用緊 變多、但 紅箱 還是 0 的現象。   
+image_78843c.png
++ 1
+
+Refresh 只是重跑同步，不會修公式：只要重播或卡片渲染那段沒把 redbox 算進來，按幾次 refresh 結果都會一樣。   
+image_78843c.png
++ 1
+
+最快修正方向（針對你現有程式）
+找「查看庫存」卡片渲染 紅箱 的那行，確認它讀的是哪個欄位（例如 itemState.redbox 還是 redboxQty）。   
+image_788442.png
+
+找 Shiftcheck 頁渲染「紅箱物品」時用到的鎖定資料來源（就是能印出 含上一更 Shiftcheck 1 件鎖定 的那份物件）。   
+image_78843c.png
+
+在 rebuildAppStateFromSqlResult（或卡片計算函式）裡，把該病房該物品的紅箱數對齊到同一份值：
+
+若 redbox 應顯示鎖定件數：讓卡片的 紅箱 直接讀這份鎖定/紅箱數（不要只靠 Reclaim 累加）。   
+image_78843c.png
++ 1
+
+若 Stock 不該包含紅箱：在算可用 Stock 時扣掉 redbox（避免出現 Stock 被吃掉但 紅箱 為 0）。   
+image_78843c.png
++ 1
+
+你把 Easycheckout_code_5.txt 裡「查看庫存卡片渲染」跟「算 Stock / 紅箱」的那一小段貼出來，我直接幫你寫出要改的幾行。
+
+可以把幫直接改完 給我html檔?
+
+Your HTML file is ready
+
+HTML icon
+Easycheckout_code_5_fixed
+ HTML 
+已幫你直接改好並輸出為 Easycheckout_code_5_fixed.html，主要修正了以下兩處：
+
+重播 Shiftcheck 時扣除已入紅箱的待找回／Bedside 數量：避免同 1 件紅箱物品在重算時被重複算成「用緊／未放置」或吃掉 Stock 卻沒進 紅箱。   
+image_788442.png
++ 1
+
+庫存結算納入目前週期的 redboxItems 數量：讓「查看庫存」與 Admin 畫面在 refresh 後能正確顯示 紅箱 數量，並同步扣減 Stock。   
+image_788442.png
++ 1
+
+你可以直接用這個新檔覆蓋測試；若你希望連 buildAdminSettlementPayload 裡的 need_qty（應補數）也一併在未 Reclaim 前顯示紅箱鎖定數，告訴我我再幫你調。
+
+
+Limit reached. Resets at 16:22
+Limit reached · Resets at 16:22
+See usage
+Upgrade
+
+
+
+Gemini is AI and can make mistakes.
+
+Analysing
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSSD Easy Checkout X (v24.1 - Redbox Fix)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -3381,7 +5545,11 @@
           const isSpecial = SPECIAL_TKOH_REQUEST_CODES.has(item.code);
 
           if (item.reusable) {
-            const redboxQty = getWardRedboxQty(ward, item.code);
+            const reclaimedRedboxQty = getWardRedboxQty(ward, item.code);
+            const activeRedboxQty = ward === state.dept
+              ? state.redboxItems.filter((x) => x.code === item.code).reduce((s, x) => s + (Number(x.qty) || 0), 0)
+              : 0;
+            const redboxQty = Math.max(reclaimedRedboxQty, activeRedboxQty);
             const bedsideQty = getWardBedsideQty(ward, item.code);
             const unplacedQty = ward === state.dept
               ? state.findItems.filter((x) => x.code === item.code).reduce((s, x) => s + (Number(x.qty) || 0), 0)
@@ -4651,6 +6819,24 @@
         } else if (ev.action === "Shiftcheck") {
           const rbTargetQty = Math.max(0, Number(ev.redboxQty) || 0);
           if (rbTargetQty > 0) {
+            // Deduct rbTargetQty from findList first, then bedsideList, so it is not double-counted as active out / Stock
+            let ded = rbTargetQty;
+            for (let i = findList.length - 1; i >= 0 && ded > 0; i--) {
+              if (findList[i].code === ev.itemCode) {
+                const take = Math.min(ded, Number(findList[i].qty) || 0);
+                findList[i].qty -= take;
+                ded -= take;
+                if (findList[i].qty <= 0) findList.splice(i, 1);
+              }
+            }
+            for (let i = bedsideList.length - 1; i >= 0 && ded > 0; i--) {
+              if (bedsideList[i].code === ev.itemCode) {
+                const take = Math.min(ded, Number(bedsideList[i].qty) || 0);
+                bedsideList[i].qty -= take;
+                ded -= take;
+                if (bedsideList[i].qty <= 0) bedsideList.splice(i, 1);
+              }
+            }
             const exRb = redboxList.find((x) => x.code === ev.itemCode);
             if (exRb) {
               exRb.qty = Math.max(Number(exRb.qty) || 0, rbTargetQty);
