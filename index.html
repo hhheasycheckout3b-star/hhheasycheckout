@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v23 - Unified Ward Dispatch & Photo Log)</title>
+  <title>CSSD Easy Checkout X (v24 - Unified Ward Dispatch & Photo Log)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1046,7 +1046,7 @@
       </div>
 
       <div class="admin-filter-bar" id="adminFilterBar">
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div id="adminWardSelectWrap" style="display:flex;align-items:center;gap:6px;">
           <span>鎖定 Ward:</span>
           <select class="admin-select" id="adminWardSelect"></select>
         </div>
@@ -3064,7 +3064,8 @@
           showToast(`已移除上一更 ${item.code} 共 ${lockedCount} 件${bedSuffix}`);
         }
 
-        let remToCancel = (mode === "remove") ? (Number(lockedCount) || 1) : 1;
+        const removedLockedQty = Math.max(1, (Number(item.lastShiftcheckQty) || 0) - (Number(item.lockedQty) || 0) || 1);
+        let remToCancel = (mode === "remove") ? removedLockedQty : 1;
         for (let rIdx = 0; rIdx < state.records.length && remToCancel > 0; rIdx++) {
           const rec = state.records[rIdx];
           if (rec.department === state.dept && rec.itemCode === item.code && rec.action === "Shiftcheck") {
@@ -3084,7 +3085,7 @@
           delete state.lastSealMap[state.dept];
         }
 
-        const cancelledQty = (mode === "remove") ? (Number(lockedCount) || 1) : 1;
+        const cancelledQty = (mode === "remove") ? removedLockedQty : 1;
         const dtAdj = getDateTimeParts();
         state.records.unshift({
           action: "Cancel Shiftcheck",
@@ -4569,6 +4570,24 @@
       state.reusableFulfilledMap = nextReusableFul;
       state.requestCarryOverMap = nextRequestCarry;
       state.requestFulfilledMap = nextRequestFul;
+
+      const nextWardRefilledLog = {};
+      (adminWardRows || []).forEach((row) => {
+        const fulVal = Number(row.fulfilledQty) || 0;
+        if (fulVal > 0) {
+          const key = wardItemKey(row.department, row.itemCode);
+          const it = state.catalog.find((c) => c.code === row.itemCode);
+          nextWardRefilledLog[key] = {
+            refilledQty: fulVal,
+            date: row.recordDate || getTodayStr(),
+            time: row.recordTime || "00:00:00",
+            staffId: row.staffId || "",
+            type: it && it.reusable ? "Reusable" : "Consumable",
+            photoRef: row.photoRef || ""
+          };
+        }
+      });
+      state.wardRefilledLogMap = nextWardRefilledLog;
 
       // 3. 覆寫 Admin_TKOH_Check：取每個 item_code 最新一筆的 returned / shortage
       const nextTkohReturned = {};
