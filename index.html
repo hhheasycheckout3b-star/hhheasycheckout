@@ -987,15 +987,10 @@
         <button class="icon-square-btn" id="btnRedboxReload" title="重新整理清單">↻</button>
       </div>
 
-      <div class="last-seal-bar" id="lastSealInfoBar" style="flex-direction:column;align-items:stretch;gap:6px;">
+      <div class="last-seal-bar" id="lastSealInfoBar">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
           <span id="lastSealSummaryText">上一次 Shiftcheck / 封箱：尚無紀錄</span>
           <button type="button" class="view-prev-photo-btn" id="btnOpenPrevShiftPhoto">查看他人相片</button>
-        </div>
-        <div id="redboxIndependentSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:11px;font-weight:900;">
-          <div class="metric-pill st-baseline"><span>Shiftcheck</span><strong id="indShiftQty">0</strong></div>
-          <div class="metric-pill st-redbox"><span>紅箱現存</span><strong id="indRedboxQty">0</strong></div>
-          <div class="metric-pill st-unfulfilled"><span>應補(Need)</span><strong id="indNeedQty">0</strong></div>
         </div>
       </div>
 
@@ -3468,6 +3463,19 @@
     }
 
     function getWardRedboxQty(ward, code) {
+      let liveQty = 0;
+      if (ward === state.dept) {
+        liveQty = state.redboxItems
+          .filter((x) => x.code === code)
+          .reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      } else {
+        const workMap = readLocalCache(CACHE_KEYS.activeWorkState) || {};
+        const wardRb = (workMap[ward] && workMap[ward].redboxItems) || [];
+        liveQty = wardRb
+          .filter((x) => x.code === code)
+          .reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      }
+
       const today = getTodayStr(), yStr = getYesterdayStr();
       const wardRecs = state.records.filter((r) => r.department === ward && r.itemCode === code);
       const lastRefillIdx = wardRecs.findIndex((r) => r.action === "Admin_Ward_Supply");
@@ -3478,10 +3486,11 @@
       const latestReclaim = activeRecs.find(
         (r) => r.action === "Reclaim" && (r.recordDate === today || r.recordDate === yStr || r.isAutoFallback)
       );
-      if (latestReclaim) {
-        return Math.max(0, Number(latestReclaim.redboxQty ?? latestReclaim.quantity) || 0);
-      }
-      return 0;
+      const reclaimQty = latestReclaim
+        ? Math.max(0, Number(latestReclaim.redboxQty ?? latestReclaim.quantity) || 0)
+        : 0;
+
+      return Math.max(liveQty, reclaimQty);
     }
 
     function getYesterdayWardRefilledMap() {
@@ -3542,7 +3551,7 @@
             const fulfilledQty = Number(state.reusableFulfilledMap[key] ?? 0);
             const unfulfilledQty = Math.max(0, carryOverQty - fulfilledQty);
 
-            const shelfQty = Math.max(0, baseQty - bedsideQty - unplacedQty - redboxQty - unfulfilledQty);
+            const shelfQty = Math.max(0, baseQty - bedsideQty - unplacedQty - inRedboxQty - unfulfilledQty);
 
             // Reclaim 封箱時紅箱歸 0 並轉入待補/未補回；應補(need)直接等於未補回，不重複疊加 redboxQty
             const pendingUnfulfilled = Math.max(0, carryOverQty - fulfilledQty);
@@ -3702,21 +3711,7 @@
         const reusableRows = rows.filter((r) => r.item_type === "Reusable");
         const reqRows = rows.filter((r) => r.item_type === "Consumable");
 
-        const wardShiftStats = computeIndependentShiftcheckStats(state.adminSelectedWard);
-        const wardRbStats = computeIndependentRedboxStats(state.adminSelectedWard);
-        const wardNeedSum = rows.reduce((s, x) => s + (Number(x.need_qty) || 0), 0);
-        body.innerHTML += `
-          <div class="admin-card" style="border-color:#2563eb;background:#eff6ff;">
-            <div class="admin-card-top">
-              <span>🧮 獨立計算總覽（${state.adminSelectedWard}）</span>
-              <span class="badge-ok">Shiftcheck / 紅箱 / 應補 分離</span>
-            </div>
-            <div class="admin-metrics-grid">
-              <div class="metric-pill st-baseline"><span>Shiftcheck 淨值</span><strong>${wardShiftStats.activeShiftcheckQty}</strong></div>
-              <div class="metric-pill st-redbox"><span>紅箱現存</span><strong>${wardRbStats.effectiveRedboxQty}</strong></div>
-              <div class="metric-pill st-unfulfilled"><span>應補(Need)總計</span><strong>${wardNeedSum}</strong></div>
-            </div>
-          </div>` + `
+`
           <div class="admin-section-header">
             <span class="admin-section-label">${state.adminSelectedWard} · Reusable 補貨（與 Request 合併送出）</span>
             <button type="button" class="section-submit-btn" id="btnSecSubmitWardAll">送出 Ward 補貨</button>
