@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v24.9 - Independent Shiftcheck, Redbox & Need Calc)</title>
+  <title>CSSD Easy Checkout X (v24.10 - Date Grouping & Need>0 Filter)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -721,6 +721,26 @@
     .log-modal-header { padding: 10px 12px; background: #0f172a; color: #ffffff; font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .log-modal-close { background: #334155; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .log-modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+
+    .date-group-header {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .date-group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 2px;
+    }
+
     .log-entry-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px; line-height: 1.4; }
     .photo-preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; background: #0f172a; }
 
@@ -3788,23 +3808,7 @@
     }
 
     function isRowNeedOrRequest(r) {
-      if (r.item_type === "Reusable") {
-        return (
-          Number(r.shelf_qty || 0) !== Number(r.baseline || 0) ||
-          Number(r.bedside_qty || 0) > 0 ||
-          Number(r.need_qty || 0) > 0 ||
-          Number(r.carry_over_qty || 0) > 0 ||
-          Number(r.fulfilled_qty || 0) > 0 ||
-          Number(r.redbox_qty || 0) > 0
-        );
-      }
-      return (
-        Number(r.yesterday_req_qty || 0) > 0 ||
-        Number(r.need_qty || 0) > 0 ||
-        Number(r.carry_over_qty || 0) > 0 ||
-        Number(r.fulfilled_qty || 0) > 0 ||
-        Number(r.next_carry_over_qty || 0) > 0
-      );
+      return Number(r.need_qty || 0) > 0;
     }
 
     function renderAdminScreen() {
@@ -3910,7 +3914,7 @@
               ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補回 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
-        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動 Reusable 項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無 Reusable 項目。"}</div>`;
+        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無「應補 > 0」的 Reusable 項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無 Reusable 項目。"}</div>`;
 
         body.innerHTML += `
           <div class="admin-section-header">
@@ -3942,7 +3946,7 @@
               ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補出 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
-        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
+        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無「應補 > 0」的消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
       } else {
         footerEl.innerHTML = `
           <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
@@ -4147,25 +4151,33 @@
         return;
       }
 
-      const rowsHtml = takeCards.map((card) => {
-        const bedInline = card.bedClean ? `（床號：${card.bedClean}）` : "";
-        const badgesHtml = card.units.map((u, idx) => {
-          const prefix = card.qtyNum > 1 ? `第${idx + 1}件 ` : "";
-          const badgeEmp = u.statusEmp || "未知";
-          if (u.status === "shiftcheck") {
-            return `<span class="item-log-badge-shift">${prefix}Shift check (${u.statusTime} · #${badgeEmp})</span>`;
-          }
-          if (u.status === "return") {
-            return `<span class="item-log-badge-return">${prefix}Return (${u.statusTime} · #${badgeEmp})</span>`;
-          }
-          return "";
-        }).filter(Boolean).join(" ");
+      const groupedCards = groupItemsByDate(takeCards, (c) => c.dateStr);
+      const rowsHtml = groupedCards.map(([dStr, dCards]) => {
+        const dTotalQty = dCards.reduce((s, c) => s + (Number(c.qtyNum) || 0), 0);
+        const cardsHtml = dCards.map((card) => {
+          const bedInline = card.bedClean ? `（床號：${card.bedClean}）` : "";
+          const badgesHtml = (card.units || []).map((u, idx) => {
+            const prefix = card.qtyNum > 1 ? `第${idx + 1}件 ` : "";
+            const badgeEmp = u.statusEmp || "未知";
+            if (u.status === "shiftcheck") {
+              return `<span class="item-log-badge-shift">${prefix}Shift check (${u.statusTime} · #${badgeEmp})</span>`;
+            }
+            if (u.status === "return") {
+              return `<span class="item-log-badge-return">${prefix}Return (${u.statusTime} · #${badgeEmp})</span>`;
+            }
+            return "";
+          }).filter(Boolean).join(" ");
 
+          return `
+            <div class="log-entry-card">
+              <div><strong>${card.timeStr}</strong> <span style="color:#334155;font-weight:800;">(#${card.empStr})</span> ${card.verbLabel} <strong>${card.itemCode}</strong> × <strong>${card.qtyNum}件</strong>${bedInline}</div>
+              ${badgesHtml ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">${badgesHtml}</div>` : ""}
+            </div>
+          `;
+        }).join("");
         return `
-          <div class="log-entry-card">
-            <div><strong>${card.timeStr}</strong> <span style="color:#334155;font-weight:800;">(#${card.empStr})</span> ${card.verbLabel} <strong>${card.itemCode}</strong> × <strong>${card.qtyNum}件</strong>${bedInline}</div>
-            ${badgesHtml ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">${badgesHtml}</div>` : ""}
-          </div>
+          <div class="date-group-header"><span>📅 ${dStr}</span><span>${dCards.length} 筆 · ${dTotalQty} 件</span></div>
+          <div class="date-group-list">${cardsHtml}</div>
         `;
       }).join("");
 
@@ -4174,9 +4186,20 @@
         : "最早記錄至今";
 
       document.getElementById("itemLogModalBody").innerHTML =
-        `<div style="font-size:12.5px;font-weight:900;color:#0f172a;background:#e2e8f0;padding:6px 8px;border-radius:6px;">📅 日期：${dateHeaderText}</div>` +
-        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${rangeLabel} · 共 ${takeCards.length} 筆領取</div>` + rowsHtml;
+        `<div style="font-size:11.5px;font-weight:800;color:#334155;">範圍：${rangeLabel} · 共 ${groupedCards.length} 日 · ${takeCards.length} 筆領取</div>` +
+        (rowsHtml || `<div class="log-entry-card">此區間暫無領取記錄。</div>`);
       document.getElementById("itemLogModal").classList.add("open");
+    }
+
+
+    function groupItemsByDate(items, getDateFn) {
+      const map = new Map();
+      (items || []).forEach((it) => {
+        const d = String(getDateFn(it) || "未記錄日期").trim() || "未記錄日期";
+        if (!map.has(d)) map.set(d, []);
+        map.get(d).push(it);
+      });
+      return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
     }
 
     function openYesterdayRequestsModal() {
@@ -4184,11 +4207,14 @@
       const yReqs = state.records.filter((r) => r.action === "Request" && r.recordDate === yStr);
       document.getElementById("itemLogModalTitle").textContent = `昨日 (${yStr}) 各 Ward Request 明細`;
       document.getElementById("itemLogModalBody").innerHTML = yReqs.length
-        ? yReqs.map((r) => {
-            const item = state.catalog.find((c) => c.code === r.itemCode);
-            const localTag = item && item.localHhh ? ` <span style="color:#b91c1c;">[Local HHH · 不向TKOH要]</span>` : "";
-            return `<div class="log-entry-card"><strong>${r.department}</strong> · <strong>${r.itemCode}</strong> (${item ? item.name : r.itemCode}) × <strong>${r.quantity}</strong>${localTag}</div>`;
-          }).join("")
+        ? groupItemsByDate(yReqs, (r) => r.recordDate).map(([dStr, list]) => `
+            <div class="date-group-header"><span>📅 ${dStr}</span><span>${list.length} 筆</span></div>
+            <div class="date-group-list">${list.map((r) => {
+              const item = state.catalog.find((c) => c.code === r.itemCode);
+              const localTag = item && item.localHhh ? ` <span style="color:#b91c1c;">[Local HHH · 不向TKOH要]</span>` : "";
+              return `<div class="log-entry-card"><strong>${r.department}</strong> · <strong>${r.itemCode}</strong> (${item ? item.name : r.itemCode}) × <strong>${r.quantity}</strong>${localTag}</div>`;
+            }).join("")}</div>
+          `).join("")
         : `<div class="log-entry-card">昨日 (${yStr}) 暫無 Ward Request 記錄（第一天啟用為 0）。</div>`;
       document.getElementById("itemLogModal").classList.add("open");
     }
@@ -4197,7 +4223,10 @@
       document.getElementById("itemLogModalTitle").textContent = "紅箱現場相片參考（Shiftcheck / Reclaim）";
       const list = [...state.redboxPhotos];
       document.getElementById("itemLogModalBody").innerHTML = list.length
-        ? list.map((p) => `<div class="log-entry-card"><div><strong>${p.ward}</strong> · ${p.date} ${p.time} [${p.action}]（紅箱:${p.redboxTotal} / Bedside:${p.bedsideTotal}）</div><img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" /></div>`).join("")
+        ? groupItemsByDate(list, (p) => p.date).map(([dStr, grp]) => `
+            <div class="date-group-header"><span>📅 ${dStr}</span><span>${grp.length} 張</span></div>
+            <div class="date-group-list">${grp.map((p) => `<div class="log-entry-card"><div><strong>${p.ward}</strong> · ${p.date} ${p.time} [${p.action}]（紅箱:${p.redboxTotal} / Bedside:${p.bedsideTotal}）</div><img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" /></div>`).join("")}</div>
+          `).join("")
         : `<div class="log-entry-card">目前尚未有紅箱相片記錄。</div>`;
       document.getElementById("itemLogModal").classList.add("open");
     }
@@ -4206,7 +4235,10 @@
       document.getElementById("itemLogModalTitle").textContent = "CSSD 送出貨物拍照記錄";
       const list = state.redboxPhotos.filter((p) => p.action === "Admin_Ward_Supply");
       document.getElementById("itemLogModalBody").innerHTML = list.length
-        ? list.map((p) => `<div class="log-entry-card"><div><strong>${p.ward}</strong> · ${p.date} ${p.time} [送貨紀錄]（品項:${p.itemCount || 0} / 總件數:${p.totalQty || 0}）</div><img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" /></div>`).join("")
+        ? groupItemsByDate(list, (p) => p.date).map(([dStr, grp]) => `
+            <div class="date-group-header"><span>📅 ${dStr}</span><span>${grp.length} 張</span></div>
+            <div class="date-group-list">${grp.map((p) => `<div class="log-entry-card"><div><strong>${p.ward}</strong> · ${p.date} ${p.time} [送貨紀錄]（品項:${p.itemCount || 0} / 總件數:${p.totalQty || 0}）</div><img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef}" /></div>`).join("")}</div>
+          `).join("")
         : `<div class="log-entry-card">目前尚未有 CSSD 送貨拍照記錄。</div>`;
       document.getElementById("itemLogModal").classList.add("open");
     }
