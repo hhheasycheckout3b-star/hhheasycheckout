@@ -2058,6 +2058,29 @@
       document.getElementById("empInput").value = state.empId;
       document.getElementById("deptName").textContent = state.dept;
       renderWard5Numbers();
+      let empSyncTimer = null;
+
+      document.getElementById("empInput").addEventListener("input", (e) => {
+        const newEmp = e.target.value.trim();
+        state.empId = newEmp;
+        saveLocalState();
+      
+        // 防抖：停止輸入 600ms 後才自動同步，避免每打一碼就呼叫一次 API
+        clearTimeout(empSyncTimer);
+        if (newEmp.length >= 4) { // 假設員工編號至少 4 碼，避免清空或剛打 1 碼就觸發
+          empSyncTimer = setTimeout(async () => {
+            await syncFromFormResponsesCsv({ silent: false });
+          }, 600);
+        }
+      });
+      
+      // 如果是按完「確定 / 離開輸入框」也想立即同步一次
+      document.getElementById("empInput").addEventListener("change", async (e) => {
+        state.empId = e.target.value.trim();
+        saveLocalState();
+        await syncFromFormResponsesCsv({ silent: false });
+      });
+      
     }
 
     function getFilteredModePool() {
