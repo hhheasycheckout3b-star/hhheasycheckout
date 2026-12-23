@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v24.3 - Auto Sync & Reclaim Fix)</title>
+  <title>CSSD Easy Checkout X (v24.8 - Cancel Reclaim Sync & Need=Unfulfilled)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1336,7 +1336,7 @@
           inEffectiveTimeWindow: nextDayOpen,
           nextDayOpen,
           windowKey: `SHIFT_TO_${tomorrowStr}`,
-          windowLabel: `${todayStr} 19:00 → ${tomorrowStr} 09:00`,
+          windowLabel: `${todayStr} 19:00 → ${tomorrowStr} 08:00`,
           reason: nextDayOpen ? "" : `明天 (${tomorrowStr}) 為假期/非 CSSD 工作天`
         };
       }
@@ -1358,7 +1358,19 @@
         nextDayOpen,
         windowKey: "",
         windowLabel: `${todayStr} ${String(hour).padStart(2, "0")}:${String(nowDate.getMinutes()).padStart(2, "0")}`,
-        reason: "19:00 前按 Reclaim 當作 Shiftcheck"
+        reason: "09:00–19:00 非封箱時段，按 Reclaim 當作 Shiftcheck"
+      };
+    }
+
+    function getAutoReclaimFallbackInfo(nowDate = new Date(), holidaySet = new Set(state.holidays)) {
+      const todayStr = formatDateYMD(nowDate);
+      const prevWorkday = getPreviousCssdWorkingDay(todayStr, holidaySet);
+      const winInfo = getCurrentReclaimWindowInfo(nowDate, holidaySet);
+      return {
+        todayStr,
+        prevWorkday,
+        windowKey: winInfo.windowKey || `AUTO_FALLBACK_${prevWorkday}`,
+        inEffectiveTimeWindow: winInfo.inEffectiveTimeWindow
       };
     }
 
@@ -1830,7 +1842,7 @@
 
       const reclaimHint = winInfo.inEffectiveTimeWindow
         ? `Reclaim 生效時段 (${winInfo.windowLabel})`
-        : `目前非 Reclaim 生效時段（19:00 前或翌非工作日按 Reclaim 當 Shiftcheck）`;
+        : `目前非 Reclaim 生效時段（09:00–19:00 或翌非工作日按 Reclaim 當 Shiftcheck）`;
 
       if (info.isWorkday && info.unsealed.length) {
         banner.textContent = `⚠️ ${info.prevDay} 未封箱：${info.unsealed.join(", ")} · ${reclaimHint}`;
@@ -2017,7 +2029,9 @@
       const redboxQty = state.redboxItems.filter((x) => x.code === code).reduce((s, x) => s + (Number(x.qty) || 0), 0);
       const unplacedQty = state.findItems.filter((x) => x.code === code).reduce((s, x) => s + (Number(x.qty) || 0), 0);
       const key = wardItemKey(state.dept, code);
-      const unfulfilledQty = Math.max(0, Number(state.reusableCarryOverMap[key] || 0) - Number(state.reusableFulfilledMap[key] || 0));
+      const carryQty = Number(state.reusableCarryOverMap[key] || 0);
+      const fulQty = Number(state.reusableFulfilledMap[key] || 0);
+      const unfulfilledQty = Math.max(0, carryQty - fulQty);
 
       const otherRowsSelected = state.opRows
         .filter((r) => r.code === code && (excludeRowUid === null || r.uid !== excludeRowUid))
@@ -2684,9 +2698,11 @@
     }
 
     function hasActiveReclaimForWard(ward = state.dept, nowDate = new Date()) {
-      const winInfo = getCurrentReclaimWindowInfo(nowDate, new Set(state.holidays));
+      const holidaySet = new Set(state.holidays);
+      const winInfo = getCurrentReclaimWindowInfo(nowDate, holidaySet);
       const lastInfo = getWardLastSeal(ward);
       if (!lastInfo || lastInfo.action !== "Reclaim") return false;
+      if (lastInfo.isAutoFallback) return true;
       if (winInfo.inEffectiveTimeWindow) {
         return lastInfo.windowKey === winInfo.windowKey;
       }
@@ -2909,9 +2925,18 @@
         delete state.lastSealMap[state.dept];
       }
 
-      const cancelSummary = restoredItems.length
-        ? restoredItems.map((x) => `${x.code}×${x.qty}`).join(", ")
-        : "Cancel Reclaim";
+      const encodeCancelRemark = (items) => {
+        if (!Array.isArray(items) || !items.length) return "CANCEL_RECLAIM";
+        const parts = items.map((x) => {
+          const code = String(x.code || "").trim().toUpperCase();
+          const qty = Math.max(1, Number(x.qty) || 1);
+          const origin = x.origin === "bedside" ? "bedside" : "find";
+          const beds = Array.isArray(x.bedNos) ? x.bedNos.map((b) => String(b || "").trim().replace(/[|;:,]/g, "")).filter(Boolean).join("/") : "";
+          return `${code}:${qty}:${origin}:${beds}`;
+        });
+        return `CANCEL_RECLAIM|${parts.join(";")}`;
+      };
+      const cancelRemark = encodeCancelRemark(restoredItems);
 
       await postToGoogleForm("Cancel Reclaim", {
         record_date: dt.recordDate,
@@ -2920,7 +2945,7 @@
         department: state.dept,
         item_code: restoredItems[0] ? restoredItems[0].code : "ALL",
         quantity: restoredItems.reduce((s, x) => s + (Number(x.qty) || 0), 0),
-        remark: `取消 Reclaim (${cancelSummary})`
+        remark: cancelRemark
       });
 
       state.records.unshift({
@@ -3327,11 +3352,20 @@
     }
 
     function getWardRedboxQty(ward, code) {
-      // 嚴格只計算已送出 Reclaim 的紀錄（紅箱暫存區未封箱前不計入應補）
       const today = getTodayStr(), yStr = getYesterdayStr();
-      return state.records
-        .filter((r) => r.action === "Reclaim" && r.itemCode === code && r.department === ward && (r.recordDate === today || r.recordDate === yStr))
-        .reduce((sum, r) => sum + (Number(r.redboxQty ?? r.quantity) || 0), 0);
+      const wardRecs = state.records.filter((r) => r.department === ward && r.itemCode === code);
+      const lastRefillIdx = wardRecs.findIndex((r) => r.action === "Admin_Ward_Supply");
+      const scopedRecs = lastRefillIdx >= 0 ? wardRecs.slice(0, lastRefillIdx) : wardRecs;
+      const lastCancelIdx = scopedRecs.findIndex((r) => r.action === "Cancel Reclaim");
+      const activeRecs = lastCancelIdx >= 0 ? scopedRecs.slice(0, lastCancelIdx) : scopedRecs;
+
+      const latestReclaim = activeRecs.find(
+        (r) => r.action === "Reclaim" && (r.recordDate === today || r.recordDate === yStr || r.isAutoFallback)
+      );
+      if (latestReclaim) {
+        return Math.max(0, Number(latestReclaim.redboxQty ?? latestReclaim.quantity) || 0);
+      }
+      return 0;
     }
 
     function getYesterdayWardRefilledMap() {
@@ -3382,12 +3416,8 @@
           const isSpecial = SPECIAL_TKOH_REQUEST_CODES.has(item.code);
 
           if (item.reusable) {
-            const reclaimedRedboxQty = getWardRedboxQty(ward, item.code);
-            const activeRedboxQty = ward === state.dept
-              ? state.redboxItems.filter((x) => x.code === item.code).reduce((s, x) => s + (Number(x.qty) || 0), 0)
-              : 0;
-            // 紅箱欄位僅顯示已封箱 Reclaim 的未補回數；未封箱前的 Shiftcheck/暫存不計入應補
-            const redboxQty = reclaimedRedboxQty;
+            const redboxQty = getWardRedboxQty(ward, item.code);
+            const inRedboxQty = redboxQty;
             const bedsideQty = getWardBedsideQty(ward, item.code);
             const unplacedQty = ward === state.dept
               ? state.findItems.filter((x) => x.code === item.code).reduce((s, x) => s + (Number(x.qty) || 0), 0)
@@ -3396,19 +3426,18 @@
             const fulfilledQty = Number(state.reusableFulfilledMap[key] ?? 0);
             const unfulfilledQty = Math.max(0, carryOverQty - fulfilledQty);
 
-            const activeOutQty = bedsideQty + unplacedQty + activeRedboxQty;
-            const shelfQty = Math.max(0, baseQty - activeOutQty - redboxQty - unfulfilledQty);
+            const shelfQty = Math.max(0, baseQty - bedsideQty - unplacedQty - redboxQty - unfulfilledQty);
 
-            // 僅以 Reclaim 轉入的未補回數（carryOverQty / reclaimedRedboxQty）計算應補
-            const baseTriggerQty = redboxQty;
-            const needQty = Math.max(0, baseTriggerQty + carryOverQty - fulfilledQty);
-            const nextCarryOverQty = Math.max(0, (baseTriggerQty + carryOverQty) - fulfilledQty);
+            // Reclaim 封箱時紅箱歸 0 並轉入待補/未補回；應補(need)直接等於未補回，不重複疊加 redboxQty
+            const pendingUnfulfilled = Math.max(0, carryOverQty - fulfilledQty);
+            const needQty = pendingUnfulfilled;
+            const nextCarryOverQty = pendingUnfulfilled;
 
             if (baseQty > 0 || needQty > 0 || bedsideQty > 0 || fulfilledQty > 0 || nextCarryOverQty > 0) {
               wardSupplyRows.push({
                 record_date: today, source_date: yesterday, ward, item_code: item.code, item_name: item.name,
                 item_type: "Reusable", is_bedside_item: Boolean(item.bedside), is_local_hhh: item.localHhh ? "YES" : "NO", baseline: baseQty,
-                shelf_qty: shelfQty, bedside_qty: bedsideQty, redbox_qty: redboxQty, unplaced_qty: unplacedQty, special_taken_qty: 0,
+                shelf_qty: shelfQty, bedside_qty: bedsideQty, redbox_qty: redboxQty, in_redbox_qty: inRedboxQty, unplaced_qty: unplacedQty, special_taken_qty: 0,
                 yesterday_req_qty: 0, carry_over_qty: carryOverQty, need_qty: needQty, fulfilled_qty: fulfilledQty, next_carry_over_qty: nextCarryOverQty
               });
             }
@@ -4731,6 +4760,10 @@
             origin: x.origin || "find",
             bedNos: Array.isArray(x.bedNos) ? x.bedNos.slice() : []
           }));
+          redboxList.forEach((rb) => {
+            const k = wardItemKey(targetDept, rb.code);
+            state.reusableCarryOverMap[k] = (Number(state.reusableCarryOverMap[k]) || 0) + (Number(rb.qty) || 0);
+          });
           lastSeal = {
             ward: targetDept,
             action: "Reclaim",
@@ -4742,8 +4775,41 @@
           };
           redboxList = [];
         } else if (ev.action === "Cancel Reclaim") {
-          if (lastSeal && lastSeal.action === "Reclaim" && Array.isArray(lastSeal.sealedItems)) {
-            lastSeal.sealedItems.forEach((s) => {
+          const parseCancelRemark = (remText, fallbackItems) => {
+            const raw = String(remText || "").trim();
+            const payload = raw.startsWith("CANCEL_RECLAIM|") ? raw.slice("CANCEL_RECLAIM|".length) : "";
+            if (payload) {
+              return payload.split(";").map((seg) => {
+                const [c, q, orig, bedsRaw] = seg.split(":");
+                const code = String(c || "").trim().toUpperCase();
+                if (!code) return null;
+                const qty = Math.max(1, Number(q) || 1);
+                const origin = orig === "bedside" ? "bedside" : "find";
+                const bedNos = bedsRaw ? bedsRaw.split("/").filter(Boolean) : [];
+                const catItem = state.catalog.find((x) => x.code === code);
+                return {
+                  code,
+                  name: catItem ? catItem.name : code,
+                  qty,
+                  origin,
+                  bedNos
+                };
+              }).filter(Boolean);
+            }
+            return Array.isArray(fallbackItems) ? fallbackItems : [];
+          };
+
+          const restoredFromRemark = parseCancelRemark(
+            ev.remark,
+            lastSeal && lastSeal.action === "Reclaim" ? lastSeal.sealedItems : []
+          );
+
+          restoredFromRemark.forEach((s) => {
+            const existing = redboxList.find((x) => x.code === s.code && (x.origin || "find") === (s.origin || "find"));
+            if (existing) {
+              existing.qty = (Number(existing.qty) || 0) + (Number(s.qty) || 1);
+              existing.bedNos = [...(existing.bedNos || []), ...(Array.isArray(s.bedNos) ? s.bedNos : [])];
+            } else {
               redboxList.push({
                 id: `RB-UNSEAL-${s.code}-${Math.random().toString(36).slice(2, 6)}`,
                 code: s.code,
@@ -4755,12 +4821,66 @@
                 lockedBedNos: [],
                 bedNos: Array.isArray(s.bedNos) ? s.bedNos.slice() : []
               });
-            });
-          }
+            }
+
+            // 扣回這批 Reclaim 原本轉入未補回／待補池的數量（不讓它變負數）
+            const k = wardItemKey(targetDept, s.code);
+            if (Object.prototype.hasOwnProperty.call(state.reusableCarryOverMap, k)) {
+              state.reusableCarryOverMap[k] = Math.max(0, (Number(state.reusableCarryOverMap[k]) || 0) - (Number(s.qty) || 1));
+            }
+          });
           lastSeal = null;
         }
       });
 
+      // Auto-Reclaim Fallback: 若前一工作天有領取/Shiftcheck 但未封箱，且目前尚未有 Reclaim，自動建立 Fallback 標記供結算核對
+      const fallbackInfo = getAutoReclaimFallbackInfo(new Date(), new Set(state.holidays));
+      const hadPrevActivity = (wardEvents || []).some(
+        (r) => r.department === targetDept && r.recordDate === fallbackInfo.prevWorkday && ["Takeout", "Bedside", "Shiftcheck"].includes(r.action)
+      );
+      const hasPrevReclaim = (wardEvents || []).some(
+        (r) => r.department === targetDept && r.recordDate === fallbackInfo.prevWorkday && r.action === "Reclaim"
+      );
+      if (!lastSeal && hadPrevActivity && !hasPrevReclaim) {
+        lastSeal = {
+          ward: targetDept,
+          action: "Reclaim",
+          date: fallbackInfo.prevWorkday,
+          time: "AUTO-FALLBACK",
+          staffId: "SYSTEM",
+          photoRef: "",
+          windowKey: fallbackInfo.windowKey,
+          isAutoFallback: true,
+          sealedItems: redboxList.map((x) => ({
+            code: x.code,
+            name: x.name,
+            qty: Number(x.qty) || 0,
+            origin: x.origin || "find",
+            bedNos: Array.isArray(x.bedNos) ? x.bedNos.slice() : []
+          }))
+        };
+        const autoRecs = findList.filter((f) => f.qty > 0).map((f) => ({
+          action: "Reclaim",
+          recordDate: fallbackInfo.prevWorkday,
+          recordTime: "AUTO-FALLBACK",
+          staffId: "SYSTEM",
+          department: targetDept,
+          itemCode: f.code,
+          quantity: f.qty,
+          redboxQty: f.qty,
+          bedsideQty: bedsideList.reduce((s, b) => s + (Number(b.qty) || 0), 0),
+          unplacedFindQty: 0,
+          unplacedBedsideQty: 0,
+          photoRef: "",
+          remark: "Auto-Reclaim Fallback",
+          isAutoFallback: true
+        }));
+        if (autoRecs.length) {
+          state.records = [...autoRecs, ...state.records];
+        }
+      }
+
+      // 扣減未補回（carry_over_qty - fulfilled_qty）於可用庫存計算中
       state.bedsideActiveItems = bedsideList;
       state.findItems = findList;
       state.redboxItems = redboxList;
