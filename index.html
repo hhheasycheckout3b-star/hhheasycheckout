@@ -686,6 +686,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
+      white-space: nowrap;
     }
     .metric-pill.st-baseline { background: #f1f5f9; border-color: #94a3b8; color: #1e293b; }
     .metric-pill.st-stock { background: #dcfce7; border-color: #22c55e; color: #166534; }
@@ -1053,7 +1055,7 @@
           <select class="admin-select" id="adminWardSelect"></select>
         </div>
         <div class="admin-filter-right" id="adminWardOnlyTools">
-          <label class="only-need-tick-label" title="預設只顯示變動項目，勾選後顯示全部物品">
+          <label class="only-need-tick-label" title="預設只顯示應補 > 0 項目，勾選後顯示全部物品">
             <input type="checkbox" id="chkAdminShowAll" />
             <span>顯示全部物品</span>
           </label>
@@ -1794,8 +1796,8 @@
         const unfulfilled = Math.max(0, Number(r.carry_over_qty || 0) - Number(r.fulfilled_qty || 0));
         const stockCls = r.shelf_qty < r.baseline ? "st-stock-low" : "st-stock";
         const thirdPillHtml = r.is_bedside_item
-          ? `<div class="metric-pill st-bedside ${r.bedside_qty === 0 ? "st-zero" : "clickable-pill"}" ${r.bedside_qty > 0 ? `data-open-bedside-beds="${r.item_code}" data-bedside-ward="${r.ward}" title="點擊查看放在那幾張床"` : ""}><span>Bedside</span><strong>${r.bedside_qty}</strong></div>`
-          : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>用緊</span><strong>${r.unplaced_qty}</strong></div>`;
+          ? `<div class="metric-pill st-bedside ${r.bedside_qty === 0 ? "st-zero" : "clickable-pill"}" ${r.bedside_qty > 0 ? `data-open-bedside-beds="${r.item_code}" data-bedside-ward="${r.ward}" title="點擊查看放在那幾張床"` : ""}><span>床邊</span><strong>${r.bedside_qty}</strong></div>`
+          : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>使用</span><strong>${r.unplaced_qty}</strong></div>`;
         return `
           <div class="admin-card">
             <div class="admin-card-top">
@@ -1803,11 +1805,11 @@
               <button type="button" class="mini-log-btn-light" data-open-item-log="${r.item_code}">記錄</button>
             </div>
             <div class="admin-metrics-grid">
-              <div class="metric-pill st-baseline"><span>Baseline</span><strong>${r.baseline}</strong></div>
-              <div class="metric-pill ${stockCls}"><span>Stock</span><strong>${r.shelf_qty}</strong></div>
+              <div class="metric-pill st-baseline"><span>基數</span><strong>${r.baseline}</strong></div>
+              <div class="metric-pill ${stockCls}"><span>現存</span><strong>${r.shelf_qty}</strong></div>
               ${thirdPillHtml}
               <div class="metric-pill st-redbox ${r.redbox_qty === 0 ? "st-zero" : ""}"><span>紅箱</span><strong>${r.redbox_qty}</strong></div>
-              <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
+              <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補</span><strong>${unfulfilled}</strong></div>
             </div>
           </div>
         `;
@@ -3694,7 +3696,7 @@
 
         let rows = wardSupplyRows.filter((r) => r.ward === state.adminSelectedWard);
         if (state.adminOnlyNeedOrRequest) {
-          rows = rows.filter(isRowNeedOrRequest);
+          rows = rows.filter((r) => Number(r.need_qty || 0) > 0);
         }
 
         const getSupplyStatusBadge = (r, logEntry) => {
@@ -3705,15 +3707,15 @@
           const diff = ful - Number(r.need_qty || 0);
           if (diff < 0) return `<span class="badge-short">少補 ${Math.abs(diff)}</span>`;
           if (diff > 0) return `<span class="badge-over">多補 ${diff}</span>`;
-          return `<span class="badge-ok">相符 OK</span>`;
+          return `<span class="badge-ok">相符</span>`;
         };
 
         const reusableRows = rows.filter((r) => r.item_type === "Reusable");
         const reqRows = rows.filter((r) => r.item_type === "Consumable");
 
-`
+        body.innerHTML += `
           <div class="admin-section-header">
-            <span class="admin-section-label">${state.adminSelectedWard} · Reusable 補貨（與 Request 合併送出）</span>
+            <span class="admin-section-label">${state.adminSelectedWard} · 後備 補貨（與 Request 合併送出）</span>
             <button type="button" class="section-submit-btn" id="btnSecSubmitWardAll">送出 Ward 補貨</button>
           </div>`;
         body.innerHTML += reusableRows.length ? reusableRows.map((r) => {
@@ -3722,8 +3724,8 @@
           const unfulfilled = Math.max(0, Number(r.carry_over_qty || 0) - Number(r.fulfilled_qty || 0));
           const stockCls = r.shelf_qty < r.baseline ? "st-stock-low" : "st-stock";
           const adminThirdPill = r.is_bedside_item
-            ? `<div class="metric-pill st-bedside ${r.bedside_qty === 0 ? "st-zero" : "clickable-pill"}" ${r.bedside_qty > 0 ? `data-open-bedside-beds="${r.item_code}" data-bedside-ward="${r.ward}" title="點擊查看放在那幾張床"` : ""}><span>Bedside</span><strong>${r.bedside_qty}</strong></div>`
-            : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>用緊</span><strong>${r.unplaced_qty}</strong></div>`;
+            ? `<div class="metric-pill st-bedside ${r.bedside_qty === 0 ? "st-zero" : "clickable-pill"}" ${r.bedside_qty > 0 ? `data-open-bedside-beds="${r.item_code}" data-bedside-ward="${r.ward}" title="點擊查看放在那幾張床"` : ""}><span>床邊</span><strong>${r.bedside_qty}</strong></div>`
+            : `<div class="metric-pill st-bedside ${r.unplaced_qty === 0 ? "st-zero" : ""}"><span>使用</span><strong>${r.unplaced_qty}</strong></div>`;
           const alreadyRefilledSameQty = Boolean(logEntry && Number(logEntry.refilledQty) === Number(r.fulfilled_qty || 0) && Number(r.fulfilled_qty || 0) > 0);
           return `
             <div class="admin-card">
@@ -3735,21 +3737,21 @@
                 </div>
               </div>
               <div class="admin-metrics-grid">
-                <div class="metric-pill st-baseline"><span>Baseline</span><strong>${r.baseline}</strong></div>
-                <div class="metric-pill ${stockCls}"><span>Stock</span><strong>${r.shelf_qty}</strong></div>
+                <div class="metric-pill st-baseline"><span>基數</span><strong>${r.baseline}</strong></div>
+                <div class="metric-pill ${stockCls}"><span>現存</span><strong>${r.shelf_qty}</strong></div>
                 ${adminThirdPill}
                 <div class="metric-pill st-redbox ${r.redbox_qty === 0 ? "st-zero" : ""}"><span>紅箱</span><strong>${r.redbox_qty}</strong></div>
-                <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
-                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>Backup 現存</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
+                <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補</span><strong>${unfulfilled}</strong></div>
+                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>後備</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
               </div>
               <div class="admin-fulfill-row">
-                <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
-                <label>CSSD 實補回: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
+                <span>應補（唯讀）：<strong>${r.carry_over_qty}</strong></span>
+                <label>實補: <input type="number" min="0" class="admin-num-input" data-admin-edit="reusable_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
               ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補回 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
-        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動 Reusable 項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無 Reusable 項目。"}</div>`;
+        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動後備項目（勾選「顯示全部物品」可看全部）。" : "目前無後備項目。"}</div>`;
 
         body.innerHTML += `
           <div class="admin-section-header">
@@ -3771,17 +3773,17 @@
               </div>
               <div class="admin-metrics-grid">
                 <div class="metric-pill st-bedside"><span>昨 Request</span><strong>${r.yesterday_req_qty}</strong></div>
-                <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補回</span><strong>${unfulfilled}</strong></div>
-                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>Backup 現存</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
+                <div class="metric-pill st-unfulfilled ${unfulfilled === 0 ? "st-zero" : ""}"><span>未補</span><strong>${unfulfilled}</strong></div>
+                <div class="metric-pill ${getCssdBackupCurrentStock(r.item_code) === 0 ? "st-redbox" : "st-stock"}"><span>後備</span><strong>${getCssdBackupCurrentStock(r.item_code)} / ${getCssdBackupBaseline(r.item_code)}</strong></div>
               </div>
               <div class="admin-fulfill-row">
-                <span>需補回（唯讀）：<strong>${r.carry_over_qty}</strong></span>
-                <label>CSSD 實補出: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
+                <span>應補（唯讀）：<strong>${r.carry_over_qty}</strong></span>
+                <label>實補: <input type="number" min="0" class="admin-num-input" data-admin-edit="req_fulfilled" data-key="${key}" value="${r.fulfilled_qty}" /></label>
               </div>
               ${alreadyRefilledSameQty ? `<div class="refilled-meta-note">已於 ${logEntry.date} ${logEntry.time}（員工 ${logEntry.staffId || "-"}）補出 ${logEntry.refilledQty} 件${logEntry.photoRef ? ` · 相片 ${logEntry.photoRef}` : ""}；如需再補請修改數量後再送出。</div>` : ""}
             </div>
           `;
-        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選右上角「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
+        }).join("") : `<div class="admin-card">${state.adminOnlyNeedOrRequest ? "目前無變動消耗品項目（勾選「顯示全部物品」可看全部）。" : "目前無消耗品項目。"}</div>`;
       } else {
         footerEl.innerHTML = `
           <button type="button" class="admin-btn-secondary" id="btnViewYesterdayReq">昨日 Ward Request</button>
@@ -3799,7 +3801,7 @@
           const badgeCls = alreadyRefilledTkoh ? "badge-refilled" : (t.status === "SHORTAGE" ? "badge-short" : (t.status === "OVER" ? "badge-over" : "badge-ok"));
           const badgeText = alreadyRefilledTkoh
             ? `✓ 已補回 (${tkohLog.returnedQty}件 · ${tkohLog.time})`
-            : (t.status === "SHORTAGE" ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}` : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符 OK"));
+            : (t.status === "SHORTAGE" ? `少回 ${t.shortage_qty} → 明天 +${t.next_day_add_qty}` : (t.status === "OVER" ? `多回 ${t.diff_qty}` : "相符"));
           const backupLow = t.backup_baseline > 0 && t.backup_current <= Math.floor(t.backup_baseline * 0.25);
           const backupCls = t.backup_current === 0 && t.backup_baseline > 0 ? "st-redbox" : (backupLow ? "st-stock-low" : "st-stock");
           const typeTag = t.item_type === "Consumable" ? `<span style="font-size:10.5px;color:#475569;background:#e2e8f0;padding:1px 5px;border-radius:4px;margin-left:4px;">消耗品</span>` : "";
@@ -3810,7 +3812,7 @@
                 <div class="metric-pill st-baseline"><span>向TKOH要</span><strong>${t.tkoh_request_qty}</strong></div>
                 <div class="metric-pill st-unfulfilled ${t.carry_in_shortage_qty === 0 ? "st-zero" : ""}"><span>前少回滾存</span><strong>${t.carry_in_shortage_qty}</strong></div>
                 <div class="metric-pill st-bedside"><span>應回總數</span><strong>${t.expected_return_qty}</strong></div>
-                <div class="metric-pill ${backupCls}"><span>Backup 現存</span><strong>${t.backup_current} / ${t.backup_baseline}</strong></div>
+                <div class="metric-pill ${backupCls}"><span>後備</span><strong>${t.backup_current} / ${t.backup_baseline}</strong></div>
                 <div class="metric-pill"><span>明追回加數</span><strong>+${t.next_day_add_qty}</strong></div>
               </div>
               <div class="admin-fulfill-row">
