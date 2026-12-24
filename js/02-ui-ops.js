@@ -8,29 +8,29 @@ import {
 } from "./01-config.js";
 
 // --- 1. 日期、假期與 Reclaim 視窗判定 ---
-export function formatDateYMD(dateObj) {
+function formatDateYMD(dateObj) {
   return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
 }
 
-export function addDaysYMD(ymdStr, deltaDays) {
+function addDaysYMD(ymdStr, deltaDays) {
   const parts = ymdStr.split("-").map(Number);
   const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
   return formatDateYMD(dt);
 }
 
-export function getTodayStr() {
+function getTodayStr() {
   return formatDateYMD(new Date());
 }
 
-export function getYesterdayStr() {
+function getYesterdayStr() {
   return addDaysYMD(getTodayStr(), -1);
 }
 
-export function getTomorrowStr() {
+function getTomorrowStr() {
   return addDaysYMD(getTodayStr(), 1);
 }
 
-export function isCssdWorkingDay(ymdStr, holidaySet) {
+function isCssdWorkingDay(ymdStr, holidaySet) {
   if (!ymdStr || holidaySet.has(ymdStr)) return false;
   const parts = ymdStr.split("-").map(Number);
   if (parts.length === 3) {
@@ -40,7 +40,7 @@ export function isCssdWorkingDay(ymdStr, holidaySet) {
   return true;
 }
 
-export function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
+function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
   const parts = fromYmd.split("-").map(Number);
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   for (let i = 1; i <= 14; i++) {
@@ -51,7 +51,7 @@ export function getPreviousCssdWorkingDay(fromYmd, holidaySet) {
   return getYesterdayStr();
 }
 
-export function getNextCssdWorkingDays(fromYmd, holidaySet, count = 3) {
+function getNextCssdWorkingDays(fromYmd, holidaySet, count = 3) {
   const parts = fromYmd.split("-").map(Number);
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   const days = [];
@@ -65,7 +65,7 @@ export function getNextCssdWorkingDays(fromYmd, holidaySet, count = 3) {
   return days;
 }
 
-export function getDateTimeParts() {
+function getDateTimeParts() {
   const now = new Date();
   return {
     recordDate: formatDateYMD(now),
@@ -73,7 +73,7 @@ export function getDateTimeParts() {
   };
 }
 
-export function getCurrentReclaimWindowInfo(nowDate = new Date(), holidays = []) {
+function getCurrentReclaimWindowInfo(nowDate = new Date(), holidays = []) {
   const holidaySet = holidays instanceof Set ? holidays : new Set(holidays);
   const todayStr = formatDateYMD(nowDate);
   const yesterdayStr = addDaysYMD(todayStr, -1);
@@ -112,7 +112,7 @@ export function getCurrentReclaimWindowInfo(nowDate = new Date(), holidays = [])
   };
 }
 
-export function getAutoReclaimFallbackInfo(nowDate = new Date(), holidays = []) {
+function getAutoReclaimFallbackInfo(nowDate = new Date(), holidays = []) {
   const holidaySet = holidays instanceof Set ? holidays : new Set(holidays);
   const todayStr = formatDateYMD(nowDate);
   const prevWorkday = getPreviousCssdWorkingDay(todayStr, holidaySet);
@@ -126,7 +126,7 @@ export function getAutoReclaimFallbackInfo(nowDate = new Date(), holidays = []) 
 }
 
 // --- 2. 本機快取與 UI 輔助 ---
-export function readLocalCache(key) {
+function readLocalCache(key) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
@@ -135,13 +135,13 @@ export function readLocalCache(key) {
   }
 }
 
-export function writeLocalCache(key, value) {
+function writeLocalCache(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (_) {}
 }
 
-export function showToast(msg, duration = 3200) {
+function showToast(msg, duration = 3200) {
   const el = document.getElementById("toastBanner");
   if (!el) return;
   el.textContent = msg;
@@ -150,7 +150,7 @@ export function showToast(msg, duration = 3200) {
   showToast._timer = setTimeout(() => el.classList.remove("show"), duration);
 }
 
-export function groupItemsByDate(items, getDateFn) {
+function groupItemsByDate(items, getDateFn) {
   const map = new Map();
   (items || []).forEach((it) => {
     const d = String(getDateFn(it) || "未記錄日期").trim() || "未記錄日期";
@@ -160,7 +160,7 @@ export function groupItemsByDate(items, getDateFn) {
   return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
 }
 
-export function compressImageFile(file, maxW = 720, quality = 0.65) {
+function compressImageFile(file, maxW = 720, quality = 0.65) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -180,7 +180,7 @@ export function compressImageFile(file, maxW = 720, quality = 0.65) {
 }
 
 // --- 3. CSV / HTML 解析器 ---
-export function parseCsvRows(csvText) {
+function parseCsvRows(csvText) {
   const rows = [];
   let row = [];
   let cell = "";
@@ -219,7 +219,7 @@ export function parseCsvRows(csvText) {
   return rows;
 }
 
-export function parseSheetRowsFlexible(rawText) {
+function parseSheetRowsFlexible(rawText) {
   const trimmed = String(rawText || "").trim();
   if (trimmed.startsWith("<") || /<table[\s>]/i.test(trimmed)) {
     try {
@@ -235,7 +235,7 @@ export function parseSheetRowsFlexible(rawText) {
   return parseCsvRows(trimmed);
 }
 
-export function parseItemDetailsCsv(csvText) {
+function parseItemDetailsCsv(csvText) {
   const rows = parseCsvRows(csvText);
   if (!rows.length) return [];
   const header = rows[0].map((h) => h.toLowerCase());
@@ -271,7 +271,7 @@ export function parseItemDetailsCsv(csvText) {
   return list;
 }
 
-export function parseBaselineCsv(csvText) {
+function parseBaselineCsv(csvText) {
   const rows = parseCsvRows(csvText);
   let wardHeaderRowIdx = -1;
   let wardColMap = {};
@@ -313,7 +313,7 @@ export function parseBaselineCsv(csvText) {
   return { depts: wardOrder.length ? wardOrder : FALLBACK_DEPTS, matrix };
 }
 
-export function parseHolidayCsv(csvText) {
+function parseHolidayCsv(csvText) {
   const rows = parseSheetRowsFlexible(csvText);
   const dates = [];
   rows.forEach((r) => {
@@ -324,7 +324,7 @@ export function parseHolidayCsv(csvText) {
   return dates;
 }
 
-export function parseCssdBackupCsv(csvText) {
+function parseCssdBackupCsv(csvText) {
   const rows = parseSheetRowsFlexible(csvText);
   const map = {};
   rows.forEach((r) => {
@@ -343,7 +343,7 @@ export function parseCssdBackupCsv(csvText) {
   return map;
 }
 
-export function applyBaselineToCatalog(items, dept, matrix) {
+function applyBaselineToCatalog(items, dept, matrix) {
   const deptMap = (matrix && matrix[dept]) || {};
   return items.map((it) => {
     const bQty = Object.prototype.hasOwnProperty.call(deptMap, it.code) ? Number(deptMap[it.code]) : 0;
@@ -352,11 +352,11 @@ export function applyBaselineToCatalog(items, dept, matrix) {
 }
 
 // --- 4. 狀態持久化與 Sheet/Form 同步操作 ---
-export function wardItemKey(ward, code) {
+function wardItemKey(ward, code) {
   return `${ward}::${code}`;
 }
 
-export function saveLocalState(state) {
+function saveLocalState(state) {
   localStorage.setItem(CACHE_KEYS.empId, state.empId);
   localStorage.setItem(CACHE_KEYS.wardDept, state.dept);
   writeLocalCache(CACHE_KEYS.records, state.records.slice(0, 300));
@@ -372,7 +372,7 @@ export function saveLocalState(state) {
   writeLocalCache(CACHE_KEYS.activeWorkState, workMap);
 }
 
-export function saveAdminState(state) {
+function saveAdminState(state) {
   writeLocalCache(CACHE_KEYS.adminState, {
     adminSelectedWard: state.adminSelectedWard,
     adminOnlyNeedOrRequest: state.adminOnlyNeedOrRequest,
@@ -387,7 +387,7 @@ export function saveAdminState(state) {
   });
 }
 
-export function restoreActiveWorkStateForDept(state, dept = state.dept) {
+function restoreActiveWorkStateForDept(state, dept = state.dept) {
   const workMap = readLocalCache(CACHE_KEYS.activeWorkState) || {};
   if (
     workMap[dept] &&
@@ -449,7 +449,7 @@ export function restoreActiveWorkStateForDept(state, dept = state.dept) {
   });
 }
 
-export async function postToGoogleForm(formsConfig, formKey, payloadObj) {
+async function postToGoogleForm(formsConfig, formKey, payloadObj) {
   const cfg = formsConfig && formsConfig[formKey];
   if (!cfg || !cfg.formUrl || cfg.formUrl.includes("REPLACE_WITH")) return;
   const params = new URLSearchParams();
@@ -466,7 +466,7 @@ export async function postToGoogleForm(formsConfig, formKey, payloadObj) {
   });
 }
 
-export async function fetchAndCacheWardData(state, targetDept, forceNetwork = false, hooks = {}) {
+async function fetchAndCacheWardData(state, targetDept, forceNetwork = false, hooks = {}) {
   const cachedItems = readLocalCache(CACHE_KEYS.itemDetails);
   const cachedMatrix = readLocalCache(CACHE_KEYS.baselineMatrix);
 
@@ -532,7 +532,7 @@ export async function fetchAndCacheWardData(state, targetDept, forceNetwork = fa
   }
 }
 
-export async function syncFromFormResponsesCsv(state, exportBase, opts = { silent: true }, hooks = {}) {
+async function syncFromFormResponsesCsv(state, exportBase, opts = { silent: true }, hooks = {}) {
   const entries = Object.entries(RESPONSE_SHEET_GIDS);
   if (!entries.length) return;
   const fetched = [];
@@ -694,7 +694,7 @@ export async function syncFromFormResponsesCsv(state, exportBase, opts = { silen
 }
 
 // --- 5. CSSD Backup 庫存與可用量共用計算 ---
-export function getCssdBackupBaseline(state, code) {
+function getCssdBackupBaseline(state, code) {
   const normCode = String(code || "").trim().toUpperCase();
   if (state.cssdBackupMap) {
     if (Object.prototype.hasOwnProperty.call(state.cssdBackupMap, normCode)) {
@@ -713,7 +713,7 @@ export function getCssdBackupBaseline(state, code) {
   return 0;
 }
 
-export function getCssdBackupCurrentStock(state, code) {
+function getCssdBackupCurrentStock(state, code) {
   const normCode = String(code || "").trim().toUpperCase();
   const base = getCssdBackupBaseline(state, normCode);
   let totalRefilledToWards = 0;
@@ -753,7 +753,7 @@ export function getMaxAllowedRefillForWardItem(state, ward, code) {
   return Math.max(0, base + tkohReturned - otherRefilled);
 }
 
-export function getAvailableStockForTakeout(state, code, excludeRowUid = null) {
+function getAvailableStockForTakeout(state, code, excludeRowUid = null) {
   const item = state.catalog.find((c) => c.code === code);
   if (SPECIAL_TKOH_REQUEST_CODES.has(code)) return 999;
   const baseQty = Math.max(0, Number(item ? (item.baselineQty ?? 0) : 0));
