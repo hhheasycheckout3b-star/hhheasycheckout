@@ -723,7 +723,7 @@ function getCssdBackupCurrentStock(state, code) {
   return Math.max(0, base - totalRefilledToWards + tkohReturned);
 }
 
-export function getMaxAllowedRefillForWardItem(state, ward, code) {
+function getMaxAllowedRefillForWardItem(state, ward, code) {
   const normCode = String(code || "").trim().toUpperCase();
   const base = getCssdBackupBaseline(state, normCode);
   const tkohLog = state.tkohRefilledLogMap[code] || state.tkohRefilledLogMap[normCode] || null;
