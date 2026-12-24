@@ -1,15 +1,15 @@
 // js/01-config.js
-export const SHEET_ID = "1ronrqy8qKeUfgGMOSLQ67Fq2NblIpC_CATmX5DbW1gU";
-export const EXPORT_BASE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
+const SHEET_ID = "1ronrqy8qKeUfgGMOSLQ67Fq2NblIpC_CATmX5DbW1gU";
+const EXPORT_BASE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
 
-export const SHEET_URLS = {
+const SHEET_URLS = {
   itemDetailsCsv: `${EXPORT_BASE}&gid=1130212999`,
   baselineCsv: `${EXPORT_BASE}&gid=1485508963`,
   cssdBackupCsv: `${EXPORT_BASE}&gid=1012357863`,
   holidayCsv: `${EXPORT_BASE}&gid=1038460608`
 };
 
-export const FORMS_CONFIG = {
+const FORMS_CONFIG = {
   Takeout: {
     formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSddLygr0cSXMcI_COTbZECcSDkcUsCID19Acw3kd8jJOA5XQQ/formResponse",
     entries: {
@@ -144,7 +144,7 @@ export const FORMS_CONFIG = {
   }
 };
 
-export const RESPONSE_SHEET_GIDS = {
+const RESPONSE_SHEET_GIDS = {
   Takeout: "1374649182",
   Return: "300620349",
   Request: "1967488622",
@@ -156,10 +156,10 @@ export const RESPONSE_SHEET_GIDS = {
   Admin_TKOH_Check: "93879645"
 };
 
-export const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
-export const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4D", "Ward 7H"];
+const SPECIAL_TKOH_REQUEST_CODES = new Set(["D13", "U06"]);
+const FALLBACK_DEPTS = ["Ward 3B", "Ward 1A", "Ward 2A", "Ward 4D", "Ward 7H"];
 
-export const DEFAULT_HOLIDAYS = [
+const DEFAULT_HOLIDAYS = [
   "2026-02-17", "2026-02-18", "2026-02-19", "2026-04-03", "2026-04-04",
   "2026-04-06", "2026-04-07", "2026-05-01", "2026-05-25", "2026-06-19",
   "2026-07-01", "2026-09-26", "2026-10-01", "2026-10-19", "2026-12-25",
@@ -174,7 +174,7 @@ export const DEFAULT_HOLIDAYS = [
   "2027-01-02", "2027-01-03", "2027-01-09", "2027-01-10", "2027-01-16", "2027-01-17"
 ];
 
-export const CACHE_KEYS = {
+const CACHE_KEYS = {
   itemDetails: "cssd_item_details_v17",
   baselineMatrix: "cssd_baseline_matrix_v17",
   cssdBackupMap: "cssd_backup_map_v17",
