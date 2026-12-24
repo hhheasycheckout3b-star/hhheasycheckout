@@ -1,3 +1,18 @@
+// 1) 加在 js/05-sync-init.js 最上方（async function initApp() 之前）
+if (typeof window.renderStockScreen !== "function") {
+  window.renderStockScreen = function renderStockScreen() {
+    const lbl = document.getElementById("stockDeptLabel");
+    const body = document.getElementById("stockBodyContainer");
+    if (lbl && typeof state !== "undefined") lbl.textContent = state.dept || "";
+    if (!body || typeof state === "undefined") return;
+    const showAll = Boolean(document.getElementById("chkStockShowAll")?.checked);
+    const list = (state.catalog || []).filter((it) => showAll || (it.baselineQty ?? 0) > 0);
+    body.innerHTML = list.length
+      ? list.map((it) => `<div class="admin-card"><div class="admin-card-top"><span>${it.code} · ${it.name}</span><span>Baseline: ${it.baselineQty ?? 0}</span></div></div>`).join("")
+      : `<div class="admin-card">尚未載入主檔基準，請按右上角 ↻ 重新同步。</div>`;
+  };
+}
+
 // 補齊啟動與同步入口，避免缺少 05-sync-init.js 造成 ReferenceError
 async function fetchAndCacheWardData(dept = state.dept, force = false) {
   try {
