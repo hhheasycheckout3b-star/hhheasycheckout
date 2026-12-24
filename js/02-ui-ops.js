@@ -1,12 +1,3 @@
-// js/02-ui-ops.js
-import {
-  CACHE_KEYS,
-  FALLBACK_DEPTS,
-  SHEET_URLS,
-  SPECIAL_TKOH_REQUEST_CODES,
-  RESPONSE_SHEET_GIDS
-} from "./01-config.js";
-
 // --- 1. 日期、假期與 Reclaim 視窗判定 ---
 function formatDateYMD(dateObj) {
   return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
