@@ -88,3 +88,62 @@ document.getElementById("chkAdminShowAll").addEventListener("change", (e) => { s
 document.getElementById("redboxItemsZone").addEventListener("click", (e) => { const c = e.target.closest("[data-rb-return-id]"); if (c) handleReturnFromRedBox(c.dataset.rbReturnId, false); });
 document.getElementById("unplacedFindZone").addEventListener("click", (e) => { const c = e.target.closest("[data-move-source]"); if (c) handleMoveToRedBox(c.dataset.moveSource, c.dataset.id, false); });
 document.getElementById("unplacedBedsideZone").addEventListener("click", (e) => { const c = e.target.closest("[data-move-source]"); if (c) handleMoveToRedBox(c.dataset.moveSource, c.dataset.id, false); });
+
+
+// 2) 加在 js/04-admin-sync.js 最尾端
+function openLogModalWithHtml(title, html) {
+  const titleEl = document.getElementById("itemLogModalTitle");
+  const bodyEl = document.getElementById("itemLogModalBody");
+  const backdropEl = document.getElementById("itemLogModal");
+  if (titleEl) titleEl.textContent = title;
+  if (bodyEl) bodyEl.innerHTML = html;
+  if (backdropEl) backdropEl.classList.add("open");
+}
+
+function openRedboxPhotosModal() {
+  const ward = state.adminSelectedWard || state.dept;
+  const list = (state.redboxPhotos || []).filter(
+    (p) => p.action !== "Admin_Ward_Supply" && (!ward || !p.ward || p.ward === ward)
+  );
+  const html = list.length
+    ? list.map((p) => `
+        <div class="log-entry-card">
+          <div><strong>${p.date || ""} ${p.time || ""}</strong> · ${p.ward || ""} · ${p.action || ""}</div>
+          ${p.dataUrl ? `<img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef || ""}" />` : `<div>${p.photoRef || ""}</div>`}
+        </div>
+      `).join("")
+    : `<div class="log-entry-card">目前沒有紅箱相片紀錄。</div>`;
+  openLogModalWithHtml(`紅箱相片（${ward}）`, html);
+}
+
+function openDispatchPhotosModal() {
+  const ward = state.adminSelectedWard || state.dept;
+  const list = (state.redboxPhotos || []).filter(
+    (p) => p.action === "Admin_Ward_Supply" && (!ward || !p.ward || p.ward === ward)
+  );
+  const html = list.length
+    ? list.map((p) => `
+        <div class="log-entry-card">
+          <div><strong>${p.date || ""} ${p.time || ""}</strong> · ${p.ward || ""} · 共 ${p.totalQty ?? ""} 件</div>
+          ${p.dataUrl ? `<img class="photo-preview-img" src="${p.dataUrl}" alt="${p.photoRef || ""}" />` : `<div>${p.photoRef || ""}</div>`}
+        </div>
+      `).join("")
+    : `<div class="log-entry-card">目前沒有送貨相片紀錄。</div>`;
+  openLogModalWithHtml(`CSSD 送貨相片（${ward}）`, html);
+}
+
+function openYesterdayRequestsModal() {
+  const ward = state.adminSelectedWard || state.dept;
+  const yStr = typeof getYesterdayStr === "function" ? getYesterdayStr() : "";
+  const list = (state.records || []).filter(
+    (r) => r.action === "Request" && r.department === ward && (!yStr || r.recordDate === yStr)
+  );
+  const html = list.length
+    ? list.map((r) => `
+        <div class="log-entry-card">
+          <strong>${r.itemCode}</strong> · ${r.recordDate} ${r.recordTime || ""} × ${r.quantity}（員工 ${r.staffId || "-"}）
+        </div>
+      `).join("")
+    : `<div class="log-entry-card">${ward} 昨日（${yStr || "-"}）無 Request 紀錄。</div>`;
+  openLogModalWithHtml(`昨日 Ward Request（${ward}）`, html);
+}
