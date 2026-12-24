@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSSD Easy Checkout X (v24.11 - &gt;3 Beds &amp; Shiftcheck itemCode Boundary)</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>CSSD Easy Checkout X (v24.11 - >3 Beds & Shiftcheck itemCode Boundary)</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="device-shell">
@@ -201,8 +201,8 @@
       <div class="admin-alert-stack" id="adminAlertStack"></div>
 
       <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" id="tabBtnWardSupply">Ward 狀態 &amp; 補貨</button>
-        <button type="button" class="admin-tab-btn" id="tabBtnTkohCheck">TKOH Request &amp; 核對</button>
+        <button type="button" class="admin-tab-btn active" id="tabBtnWardSupply">Ward 狀態 & 補貨</button>
+        <button type="button" class="admin-tab-btn" id="tabBtnTkohCheck">TKOH Request & 核對</button>
       </div>
 
       <div class="admin-filter-bar" id="adminFilterBar">
@@ -247,6 +247,7 @@
       <div class="extra-context-bar" style="background:#f0fdf4;border-bottom-color:#bbf7d0;">
         <span>病房：<strong id="stockDeptLabel">Ward 3B</strong></span>
         <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="mini-log-btn" id="btnOpenMultiBedModal">>3項床號</button>
           <label class="only-need-tick-label">
             <input type="checkbox" id="chkStockShowAll" />
             <span>顯示全部物品</span>
@@ -272,10 +273,10 @@
   <div class="toast-banner" id="toastBanner"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/alasql@4/dist/alasql.min.js"></script>
-  <script src="js/01-config.js"></script>
-  <script src="js/01b-state-core.js"></script>
-  <script src="js/02-ui-ops.js"></script>
-  <script src="js/03-redbox.js"></script>
-  <script src="js/04-admin-sync.js"></script>
+  <script src="./js/01-config.js"></script>
+  <script src="./js/02-state-core.js"></script>
+  <script src="./js/03-ops-request.js"></script>
+  <script src="./js/04-redbox-admin.js"></script>
+  <script src="./js/05-sync-init.js"></script>
 </body>
 </html>
