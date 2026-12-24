@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CSSD Easy Checkout X (v24.11 - >3 Beds & Shiftcheck itemCode Boundary)</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="device-shell">
@@ -28,7 +29,6 @@
       <div class="workday-banner" id="workdayBanner">CSSD 工作天判定中...</div>
 
       <div class="home-4row-wrap">
-        <!-- 第 1 行：拿出物品 & 歸還物品 -->
         <div class="reusable-row-2">
           <button class="uniform-home-btn stack-col btn-takeout" id="btnGoTakeout">
             <span class="uniform-icon-circle">
@@ -52,7 +52,6 @@
           </button>
         </div>
 
-        <!-- 第 2 行：申請消耗品 -->
         <button class="uniform-home-btn btn-consumable" id="btnGoRequest">
           <span class="uniform-icon-circle">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +64,6 @@
           <span class="uniform-btn-label">申請消耗品</span>
         </button>
 
-        <!-- 第 3 行：放置紅箱 -->
         <button class="uniform-home-btn btn-redbox" id="btnGoRedBox">
           <span class="uniform-icon-circle">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -77,7 +75,6 @@
           <span class="uniform-btn-label">放置紅箱</span>
         </button>
 
-        <!-- 第 4 行：查看庫存 -->
         <button class="uniform-home-btn btn-stockview" id="btnGoStockView">
           <span class="uniform-icon-circle">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -142,7 +139,7 @@
       </div>
 
       <div class="last-seal-bar" id="lastSealInfoBar">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
           <span id="lastSealSummaryText">上一次 Shiftcheck / 封箱：尚無紀錄</span>
           <button type="button" class="view-prev-photo-btn" id="btnOpenPrevShiftPhoto">查看他人相片</button>
         </div>
@@ -276,7 +273,7 @@
   <script src="./js/01-config.js"></script>
   <script src="./js/02-state-core.js"></script>
   <script src="./js/03-ops-request.js"></script>
-  <script src="./js/04-redbox-admin.js"></script>
+  <script src="./js/04-admin-sync.js"></script>
   <script src="./js/05-sync-init.js"></script>
 </body>
 </html>
