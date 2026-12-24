@@ -1,4 +1,14 @@
 // js/01b-state-core.js
+
+function readLocalCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 const state = {
   empId: localStorage.getItem(CACHE_KEYS.empId) || "123456",
   dept: localStorage.getItem(CACHE_KEYS.wardDept) || FALLBACK_DEPTS[0],
